@@ -53,6 +53,22 @@ Ces consignes s’appliquent à l’ensemble du dépôt. L’application génèr
 - Préserver la continuité hydrologique et les coordonnées des ouvertures souterraines. Distinguer distance projetée et longueur parcourue.
 - Versionner les formats persistés. Pour tout changement incompatible, documenter la migration ou le refus explicite de l’ancienne version. Tester la lecture des données de référence.
 
+## TDD obligatoire — Red → Green → Refactor
+
+Pour chaque évolution de comportement, y compris les corrections, avancer par petits cycles. Avant de coder, annoncer un plan court avec le résultat attendu et les tests à écrire.
+
+1. **Red** — écrire d’abord un test minimal du prochain comportement observable. L’exécuter avant l’implémentation et vérifier que l’échec correspond au comportement manquant. Corriger les erreurs d’environnement ou de préparation indépendantes. Si le test passe déjà, vérifier la couverture existante et clarifier le cas manquant avant de modifier le code.
+2. **Green** — écrire le minimum de code pour satisfaire le test. Relancer le même test et les tests voisins. Garder les attentes intactes sauf erreur démontrée dans la spécification du test.
+3. **Refactor** — une fois les tests verts, simplifier selon DRY, KISS et SOLID. Relancer les tests après chaque modification, puis la suite complète avant clôture. Conserver les tests de régression.
+
+Consigner dans le suivi du ticket le test, la commande, la cause observée en Red et le résultat en Green après refactorisation. Ne jamais reconstituer une preuve Red a posteriori. Pour une refactorisation sans changement de comportement, commencer par des tests de caractérisation verts. Pour la documentation seule, contrôler les liens et la cohérence.
+
+## ADR — Décisions d’architecture
+
+- Avant une décision structurante, consulter les ADR de `docs/adr/`. Rédiger une proposition avant d’implémenter tout changement durable de frontière de module, dépendance majeure, contrat public, format persistant, stratégie de concurrence ou garantie de déterminisme. Les détails locaux et réversibles restent dans le ticket.
+- Créer un fichier par décision, numéroté dans l’ordre `NNNN-titre-court.md`. Suivre [ADR 0001](docs/adr/0001-separer-core-et-adaptateurs.md). Indiquer statut, date, ticket, contexte, options et compromis, décision motivée, conséquences et méthode de vérification. Relier la fiche et l’ADR dans les deux sens.
+- Distinguer les statuts Proposé, Accepté, Rejeté et Remplacé. En cas de changement, conserver le raisonnement historique, créer un nouvel ADR et relier les deux décisions. Mettre à jour le plan et les tests des invariants concernés.
+
 ## Tests et clôture
 
 - Tout changement de comportement livré inclut ses tests automatisés dans le même changement. Le test du ticket est un minimum. Couvrir chaque nouvelle classe et branche métier pertinente, les limites, les entrées invalides et les erreurs. Pour la documentation seule, vérifier les liens et la cohérence des références.
