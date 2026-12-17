@@ -19,6 +19,7 @@ public sealed record WorldProfile
     public int Version { get; init; } = 1;
     public Grid Grid { get; init; } = new(512, 512);
     public ulong Seed { get; init; }
+    public long MemoryBudgetBytes { get; init; } = 512L * 1024 * 1024;
     public CountRange Continents { get; init; } = new(1, 1);
     public CountRange Biomes { get; init; } = new(2, 2);
     public CountRange Caves { get; init; } = new(0, 0);
@@ -38,6 +39,7 @@ public sealed record WorldProfile
     {
         if (Version != 1) throw new ArgumentException($"Unsupported profile version {Version}.");
         ArgumentNullException.ThrowIfNull(Grid);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(MemoryBudgetBytes);
         ArgumentNullException.ThrowIfNull(VillageOverrides);
         Continents.Validate(nameof(Continents), 1);
         Biomes.Validate(nameof(Biomes), 2);

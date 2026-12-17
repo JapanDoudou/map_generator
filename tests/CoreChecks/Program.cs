@@ -55,3 +55,13 @@ foreach (ulong expected in reference)
 Check(new RandomStream(42, "relief", 8).Next() != reference[0], "MG-007 entity");
 Check(new RandomStream(43, "relief", 7).Next() != reference[0], "MG-007 seed");
 Reject<ArgumentException>(() => new RandomStream(0, ""), "MG-007 empty domain");
+
+var large = new Grid(4096,4096);
+const long bytes = 64L * 1024 * 1024;
+Check(Layer<float>.RequiredBytes(large) == bytes, "MG-009 64 MiB");
+Check(Layer<byte>.RequiredBytes(grid) == 21, "MG-009 bytes");
+long before = GC.GetAllocatedBytesForCurrentThread();
+Reject<ArgumentException>(() => new Layer<float>(large, bytes - 1), "MG-009 budget");
+Check(GC.GetAllocatedBytesForCurrentThread() - before < bytes, "MG-009 before allocation");
+Check(new Layer<int>(grid, 84)[6,2] == 0, "MG-009 exact budget");
+Reject<ArgumentException>(() => (profile with { MemoryBudgetBytes = 0 }).Validate(), "MG-009 zero");

@@ -45,3 +45,5 @@ Suivre la [procédure de clôture](skills/finish-ticket/SKILL.md). Exemple de ti
 Créer `monde.json` avec `{"version":1,"seed":42,"grid":{"width":512,"height":512}}` puis lancer `dotnet run --project src/MapGenerator.Cli -- profile monde.json effectif.json`. La commande valide le profil et écrit les paramètres effectifs dans le fichier de destination, en remplaçant son contenu. Les dimensions sont en tuiles. Les champs `unitsPerTile` et `metersPerTile` valent 1 par défaut.
 
 Les plages `continents`, `biomes`, `caves`, `dungeons` et `villages` utilisent `{"min":1,"max":3}` pour une plage inclusive de 1 à 3. La surcharge `"villageOverrides":{"1":{"min":0,"max":0}}` désactive les villages sur le premier continent. Les identifiants commencent à 1. Sans grottes, tous les donjons prévus sont en extérieur.
+
+Le paramètre `memoryBudgetBytes` vaut 536870912 octets (512 Mio) par défaut. Il couvre les données numériques des couches. Prévoir séparément la mémoire des objets .NET et du moteur.

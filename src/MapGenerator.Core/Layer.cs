@@ -1,15 +1,35 @@
+using System;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace MapGenerator.Core;
 
-public sealed class Layer<T>(Grid grid) where T : unmanaged, INumber<T>
+public sealed class Layer<T> where T : unmanaged, INumber<T>
 {
-    private readonly T[] cells = new T[grid.Count];
-    public Grid Grid => grid;
+    private readonly T[] cells;
+    public Grid Grid { get; }
+
+    public static long RequiredBytes(Grid grid) => (long)grid.Count * Unsafe.SizeOf<T>();
+
+    public Layer(Grid grid, long budgetBytes = long.MaxValue)
+    {
+        MemoryBudget.Check(RequiredBytes(grid), budgetBytes);
+        Grid = grid;
+        cells = new T[grid.Count];
+    }
 
     public T this[int x, int y]
     {
-        get => cells[grid.Index(x, y)];
-        set => cells[grid.Index(x, y)] = value;
+        get => cells[Grid.Index(x, y)];
+        set => cells[Grid.Index(x, y)] = value;
+    }
+}
+
+internal static class MemoryBudget
+{
+    internal static void Check(long required, long available)
+    {
+        if (required > available)
+            throw new ArgumentException($"Layers require {required} bytes, budget is {available} bytes.");
     }
 }
