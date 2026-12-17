@@ -24,3 +24,19 @@ foreach (var (x,y) in new[] {(7,0), (-1,1), (0,3), (0,-1)})
 Reject<ArgumentOutOfRangeException>(() => new Grid(0,1), "MG-005 size");
 Reject<ArgumentOutOfRangeException>(() => new Grid(int.MaxValue,2), "MG-005 overflow");
 Reject<ArgumentOutOfRangeException>(() => new Grid(1,1,double.NaN), "MG-005 scale");
+
+var profile = new WorldProfile
+{
+    Continents = new(1, 3), Biomes = new(2, 2), Caves = new(0, 0), Dungeons = new(1, 1),
+    Villages = new(2, 5), VillageOverrides = new() { [1] = new(0, 0) }
+};
+profile.Validate();
+Check(profile.VillagesFor(1) == new CountRange(0,0) && profile.VillagesFor(2) == profile.Villages, "MG-006 priority");
+foreach (var invalid in new[]
+{
+    profile with { Continents = new(0,1) }, profile with { Biomes = new(1,2) },
+    profile with { Caves = new(-1,0) }, profile with { Dungeons = new(0,1) },
+    profile with { Villages = new(3,2) }, profile with { VillageOverrides = new() { [4] = new(1,1) } },
+    profile with { VillageOverrides = new() { [1] = new(-1,0) } }
+})
+    Reject<ArgumentException>(() => invalid.Validate(), "MG-006 invalid profile");

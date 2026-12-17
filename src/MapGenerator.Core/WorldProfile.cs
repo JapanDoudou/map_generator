@@ -1,0 +1,46 @@
+using System;
+using System.Collections.Generic;
+
+namespace MapGenerator.Core;
+
+public readonly record struct CountRange(int Min, int Max)
+{
+    internal void Validate(string field, int minimum)
+    {
+        if (Min < minimum || Max < Min)
+            throw new ArgumentException($"Expected {minimum} <= min <= max, got [{Min}, {Max}].", field);
+    }
+}
+
+public sealed record WorldProfile
+{
+    public Grid Grid { get; init; } = new(512, 512);
+    public ulong Seed { get; init; }
+    public CountRange Continents { get; init; } = new(1, 1);
+    public CountRange Biomes { get; init; } = new(2, 2);
+    public CountRange Caves { get; init; } = new(0, 0);
+    // Without caves all dungeons are outdoors.
+    public CountRange Dungeons { get; init; } = new(1, 1);
+    public CountRange Villages { get; init; } = new(1, 1);
+    public Dictionary<int, CountRange> VillageOverrides { get; init; } = new();
+
+    public CountRange VillagesFor(int continentId)
+    {
+        if (continentId < 1 || continentId > Continents.Max)
+            throw new ArgumentOutOfRangeException(nameof(continentId));
+        return VillageOverrides.GetValueOrDefault(continentId, Villages);
+    }
+
+    public void Validate()
+    {
+        ArgumentNullException.ThrowIfNull(Grid);
+        ArgumentNullException.ThrowIfNull(VillageOverrides);
+        Continents.Validate(nameof(Continents), 1);
+        Biomes.Validate(nameof(Biomes), 2);
+        Caves.Validate(nameof(Caves), 0);
+        Dungeons.Validate(nameof(Dungeons), 1);
+        Villages.Validate(nameof(Villages), 0);
+        foreach (int id in VillageOverrides.Keys)
+            VillagesFor(id).Validate($"VillageOverrides[{id}]", 0);
+    }
+}
