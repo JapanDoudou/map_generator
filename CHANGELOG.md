@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-026 — Sélection déterministe et diagnostic des composantes isolées.
 - MG-025 — Recherche de voisins plus éloignés lorsque le réseau reste séparé.
 - MG-024 — Ponts et gués selon la portée et la profondeur, route inspectable dans Godot.
 - MG-023 — Validation des diagonales et rasterisation de toute la largeur de voie.

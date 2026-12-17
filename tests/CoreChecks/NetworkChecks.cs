@@ -6,6 +6,7 @@ internal static class NetworkChecks
     internal static void Run()
     {
         MG_025();
+        MG_026();
     }
 
     private static RoadAccess Access(int x,int y) => new(new(x,y,Heading.East,1),0);
@@ -22,5 +23,16 @@ internal static class NetworkChecks
                 pairs[1].Route!.Cost==pairs[4].Route!.Cost, "MG-025 stable");
         }
         Reject<OperationCanceledException>(() => PairSearch.Evaluate(grid,sites,new(),new(true)), "MG-025 cancel");
+    }
+
+    private static void MG_026()
+    {
+        RoadPair Edge(int a,int b,int cost) => new(a,b,new(Access(a,0),Access(b,0),new([],cost,[])));
+        var edges = new[]{Edge(0,2,10),Edge(1,2,5),Edge(0,1,3),new RoadPair(2,3,null)};
+        var tree = Kruskal.Select(4,edges);
+        Check(tree.Links.Select(p=>p.Route!.Cost).SequenceEqual(new double[]{3,5}), "MG-026 tree");
+        Check(tree.Groups.Count==2 && tree.Groups[1].SequenceEqual(new[]{3}), "MG-026 isolated");
+        Check(Kruskal.Select(4,edges.Reverse()).Links.SequenceEqual(tree.Links), "MG-026 order");
+        Reject<ArgumentOutOfRangeException>(() => Kruskal.Select(2,edges), "MG-026 bad id");
     }
 }
