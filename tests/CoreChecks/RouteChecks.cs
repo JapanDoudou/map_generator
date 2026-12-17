@@ -7,6 +7,7 @@ internal static class RouteChecks
     {
         MG_020();
         MG_021();
+        MG_022();
     }
 
     private static void MG_020()
@@ -60,5 +61,17 @@ internal static class RouteChecks
             }
             throw new Exception();
         }
+    }
+
+    private static void MG_022()
+    {
+        var grid = new RoadGrid(new(12,6), (_,_) => new());
+        RoadAccess close = new(new(3,1,Heading.East,3),10);
+        RoadAccess far = new(new(0,1,Heading.East,3),1);
+        RoadAccess end = new(new(10,1,Heading.West,3),2);
+        var route = GateRouter.Connect(grid,[close,far],[end])!;
+        Check(route.From == far && route.To == end && route.Cost == 13, "MG-022 total");
+        Check(GateRouter.Connect(grid,[],[end]) == null, "MG-022 no gates");
+        Reject<ArgumentOutOfRangeException>(() => GateRouter.Connect(grid,[far with { InternalCost=-1 }],[end]), "MG-022 cost");
     }
 }
