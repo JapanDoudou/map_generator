@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-010 — Carte fixe de 512 × 512 tuiles et aperçu de la CLI avec trois villes, un village, une rivière, une crête et une baie.
 - MG-009 — Calcul des octets nécessaires et refus avant allocation en cas de dépassement.
 - MG-008 — Commande profile pour valider un profil v1 et enregistrer ses valeurs effectives.
 - MG-007 — Séquences pseudo-aléatoires reproductibles par étape et entité.

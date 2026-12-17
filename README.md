@@ -47,3 +47,11 @@ Créer `monde.json` avec `{"version":1,"seed":42,"grid":{"width":512,"height":51
 Les plages `continents`, `biomes`, `caves`, `dungeons` et `villages` utilisent `{"min":1,"max":3}` pour une plage inclusive de 1 à 3. La surcharge `"villageOverrides":{"1":{"min":0,"max":0}}` désactive les villages sur le premier continent. Les identifiants commencent à 1. Sans grottes, tous les donjons prévus sont en extérieur.
 
 Le paramètre `memoryBudgetBytes` vaut 536870912 octets (512 Mio) par défaut. Il couvre les données numériques des couches. Prévoir séparément la mémoire des objets .NET et du moteur.
+
+## Carte témoin de 512 × 512 tuiles
+
+![Carte témoin avec crête au nord, rivière centrale et baie au sud](docs/carte-temoin.png)
+
+Lancer `dotnet run --project src/MapGenerator.Cli -- sample carte.ppm`. Pour reproduire cet aperçu PNG avec ImageMagick, lancer `magick carte.ppm carte.png`.
+
+La carte fixe sert aux essais de tracé. La rivière descend depuis la crête au nord vers la baie. Les trois grands carrés orange représentent les réservations des villes (40 × 40) et le petit celui du village (20 × 20). Les motifs de toits servent de légende visuelle. Les bâtiments, les routes et le calcul hydrologique viendront dans les lots suivants. Cette commande utilise toujours le même terrain, indépendamment du profil v1.

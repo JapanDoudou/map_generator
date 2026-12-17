@@ -45,3 +45,15 @@ class CliTests(unittest.TestCase):
                 self.assertIn(error, result.stderr.lower())
                 self.assertFalse(saved.exists())
             self.assertNotEqual(self.cli("profile").returncode, 0)
+
+    def test_MG_010_preview(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "map.ppm"
+            result = self.cli("sample", output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(output.exists(), result.stdout)
+            header = b"P6\n512 512\n255\n"
+            data = output.read_bytes()
+            self.assertTrue(data.startswith(header))
+            self.assertEqual(len(data), len(header) + 512 * 512 * 3)
+            self.assertGreater(len(set(data[len(header):])), 50)

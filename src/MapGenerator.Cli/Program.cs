@@ -14,8 +14,11 @@ try
             var profile = ProfileJson.Read(File.ReadAllText(source));
             File.WriteAllText(destination, ProfileJson.Write(profile));
             return 0;
+        case ["sample", var image]:
+            SamplePreview.Save(SampleMap.Create(), image);
+            return 0;
         default:
-            Console.Error.WriteLine("Usage: profile <input.json> <output.json>");
+            Console.Error.WriteLine("Usage: profile <input.json> <output.json> | sample <map.ppm>");
             return 2;
     }
 }
