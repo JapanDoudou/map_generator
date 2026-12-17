@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-018 — Portes orientées avec vérification de la largeur du centre de la localité à la sortie.
 - MG-017 — Réservations sans chevauchement avec espacement minimal et ordre stable à score égal.
 - MG-016 — Contrôle des rectangles et masques irréguliers avec motif de refus.
 - MG-015 — Distance aux obstacles et comptage des tuiles interdites par rectangle.

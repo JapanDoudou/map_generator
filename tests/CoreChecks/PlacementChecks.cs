@@ -8,6 +8,7 @@ internal static class PlacementChecks
         MG_015();
         MG_016();
         MG_017();
+        MG_018();
     }
 
     private static void MG_015()
@@ -70,5 +71,23 @@ internal static class PlacementChecks
         Check(SiteRanking.Reserve([best,tied], 2, 3).Count == 1, "MG-017 gap");
         Check(SiteRanking.Reserve(choices, 0, 0).Count == 0, "MG-017 zero");
         Reject<ArgumentException>(() => SiteRanking.Reserve(choices, 1, -1), "MG-017 negative spacing");
+    }
+
+    private static void MG_018()
+    {
+        var filter = new SiteFilter(new Grid(13,13), (x,y) => (x,y) switch
+        {
+            (6,1) => SiteIssue.Ridge, (8,6) => SiteIssue.Reserved,
+            (2,7) => SiteIssue.Water, _ => SiteIssue.None
+        });
+        var site = new TileArea(3,3,7,7);
+        Check(GateFinder.Find(filter,site,2,1).Count > 0, "MG-018 even width");
+        var gates = GateFinder.Find(filter,site,3,2);
+        Check(gates.SequenceEqual(new[] { new Gate(6,9,Heading.South,3) }), "MG-018 south only");
+        Check(GateFinder.Find(filter,site,1,2).Any(g => g.Direction == Heading.West), "MG-018 side clearance");
+        Check(GateFinder.Find(filter,site,3,1).Any(g => g.Direction == Heading.North), "MG-018 depth");
+        Check(GateFinder.Find(filter,new(0,0,13,13),1,1).Count == 0, "MG-018 borders");
+        Reject<ArgumentException>(() => GateFinder.Find(filter,site,0,1), "MG-018 zero width");
+        Reject<ArgumentException>(() => GateFinder.Find(filter,site,1,0), "MG-018 depth zero");
     }
 }
