@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-004 — Test sans fenêtre de la scène principale Godot et de son initialisation C#, en local et dans GitHub Actions.
 - MG-003 — Comparateur de couches pour les tests, avec localisation de la première cellule différente et affichage des deux valeurs.
 - MG-002 — Commande de tests commune au poste de développement et à GitHub Actions, avec rapport conservé en cas d’échec.
 - MG-001 — Socle C# comprenant Core, la CLI et le projet Godot .NET, avec contrôle des dépendances.

@@ -4,7 +4,7 @@
 
 ## Exécuter les tests
 
-Depuis la racine, lancer `sh tests/run.sh` avec Python 3, Git et le SDK .NET 10. Les prérequis NuGet sont détaillés ci-dessous. Le lanceur découvre les fichiers `tests/test_*.py` avec `unittest`. Il compile les trois projets, vérifie la CLI, les dépendances et le hook Git, puis contrôle son propre comportement face à un échec dans une suite temporaire.
+Depuis la racine, lancer `sh tests/run.sh` avec Python 3, Git, le SDK .NET 10 et Godot 4.8.0 édition .NET. Les prérequis NuGet sont détaillés ci-dessous. Le lanceur découvre les fichiers `tests/test_*.py` avec `unittest`. Il compile les trois projets, vérifie la CLI, les dépendances et le hook Git, puis contrôle son propre comportement face à un échec dans une suite temporaire.
 
 La commande affiche le rapport et le conserve dans `TestResults/tests.log`. Un échec produit un code de sortie non nul. Les messages de rejet de commits dans le test du hook sont attendus. Le [workflow GitHub Actions](.github/workflows/tests.yml) exécute la même commande sur les push et les pull requests, puis conserve le rapport dans l’artefact `regression-report`, y compris en cas d’échec.
 
@@ -22,7 +22,17 @@ Sur macOS, pour une restauration hors ligne avec Godot installé dans Applicatio
 
 Pour tester uniquement la partie indépendante du moteur, exécuter `dotnet build src/MapGenerator.Cli` puis `dotnet run --no-build --project src/MapGenerator.Cli`. La CLI affiche actuellement le nom de l’application.
 
-Pour ouvrir la scène, importer `src/MapGenerator.Godot/project.godot` dans Godot 4.8.0 édition .NET. La solution de l’éditeur référence le projet Godot, qui compile Core comme dépendance. Le test de démarrage de scène relève de MG-004.
+Pour ouvrir la scène, importer `src/MapGenerator.Godot/project.godot` dans Godot 4.8.0 édition .NET. La solution de l’éditeur référence le projet Godot, qui compile Core comme dépendance.
+
+## Vérifier MG-004
+
+Le test utilise `GODOT_BIN`, puis la commande `godot` du PATH, puis l’installation macOS dans `/Applications/Godot_mono.app`. Si nécessaire, définir `GODOT_BIN` avec le chemin de l’exécutable de l’édition .NET.
+
+```sh
+python3 -m unittest discover -s tests -p test_godot.py -v
+```
+
+Le test compile le projet puis lance Godot sans fenêtre. Le [script de test](tests/main_scene.gd) charge la scène configurée dans `project.godot`, vérifie la racine `Main` de type `Label` et le texte « Map Generator » après `_Ready()`. Une erreur Godot, une sortie anormale, une confirmation absente ou un délai dépassant 30 secondes font échouer le test. Le rendu graphique reste à vérifier séparément.
 
 ## Commits et versions
 
