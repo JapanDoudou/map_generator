@@ -6,6 +6,7 @@ internal static class RouteChecks
     internal static void Run()
     {
         MG_020();
+        MG_021();
     }
 
     private static void MG_020()
@@ -23,5 +24,41 @@ internal static class RouteChecks
         Check(costs[0,0] == 2 && costs[1,0] == 5 && costs[2,0] == 4, "MG-020 costs");
         Check(Enumerable.Range(3,4).All(x => double.IsPositiveInfinity(costs[x,0])), "MG-020 blocked");
         Reject<ArgumentOutOfRangeException>(() => new RoadGrid(new Grid(1,1), (_,_) => new(), new(Base:-1)), "MG-020 negative");
+    }
+
+    private static void MG_021()
+    {
+        var blocked = new RoadGrid(new(2,2), (x,y) => new(Reserved:x!=y));
+        Check(RoadSearch.Find(blocked,new(0,0),new(1,1)) == null, "MG-021 corner");
+        foreach (int turn in new[]{0,2,7})
+        {
+            var grid = new RoadGrid(new(6,5), (x,y) => new(Forest:y==2, Reserved:x==2 && y<3));
+            var path = RoadSearch.Find(grid,new(0,0),new(5,4),turn)!;
+            Check(Math.Abs(path.Cost - Dijkstra(grid,turn)) < 1e-8, "MG-021 optimum");
+            Check(path.Axis.SequenceEqual(RoadSearch.Find(grid,new(0,0),new(5,4),turn)!.Axis), "MG-021 repeat");
+        }
+        Reject<OperationCanceledException>(() => RoadSearch.Find(blocked,new(0,0),new(1,1),token:new(true)), "MG-021 cancel");
+
+        static double Dijkstra(RoadGrid grid, int turn)
+        {
+            var queue = new PriorityQueue<(int x,int y,int dx,int dy),double>();
+            var done = new HashSet<(int,int,int,int)>();
+            queue.Enqueue((0,0,0,0),0);
+            while (queue.TryDequeue(out var state,out double cost))
+            {
+                if (!done.Add(state)) continue;
+                var (x,y,px,py) = state;
+                if (x==5 && y==4) return cost;
+                for (int i=Math.Max(0,x-1); i<=Math.Min(5,x+1); i++)
+                for (int j=Math.Max(0,y-1); j<=Math.Min(4,y+1); j++)
+                {
+                    int dx=i-x, dy=j-y;
+                    if ((dx,dy)==(0,0) || !double.IsFinite(grid[i,j]+grid[x,j]+grid[i,y])) continue;
+                    double bend = (px,py)==(0,0) || (px,py)==(dx,dy) ? 0 : turn;
+                    queue.Enqueue((i,j,dx,dy),cost+bend+Math.Sqrt(dx*dx+dy*dy)*grid[i,j]);
+                }
+            }
+            throw new Exception();
+        }
     }
 }
