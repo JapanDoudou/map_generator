@@ -184,3 +184,4 @@ Check(updates.Count > 2 && updates[0] == 0 && updates[^1] == 100 &&
     updates.SequenceEqual(updates.Distinct().Order()), "MG-014 monotonic");
 
 PlacementChecks.Run();
+RouteChecks.Run();
