@@ -62,3 +62,7 @@ Ces consignes s’appliquent à l’ensemble du dépôt. L’application génèr
 - Utiliser des oracles indépendants, des invariants et des références versionnées. Examiner et expliquer chaque différence avant de mettre à jour une référence. Ne pas désactiver un test en échec pour clôturer un ticket.
 - Lancer les tests ciblés puis les suites concernées. Avant livraison, exécuter la suite complète disponible. Consigner dans la fiche le nom des tests, les commandes réelles, les résultats et les limites de vérification. Garder ouvert tout ticket dont un contrôle requis reste à faire.
 - Mettre à jour le plan et le backlog si un contrat ou un livrable change. Dans le compte rendu, distinguer ce qui est réalisé, vérifié et encore incertain. Ne jamais déclarer une commande réussie sans l’avoir exécutée.
+
+## Publication après chaque ticket
+
+Après chaque ticket validé, appliquer systématiquement la skill [finish-ticket](skills/finish-ticket/SKILL.md) pour mettre à jour le changelog, créer un commit Conventional Commits et pousser la branche. Cette demande permanente couvre les publications normales du projet. Respecter toute consigne ponctuelle contraire de l’utilisateur. Vérifier le résultat distant avant d’annoncer la publication.
