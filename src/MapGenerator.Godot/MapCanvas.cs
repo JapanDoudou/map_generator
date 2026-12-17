@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using MapGenerator.Core;
 
@@ -6,6 +7,7 @@ namespace MapGenerator.Editor;
 
 public partial class MapCanvas : Control
 {
+    private readonly Label[] labels = new Label[SampleMap.Sites.Count];
     private PlacementStudy? placement;
     private ImageTexture? texture;
     private Vector2 offset;
@@ -20,10 +22,20 @@ public partial class MapCanvas : Control
         TextureFilter = TextureFilterEnum.Nearest;
         MouseDefaultCursorShape = CursorShape.Cross;
         GuiInput += Navigate;
+        for (int i=0; i<labels.Length; i++)
+        {
+            string name = i==3 ? "Village" : $"V{i+1}";
+            var label = new Label { Name=name, Text=name, Visible=false, MouseFilter=MouseFilterEnum.Ignore };
+            label.AddThemeColorOverride("font_outline_color",new Color("122932"));
+            label.AddThemeConstantOverride("outline_size",6);
+            labels[i] = label;
+            AddChild(label);
+        }
     }
 
-    public void ShowLayer(SampleMap map, PreviewLayer layer, PlacementStudy study, SampleRoad road)
+    public void ShowLayer(SampleMap map, PreviewLayer layer, PlacementStudy study, SampleNetwork network, bool showCandidates)
     {
+        foreach (var label in labels) label.Visible = layer==PreviewLayer.Composite;
         placement = layer == PreviewLayer.Placement ? study : null;
         var grid = map.Terrain.Grid;
         var pixels = new byte[grid.Count * 3];
@@ -38,28 +50,43 @@ public partial class MapCanvas : Control
         }
         if (layer == PreviewLayer.Composite)
         {
-            foreach (var point in road.Cells)
+            if (showCandidates)
             {
-                int index = (point.Y*grid.Width+point.X)*3;
-                bool bridge = (Ground)map.Terrain[point.X,point.Y] == Ground.River;
-                pixels[index] = 255;
-                pixels[index+1] = bridge ? (byte)99 : (byte)224;
-                pixels[index+2] = bridge ? (byte)68 : (byte)130;
+                foreach (var pair in network.Plan.Candidates.Except(network.Plan.Forest.Links))
+                {
+                    if (pair.Route==null) continue;
+                    int step = 0;
+                    foreach (var point in pair.Route.Path.Axis)
+                        if (step++ % 8 < 5) Paint(point,0xffe6fa);
+                }
             }
+            foreach (var (point,kind) in network.Cells)
+            {
+                bool bridge = (Ground)map.Terrain[point.X,point.Y] == Ground.River;
+                Paint(point,bridge ? 0xff6344 : network.Wear.Changed.Contains(point) ? 0xb47c47 :
+                    kind==RoadKind.Track ? 0xfff3cf : 0xffdf75);
+            }
+        }
+
+        void Paint(RoadPoint point,int color)
+        {
+            int index = (point.Y*grid.Width+point.X)*3;
+            pixels[index] = (byte)(color>>16);
+            pixels[index+1] = (byte)(color>>8);
+            pixels[index+2] = (byte)color;
         }
         using var image = Image.CreateFromData(grid.Width, grid.Height, false, Image.Format.Rgb8, pixels);
         texture?.Dispose();
         texture = ImageTexture.CreateFromImage(image);
         if (scale == 0)
         {
-            if (road.Path.Crossings.Count > 0)
+            if (network.Lines.SelectMany(line=>line.Path.Crossings).FirstOrDefault() is { } bridge)
             {
-                var bridge = road.Path.Crossings[0];
                 selected = new((bridge.Start.X+bridge.End.X)/2,(bridge.Start.Y+bridge.End.Y)/2);
             }
             ResetView();
         }
-        QueueRedraw();
+        UpdateView();
     }
 
     public void ResetView()
@@ -67,7 +94,7 @@ public partial class MapCanvas : Control
         if (texture == null) return;
         offset = Vector2.Zero;
         scale = Size.X / texture.GetWidth();
-        QueueRedraw();
+        UpdateView();
     }
 
     private void Navigate(InputEvent input)
@@ -92,6 +119,18 @@ public partial class MapCanvas : Control
             }
         }
         offset = offset.Clamp(Size - texture.GetSize() * scale, Vector2.Zero);
+        UpdateView();
+    }
+
+    private void UpdateView()
+    {
+        for (int i=0; i<labels.Length; i++)
+        {
+            var (x,y,size) = SampleMap.Sites[i];
+            var label = labels[i];
+            var top = offset + new Vector2(x,y-size/2)*scale;
+            label.Position = top - new Vector2(label.GetMinimumSize().X/2,27);
+        }
         QueueRedraw();
     }
 

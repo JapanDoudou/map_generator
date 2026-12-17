@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-030 — Réseau inspectable avec variantes, coûts, usure et export JSON du prototype.
 - MG-029 — Usure déterministe par axe ou surface avec attribution unique des carrefours.
 - MG-028 — Recherche bornée de réservations alternatives et diagnostic des groupes isolés.
 - MG-027 — Seuil de détour et raccordement des routes secondaires, chemins et sentiers aux axes existants.

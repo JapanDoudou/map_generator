@@ -10,6 +10,7 @@ internal static class NetworkChecks
         MG_027();
         MG_028();
         MG_029();
+        MG_030();
     }
 
     private static RoadAccess Access(int x,int y) => new(new(x,y,Heading.East,1),0);
@@ -89,5 +90,24 @@ internal static class NetworkChecks
         Check(result.Changed.Count==4 && !result.Changed.Contains(new(2,0)), "MG-029 protected");
         Reject<InvalidOperationException>(()=>RoadWear.Apply(wet,[bridge],100,0),"MG-029 impossible");
         Reject<ArgumentOutOfRangeException>(()=>RoadWear.Apply(grid,[line],101,0),"MG-029 rate");
+    }
+
+    private static void MG_030()
+    {
+        var network = SampleNetwork.Build(SampleMap.Create());
+        Check(network.Plan.Candidates.Count==3 && network.Plan.Forest.Links.Count==2,"MG-030 graph");
+        var cells = network.Cells.Keys.ToHashSet();
+        var seen = new HashSet<RoadPoint>();
+        var queue = new Queue<RoadPoint>();
+        queue.Enqueue(new(131,220));
+        while (queue.TryDequeue(out var p))
+        {
+            if (!cells.Contains(p) || !seen.Add(p)) continue;
+            for (int dy=-1; dy<=1; dy++)
+            for (int dx=-1; dx<=1; dx++)
+                queue.Enqueue(new(p.X+dx,p.Y+dy));
+        }
+        Check(new RoadPoint[]{new(131,220),new(358,222),new(135,333),new(404,322)}.All(seen.Contains)
+            && network.Wear.Changed.Count>0 && network.Wear.Changed.All(seen.Contains), "MG-030 four sites");
     }
 }

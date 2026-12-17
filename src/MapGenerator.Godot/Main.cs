@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using Godot;
 using MapGenerator.Core;
@@ -14,7 +15,10 @@ public partial class Main : Label
     private Label detail = null!;
     private PreviewLayer layer = PreviewLayer.Composite;
     private Label roadSummary = null!;
-    private SampleRoad? road;
+    private SampleNetwork? network;
+    private Label costs = null!;
+    private Button candidates = null!;
+    private bool showCandidates = true;
     private PlacementStudy? study;
     private SampleMap? map;
     private MapCalculation? pending;
@@ -41,7 +45,13 @@ public partial class Main : Label
         AddLayer(PreviewLayer.Elevation, "Altitude");
         AddLayer(PreviewLayer.Terrain, "Terrain");
         AddLayer(PreviewLayer.Sites, "Localités témoins");
-        AddLayer(PreviewLayer.Placement, "Placement automatique");
+        AddLayer(PreviewLayer.Placement, "Placement");
+        candidates = AddButton("Candidates", "Masquer les variantes", 872, 191, 184, () =>
+        {
+            showCandidates = !showCandidates;
+            Select(layer);
+        });
+        costs = AddLabel("Costs", "", 680, 249, 16, "ffda89");
         AddButton("Reset", "Recentrer", 884, 0, 172, canvas.ResetView);
         AddLabel("Inspector", "TUILE SÉLECTIONNÉE", 680, 355, 14, "81ddbb");
         coordinates = AddLabel("Coordinates", "", 680, 389, 18, "aec1c5");
@@ -91,7 +101,7 @@ public partial class Main : Label
 
     private void AddLayer(PreviewLayer mode, string title)
     {
-        var button = AddButton(mode.ToString(), title, 680, 91 + 50 * layers.Count, 376, () => Select(mode));
+        var button = AddButton(mode.ToString(), title, 680 + layers.Count%2*192, 91 + 50*(layers.Count/2), 184, () => Select(mode));
         button.ToggleMode = true;
         layers.Add(mode, button);
     }
@@ -133,7 +143,14 @@ public partial class Main : Label
             progress.Value = 0;
             return;
         }
-        (map, study, road) = completed.Result.GetAwaiter().GetResult();
+        (map, study, network) = completed.Result.GetAwaiter().GetResult();
+        SetMeta("graph",network.GraphJson);
+        costs.Text = string.Join("\n",network.Plan.Candidates.Select(pair =>
+        {
+            string choice = network.Plan.Forest.Links.Contains(pair) ? "retenue" : "variante";
+            string cost = pair.Route == null ? "inaccessible" : $"{pair.Route.Cost:F1}   ·   {choice}";
+            return $"V{pair.A+1} – V{pair.B+1}      {cost}";
+        }));
         Select(layer);
         revision.Text = $"Carte n° {++version}";
         progress.Value = 100;
@@ -153,9 +170,14 @@ public partial class Main : Label
         foreach (var entry in layers)
             entry.Value.SetPressedNoSignal(entry.Key == mode);
         if (map == null) return;
+        var graph = network!;
         roadSummary.Visible = mode == PreviewLayer.Composite;
-        roadSummary.Text = $"V1 → V2  ·  {road!.Width} tuiles  ·  {road.Path.Crossings.Count} pont  ·  Coût ext. {road.Path.Cost:F1}";
-        canvas.ShowLayer(map, mode, study!, road);
+        candidates.Text = showCandidates ? "Masquer la variante" : "Voir la variante";
+        candidates.Disabled = !roadSummary.Visible;
+        costs.Visible = roadSummary.Visible;
+        int bridges = graph.Lines.Sum(line=>line.Path.Crossings.Count);
+        roadSummary.Text = $"{graph.Lines[0].Width} tuiles  ·  {bridges} pont  ·  Usure {SampleNetwork.Percent} % ({graph.Wear.Changed.Count}/{graph.Wear.Total})";
+        canvas.ShowLayer(map,mode,study!,graph,showCandidates);
         Inspect();
     }
 
@@ -173,9 +195,11 @@ public partial class Main : Label
         {
             Ground.River => "Rivière", Ground.Sea => "Mer", Ground.Ridge => "Crête", _ => "Plaine"
         };
-        if (layer == PreviewLayer.Composite && road!.Cells.Contains(new(x,y)))
+        if (layer == PreviewLayer.Composite && network!.Cells.TryGetValue(new(x,y),out var kind))
         {
-            value.Text = (Ground)map.Terrain[x,y] == Ground.River ? "Pont" : "Route";
+            value.Text = (Ground)map.Terrain[x,y] == Ground.River ? "Pont" :
+                network.Wear.Changed.Contains(new(x,y)) ? "Sentier usé" :
+                kind == RoadKind.Track ? "Chemin" : "Route";
             detail.Text = $"{terrain}   ·   {map.Elevation[x,y]} m";
             return;
         }

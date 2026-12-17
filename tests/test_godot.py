@@ -30,6 +30,7 @@ class GodotTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("ERROR:", result.stdout)
         self.assertIn(marker, result.stdout.splitlines())
+        return result.stdout
 
     def test_MG_004_main_scene_headless(self):
         self.probe("main_scene.gd", "MG-004: Main (Label) ready")
@@ -45,3 +46,12 @@ class GodotTests(unittest.TestCase):
 
     def test_MG_024_route(self):
         self.probe("route.gd", "MG-024 OK")
+
+    def test_MG_030_network(self):
+        import json
+        output = self.probe("network.gd", "MG-030 OK")
+        graph = next(row[6:] for row in output.splitlines() if row.startswith("GRAPH "))
+        cli = subprocess.check_output(
+            ["dotnet", "run", "--project", "src/MapGenerator.Cli", "--", "network"], text=True)
+        self.assertEqual(json.loads(graph), json.loads(cli))
+        self.assertEqual(len(json.loads(graph)["Candidates"]), 3)

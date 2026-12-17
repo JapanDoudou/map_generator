@@ -1,6 +1,6 @@
 # ADR 0007 — Réseau routier déterministe
 
-**Statut** — Proposé le 2026-12-17 pour [MG-025 à MG-030](../../tickets/F06.md).
+**Statut** — Accepté le 2026-12-17 pour [MG-025 à MG-030](../../tickets/F06.md).
 
 ## Contexte et options
 

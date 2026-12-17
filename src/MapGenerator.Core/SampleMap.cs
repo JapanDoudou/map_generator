@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 
 namespace MapGenerator.Core;
@@ -46,12 +47,13 @@ public sealed class SampleMap
         return map;
     }
 
+    public static IReadOnlyList<(int X,int Y,int Size)> Sites { get; } =
+        Array.AsReadOnly(new[] { (110,220,40), (380,222,40), (135,355,40), (404,333,20) });
+
     private void ReserveSites()
     {
-        Reserve(1, 110, 220, 40);
-        Reserve(2, 380, 222, 40);
-        Reserve(3, 135, 355, 40);
-        Reserve(4, 404, 333, 20);
+        byte id = 0;
+        foreach (var (x,y,size) in Sites) Reserve(++id,x,y,size);
     }
 
     private void Reserve(byte id, int centerX, int centerY, int width)

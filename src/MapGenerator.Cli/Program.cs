@@ -14,11 +14,14 @@ try
             var profile = ProfileJson.Read(File.ReadAllText(source));
             File.WriteAllText(destination, ProfileJson.Write(profile));
             return 0;
+        case ["network"]:
+            Console.WriteLine(SampleNetwork.Build(SampleMap.Create()).GraphJson);
+            return 0;
         case ["sample", var image]:
             SamplePreview.Save(SampleMap.Create(), image);
             return 0;
         default:
-            Console.Error.WriteLine("Usage: profile <input.json> <output.json> | sample <map.ppm>");
+            Console.Error.WriteLine("Usage: profile <input.json> <output.json> | sample <map.ppm> | network");
             return 2;
     }
 }

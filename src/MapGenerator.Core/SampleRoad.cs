@@ -6,9 +6,8 @@ namespace MapGenerator.Core;
 
 public sealed record SampleRoad(RoadPath Path, int Width, IReadOnlySet<RoadPoint> Cells)
 {
-    public static SampleRoad Build(SampleMap map, CancellationToken token = default)
+    internal static RoadGrid Terrain(SampleMap map, CancellationToken token)
     {
-        const int width = 3;
         var heights = map.Elevation;
         RoadTile Sample(int x,int y)
         {
@@ -26,12 +25,19 @@ public sealed record SampleRoad(RoadPath Path, int Width, IReadOnlySet<RoadPoint
             return new(terrain,grade,Reserved:map.Occupation[x,y]!=0,Depth:terrain==Ground.River ? 2 : 0);
         }
 
-        var grid = new RoadGrid(heights.Grid,Sample,new(Slope:0.035,MaxGrade:5),token);
-        // Facing approaches immediately outside the fixed MG-010 reservations.
-        RoadAccess west = new(new(131,220,Heading.East,width),21);
-        RoadAccess east = new(new(358,222,Heading.West,width),22);
-        var route = GateRouter.Connect(grid,[west],[east],turn:1,token:token,width:width,
-            crossings:new(16,12,0.5)) ?? throw new InvalidOperationException("No sample route.");
-        return new(route.Path,width,new RoadSurface(grid,width).Raster(route.Path));
+        return new RoadGrid(heights.Grid,Sample,new(Slope:0.035,MaxGrade:5),token);
+
+    }
+
+    internal static readonly NetworkOptions Options = new(Width:3,Turn:1,Crossings:new(16,12,0.5));
+    internal static readonly RoadAccess West = new(new(131,220,Heading.East,3),21);
+    internal static readonly RoadAccess East = new(new(358,222,Heading.West,3),22);
+
+    public static SampleRoad Build(SampleMap map, CancellationToken token = default)
+    {
+        var grid = Terrain(map,token);
+        var route = GateRouter.Connect(grid,[West],[East],Options.Turn,token,Options.Width,Options.Crossings)
+            ?? throw new InvalidOperationException("No sample route.");
+        return new(route.Path,Options.Width,new RoadSurface(grid,Options.Width).Raster(route.Path));
     }
 }
