@@ -2,6 +2,10 @@
 
 ## À publier
 
+### Corrections
+
+- MG-084 — Routes lissées et portes raccordées aux rues des quatre lieux témoins.
+
 ### Ajouts
 
 - MG-030 — Réseau inspectable avec variantes, coûts, usure et export JSON du prototype.

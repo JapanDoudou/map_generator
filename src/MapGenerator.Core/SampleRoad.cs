@@ -22,16 +22,19 @@ public sealed record SampleRoad(RoadPath Path, int Width, IReadOnlySet<RoadPoint
             if (y>0) Measure(x,y-1);
             if (x+1<heights.Grid.Width) Measure(x+1,y);
             if (y+1<heights.Grid.Height) Measure(x,y+1);
-            return new(terrain,grade,Reserved:map.Occupation[x,y]!=0,Depth:terrain==Ground.River ? 2 : 0);
+            // Broad patches of difficult ground complement the local elevation gradient.
+            double cover = 1 + ValueNoise.Sample(x,y,31);
+            return new(terrain,grade,Reserved:map.Occupation[x,y]!=0,
+                Depth:terrain==Ground.River ? 2 : 0,Resistance:0.65*cover*cover);
         }
 
-        return new RoadGrid(heights.Grid,Sample,new(Slope:0.035,MaxGrade:5),token);
+        return new RoadGrid(heights.Grid,Sample,new(Slope:0.24,MaxGrade:5),token);
 
     }
 
-    internal static readonly NetworkOptions Options = new(Width:3,Turn:1,Crossings:new(16,12,0.5));
-    internal static readonly RoadAccess West = new(new(131,220,Heading.East,3),21);
-    internal static readonly RoadAccess East = new(new(358,222,Heading.West,3),22);
+    internal static readonly NetworkOptions Options = new(Width:3,Turn:0,Crossings:new(16,12,0.5));
+    internal static readonly RoadAccess West = TownEntrance.Create(0,Heading.East,3).Access;
+    internal static readonly RoadAccess East = TownEntrance.Create(1,Heading.West,3).Access;
 
     public static SampleRoad Build(SampleMap map, CancellationToken token = default)
     {

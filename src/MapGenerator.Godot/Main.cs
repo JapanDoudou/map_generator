@@ -197,7 +197,9 @@ public partial class Main : Label
         };
         if (layer == PreviewLayer.Composite && network!.Cells.TryGetValue(new(x,y),out var kind))
         {
-            value.Text = (Ground)map.Terrain[x,y] == Ground.River ? "Pont" :
+            value.Text = network.Gates.Contains(new(x,y)) ? "Porte" :
+                map.Occupation[x,y]!=0 ? "Rue" :
+                (Ground)map.Terrain[x,y] == Ground.River ? "Pont" :
                 network.Wear.Changed.Contains(new(x,y)) ? "Sentier usé" :
                 kind == RoadKind.Track ? "Chemin" : "Route";
             detail.Text = $"{terrain}   ·   {map.Elevation[x,y]} m";

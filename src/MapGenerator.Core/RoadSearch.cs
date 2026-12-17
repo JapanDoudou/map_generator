@@ -27,6 +27,8 @@ public static class RoadSearch
         long order = 0;
         void Offer(State next, double cost, State previous, RiverCrossing? crossing = null)
         {
+            // Without a turn penalty all arrivals have the same continuation cost.
+            if (turn == 0 && next.Direction >= 0) next = new(next.Point,0);
             if (best.TryGetValue(next,out var old) && old.Cost <= cost) return;
             best[next] = (cost,previous,crossing);
             double dx = next.Point.X-end.X, dy = next.Point.Y-end.Y;

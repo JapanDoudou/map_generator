@@ -93,6 +93,8 @@ Exemple de coût à régler sur des cartes de test →
 
 Si les virages sont pénalisés, l’état de recherche inclut la direction d’arrivée. Tous les coûts restent positifs ou nuls. Une route existante réduit le coût du sol. Recalculer les liaisons secondaires après construction des grands axes.
 
+**Raccordement des voies.** Distinguer le seuil dans le mur et le point extérieur où la largeur complète est libre. Privilégier les portes orientées vers la destination si cette option est activée. Après lissage, revalider la largeur et recalculer le coût. Prolonger la chaussée à travers le seuil jusqu’aux rues. Vérifier la continuité des quatre centres par voisinage cardinal sur le prototype (MG-084).
+
 **Cas témoin.** A et B sont proches à vol d’oiseau mais séparées par une rivière. C est plus loin sur la rive de A. Afficher les coûts A–B, A–C et B–C, les ponts possibles et le réseau retenu. Interdire les ponts doit faire apparaître un détour, un autre franchissement autorisé ou une impossibilité explicite. Cet affichage permet de distinguer un mauvais choix de voisin d’un mauvais calcul de chemin.
 
 ## 6. Remplir les zones réservées

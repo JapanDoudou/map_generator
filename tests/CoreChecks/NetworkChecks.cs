@@ -11,6 +11,7 @@ internal static class NetworkChecks
         MG_028();
         MG_029();
         MG_030();
+        MG_084();
     }
 
     private static RoadAccess Access(int x,int y) => new(new(x,y,Heading.East,1),0);
@@ -109,5 +110,49 @@ internal static class NetworkChecks
         }
         Check(new RoadPoint[]{new(131,220),new(358,222),new(135,333),new(404,322)}.All(seen.Contains)
             && network.Wear.Changed.Count>0 && network.Wear.Changed.All(seen.Contains), "MG-030 four sites");
+    }
+
+    private static void MG_084()
+    {
+        var map = SampleMap.Create();
+        var network = SampleNetwork.Build(map);
+        var cells = network.Cells;
+        var reached = new HashSet<RoadPoint>();
+        var pending = new Queue<RoadPoint>();
+        pending.Enqueue(new(110,220));
+        while (pending.TryDequeue(out var point))
+        {
+            if (!cells.ContainsKey(point) || !reached.Add(point)) continue;
+            var (px,py) = point;
+            pending.Enqueue(new(px+1,py));
+            pending.Enqueue(new(px-1,py));
+            pending.Enqueue(new(px,py+1));
+            pending.Enqueue(new(px,py-1));
+        }
+        Check(SampleMap.Sites.All(site=>reached.Contains(new(site.X,site.Y))), "MG-084 disconnected street");
+        Check(network.Gates.Count==14 && !network.Wear.Changed.Overlaps(network.Gates),
+            "MG-084 six protected openings");
+        foreach (var (x,y,dx,dy,width) in new[]{(129,220,1,0,3),(110,239,0,1,3),
+            (360,222,-1,0,3),(380,241,0,1,1),(135,335,0,-1,3),(404,323,0,-1,1)})
+        {
+            for (int i=-width/2; i<=width/2; i++)
+            for (int j=-1; j<=1; j++)
+                Check(cells.ContainsKey(new(x+j*dx+i*dy,y+j*dy+i*dx)), "MG-084 gate gap");
+        }
+        Check(cells.ContainsKey(new(110,244)) && cells.ContainsKey(new(134,220)), "MG-084 straight approach");
+        var blocked = new RoadGrid(new(8,6),(x,y)=>new(Reserved:x==2 && y==2));
+        RoadAccess alternative = new(new(1,3,Heading.South,1),0);
+        var retry = PairSearch.Evaluate(blocked,[[Access(2,2),alternative],[Access(7,2)]],new(PreferFacing:true));
+        Check(retry.Single().Route?.From==alternative, "MG-084 blocked preferred gate");
+        Reject<ArgumentOutOfRangeException>(()=>new RoadGrid(new(1,1),(_,_)=>new(Resistance:-1)), "MG-084 resistance");
+        foreach (var line in network.Lines)
+        {
+            var a = line.Path.Axis[0];
+            var b = line.Path.Axis[^1];
+            double dx = b.X-a.X, dy = b.Y-a.Y;
+            double deviation = line.Path.Axis.Max(p=>Math.Abs((p.X-a.X)*dy-(p.Y-a.Y)*dx))/Math.Sqrt(dx*dx+dy*dy);
+            Check(deviation>3, "MG-084 straight line");
+            Check(line.Path.Axis.All(p=>map.Occupation[p.X,p.Y]==0), "MG-084 reservation");
+        }
     }
 }

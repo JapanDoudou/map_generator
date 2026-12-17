@@ -63,7 +63,8 @@ public partial class MapCanvas : Control
             foreach (var (point,kind) in network.Cells)
             {
                 bool bridge = (Ground)map.Terrain[point.X,point.Y] == Ground.River;
-                Paint(point,bridge ? 0xff6344 : network.Wear.Changed.Contains(point) ? 0xb47c47 :
+                Paint(point,network.Gates.Contains(point) ? 0xffc04b :
+                    map.Occupation[point.X,point.Y]!=0 ? 0xe7a654 : bridge ? 0xff6344 : network.Wear.Changed.Contains(point) ? 0xb47c47 :
                     kind==RoadKind.Track ? 0xfff3cf : 0xffdf75);
             }
         }
@@ -129,7 +130,10 @@ public partial class MapCanvas : Control
             var (x,y,size) = SampleMap.Sites[i];
             var label = labels[i];
             var top = offset + new Vector2(x,y-size/2)*scale;
-            label.Position = top - new Vector2(label.GetMinimumSize().X/2,27);
+            // North-facing gates need the space above their wall.
+            label.Position = i>=2
+                ? offset + new Vector2(x+size/2,y)*scale + new Vector2(6,-12)
+                : top - new Vector2(label.GetMinimumSize().X/2,27);
         }
         QueueRedraw();
     }

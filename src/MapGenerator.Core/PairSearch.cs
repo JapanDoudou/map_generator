@@ -6,7 +6,7 @@ using System.Threading;
 namespace MapGenerator.Core;
 
 public sealed record NetworkOptions(int Threads = 0, int Neighbors = int.MaxValue,
-    int Width = 1, double Turn = 0, CrossingRules? Crossings = null);
+    int Width = 1, double Turn = 0, CrossingRules? Crossings = null, bool PreferFacing = false);
 public sealed record RoadPair(int A, int B, GateRoute? Route);
 
 public static class PairSearch
@@ -42,8 +42,19 @@ public static class PairSearch
             void Compute(int i,CancellationToken ct)
             {
                 var (a,b) = batch[i];
-                pairs[i] = new(a,b,GateRouter.Connect(grid,sites[a],sites[b],options.Turn,ct,
-                    options.Width,options.Crossings));
+                GateRoute? Connect(RoadAccess[] from,RoadAccess[] to) =>
+                    GateRouter.Connect(grid,from,to,options.Turn,ct,options.Width,options.Crossings);
+                var from = sites[a];
+                var to = sites[b];
+                GateRoute? route = null;
+                if (options.PreferFacing && from.Length>0 && to.Length>0)
+                {
+                    var firstChoice = Facing(from,to[0].Point);
+                    var lastChoice = Facing(to,from[0].Point);
+                    if (firstChoice.Length!=from.Length || lastChoice.Length!=to.Length)
+                        route = Connect(firstChoice,lastChoice);
+                }
+                pairs[i] = new(a,b,route ?? Connect(from,to));
             }
             GenerationScheduler.Run([new("pairs",[],batch.Length,Compute)],options.Threads,token);
             foreach (var pair in pairs)
@@ -53,5 +64,19 @@ public static class PairSearch
             }
         }
         return results.Values.OrderBy(p=>p.A).ThenBy(p=>p.B).ToArray();
+    }
+
+    private static RoadAccess[] Facing(RoadAccess[] options,RoadPoint destination)
+    {
+        if (options.Length<=1) return options;
+        var preferred = options.Where(access =>
+        {
+            int dx = destination.X-access.Point.X, dy = destination.Y-access.Point.Y;
+            Heading side = Math.Abs(dx)>Math.Abs(dy)
+                ? (dx>0 ? Heading.East : Heading.West)
+                : (dy>0 ? Heading.South : Heading.North);
+            return access.Gate.Direction==side;
+        }).ToArray();
+        return preferred.Length==0 ? options : preferred;
     }
 }

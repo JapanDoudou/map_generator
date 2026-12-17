@@ -4,7 +4,7 @@ using System.Threading;
 namespace MapGenerator.Core;
 
 public readonly record struct RoadTile(Ground Terrain = Ground.Land, double Grade = 0,
-    bool Forest = false, bool Reserved = false, double Depth = 0);
+    bool Forest = false, bool Reserved = false, double Depth = 0, double Resistance = 0);
 
 public sealed record RoadWeights(double Base = 1, double Clearing = 2, double Slope = 1, double MaxGrade = 1);
 
@@ -34,12 +34,13 @@ public sealed class RoadGrid
             for (int x = 0; x < grid.Width; x++)
             {
                 var tile = sample(x,y);
-                if (tile.Grade < 0 || tile.Depth < 0 || !double.IsFinite(tile.Grade + tile.Depth))
+                if (tile.Grade < 0 || tile.Depth < 0 || tile.Resistance < 0 ||
+                    !double.IsFinite(tile.Grade + tile.Depth + tile.Resistance))
                     throw new ArgumentOutOfRangeException(nameof(sample));
                 tiles[grid.Index(x,y)] = tile;
                 costs[x,y] = tile.Terrain != Ground.Land || tile.Reserved || tile.Grade > weights.MaxGrade
                     ? double.PositiveInfinity
-                    : Minimum + weights.Slope * tile.Grade * tile.Grade + (tile.Forest ? weights.Clearing : 0);
+                    : Minimum + tile.Resistance + weights.Slope * tile.Grade * tile.Grade + (tile.Forest ? weights.Clearing : 0);
             }
         }
     }

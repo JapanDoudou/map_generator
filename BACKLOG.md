@@ -14,7 +14,7 @@ Le prototype routier utilise une carte fixe avant la génération naturelle. En 
 - Vérifier les résultats avec des valeurs attendues indépendantes, des invariants ou des données de référence versionnées. Justifier chaque modification des références. Pour les rendus, tester aussi les coordonnées et collisions. Pour les performances, réserver les seuils chronométrés à une machine de référence.
 - Cocher la case uniquement après réussite. Si le code est découpé en sous-tickets, appliquer ces mêmes conditions à chacun.
 
-## 17 lots et 83 tickets à réaliser
+## 17 lots et 84 tickets à réaliser
 
 | Fonctionnalité | Livrable | Tickets |
 |---|---|---|
@@ -23,7 +23,7 @@ Le prototype routier utilise une carte fixe avant la génération naturelle. En 
 | [F03 — Calcul multithread et aperçu Godot](tickets/F03.md) | Une carte témoin de 512 × 512 inspectable pendant les calculs, avec progression et annulation. | MG-010 à MG-014 |
 | [F04 — Placement des villes et villages](tickets/F04.md) | Des emprises entièrement constructibles avec accès candidats et motifs de rejet visibles. | MG-015 à MG-019 |
 | [F05 — Tracé des routes](tickets/F05.md) | Une route entre deux portes, avec son coût, sa largeur et ses franchissements. | MG-020 à MG-024 |
-| [F06 — Réseau et usure](tickets/F06.md) | Les villes et villages du prototype sont reliés par un réseau inspectable, avec usure exacte. | MG-025 à MG-030 |
+| [F06 — Réseau et usure](tickets/F06.md) | Les villes et villages du prototype sont reliés par un réseau inspectable, avec usure exacte. | MG-025 à MG-030 et MG-084 |
 | [F07 — Bruits, continents et altitude](tickets/F07.md) | Une heightmap reproductible avec le nombre demandé de masses terrestres. | MG-031 à MG-035 |
 | [F08 — Hydrologie](tickets/F08.md) | Des cours d’eau continus avec sources, débit, lacs, direction et rapides. | MG-036 à MG-040 |
 | [F09 — Climat, biomes et connexions](tickets/F09.md) | Un monde naturel avec biomes cohérents et réseau adapté à chaque continent. | MG-041 à MG-045 |
