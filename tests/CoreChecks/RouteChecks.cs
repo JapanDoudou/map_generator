@@ -8,6 +8,7 @@ internal static class RouteChecks
         MG_020();
         MG_021();
         MG_022();
+        MG_023();
     }
 
     private static void MG_020()
@@ -73,5 +74,21 @@ internal static class RouteChecks
         Check(route.From == far && route.To == end && route.Cost == 13, "MG-022 total");
         Check(GateRouter.Connect(grid,[],[end]) == null, "MG-022 no gates");
         Reject<ArgumentOutOfRangeException>(() => GateRouter.Connect(grid,[far with { InternalCost=-1 }],[end]), "MG-022 cost");
+    }
+
+    private static void MG_023()
+    {
+        var gap = new RoadGrid(new(9,9), (x,y) => new(Reserved:x==4 && y!=3 && y!=4));
+        Check(RoadSearch.Find(gap,new(1,4),new(7,4)) != null &&
+            RoadSearch.Find(gap,new(1,4),new(7,4),width:3) == null, "MG-023 choke");
+        var grid = new RoadGrid(new(10,10), (x,y) => new(Reserved:x==5 && y==5));
+        var path = RoadSearch.Find(grid,new(1,5),new(8,5),width:3)!;
+        var road = new RoadSurface(grid,3);
+        var smooth = road.Smooth(path.Axis);
+        var cells = road.Raster(smooth);
+        Check(cells.Contains(new(0,5)) && cells.Contains(new(9,5)) &&
+            cells.All(p => double.IsFinite(grid[p.X,p.Y])), "MG-023 safe");
+        Check(road.Smooth([new(1,1),new(2,1),new(2,2)]).Count==2, "MG-023 shortcut");
+        Reject<ArgumentOutOfRangeException>(() => new RoadSurface(grid,0), "MG-023 invalid");
     }
 }

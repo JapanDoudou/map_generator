@@ -14,13 +14,12 @@ public static class RoadSearch
         [(1,0),(0,1),(-1,0),(0,-1),(1,1),(-1,1),(-1,-1),(1,-1)];
 
     public static RoadPath? Find(RoadGrid grid, RoadPoint start, RoadPoint end,
-        double turn = 0, CancellationToken token = default)
+        double turn = 0, CancellationToken token = default, int width = 1)
     {
         token.ThrowIfCancellationRequested();
         if (turn < 0 || !double.IsFinite(turn)) throw new ArgumentOutOfRangeException(nameof(turn));
-        bool Open(int x,int y) => (uint)x < grid.Grid.Width && (uint)y < grid.Grid.Height &&
-            double.IsFinite(grid[x,y]);
-        if (!Open(start.X,start.Y) || !Open(end.X,end.Y)) return null;
+        var surface = new RoadSurface(grid,width);
+        if (!surface.Open(start) || !surface.Open(end)) return null;
 
         var queue = new PriorityQueue<(State State,double Cost),(double Estimate,long Order)>();
         var best = new Dictionary<State,(double Cost,State Previous)>();
@@ -58,7 +57,7 @@ public static class RoadSearch
                 var (dx,dy) = Steps[d];
                 int nx = x+dx, ny = y+dy;
                 bool diagonal = d >= 4;
-                if (!Open(nx,ny) || diagonal && (!Open(x,ny) || !Open(nx,y))) continue;
+                if (!surface.CanStep(current.Point,new(nx,ny))) continue;
                 double bend = current.Direction < 0 || current.Direction == d ? 0 : turn;
                 double step = grid[nx,ny] * (diagonal ? Math.Sqrt(2) : 1);
                 Offer(new(new(nx,ny),d),cost+step+bend,current);

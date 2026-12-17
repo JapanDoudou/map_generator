@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-023 — Validation des diagonales et rasterisation de toute la largeur de voie.
 - MG-022 — Choix des portes selon le trajet et les deux raccordements internes.
 - MG-021 — Recherche de route optimale avec virages et diagonales protégées.
 - MG-020 — Grille de coûts et obstacles routiers configurables.
