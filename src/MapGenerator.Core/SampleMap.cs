@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 
 namespace MapGenerator.Core;
 
@@ -13,16 +14,26 @@ public sealed class SampleMap
 
     private SampleMap() { }
 
-    public static SampleMap Create(long budgetBytes = long.MaxValue)
+    public static SampleMap Create(long budgetBytes = long.MaxValue, int threads = 0,
+        int blockSize = 64, CancellationToken token = default)
     {
         MemoryBudget.Check(Layer<short>.RequiredBytes(Size) + 2 * Layer<byte>.RequiredBytes(Size), budgetBytes);
+        token.ThrowIfCancellationRequested();
+        var blocks = new BlockLayout(Size, blockSize);
         var map = new SampleMap();
-        map.BuildTerrain();
-        map.Reserve(1, 110, 220, 40);
-        map.Reserve(2, 380, 222, 40);
-        map.Reserve(3, 135, 355, 40);
-        map.Reserve(4, 404, 333, 20);
+        GenerationScheduler.Run([
+            new GenerationStep("terrain", [], blocks.Count, (i, ct) => map.BuildTerrain(blocks[i], ct)),
+            new GenerationStep("sites", ["terrain"], 1, (_, _) => map.ReserveSites())
+        ], threads, token);
         return map;
+    }
+
+    private void ReserveSites()
+    {
+        Reserve(1, 110, 220, 40);
+        Reserve(2, 380, 222, 40);
+        Reserve(3, 135, 355, 40);
+        Reserve(4, 404, 333, 20);
     }
 
     private void Reserve(byte id, int centerX, int centerY, int width)
@@ -32,13 +43,14 @@ public sealed class SampleMap
             Occupation[x,y] = id;
     }
 
-    private void BuildTerrain()
+    private void BuildTerrain(Block block, CancellationToken token)
     {
-        for (int y = 0; y < Size.Height; y++)
+        for (int y = block.Top; y < block.Bottom; y++)
         {
+            token.ThrowIfCancellationRequested();
             double t = y - 80;
             double riverX = 256 + 21 * Math.Sin(t / 34) + 7 * Math.Sin(t / 10);
-            for (int x = 0; x < Size.Width; x++)
+            for (int x = block.Left; x < block.Right; x++)
             {
                 double hills = 24 * ValueNoise.Sample(x, y, 48) + 11 * ValueNoise.Sample(x, y, 17)
                     + 5 * ValueNoise.Sample(x, y, 7) + 2 * ValueNoise.Sample(x, y, 3);

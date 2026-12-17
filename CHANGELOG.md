@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-012 — Calcul multithread par blocs avec marges de lecture et écritures disjointes.
 - MG-011 — Ordonnancement des étapes avec validation du graphe et plafond commun de tâches.
 - MG-010 — Carte fixe de 512 × 512 tuiles et aperçu de la CLI avec trois villes, un village, une rivière, une crête et une baie.
 - MG-009 — Calcul des octets nécessaires et refus avant allocation en cas de dépassement.
