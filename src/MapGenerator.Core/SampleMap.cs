@@ -15,16 +15,34 @@ public sealed class SampleMap
     private SampleMap() { }
 
     public static SampleMap Create(long budgetBytes = long.MaxValue, int threads = 0,
-        int blockSize = 64, CancellationToken token = default)
+        int blockSize = 64, CancellationToken token = default, Action<int>? progress = null)
     {
         MemoryBudget.Check(Layer<short>.RequiredBytes(Size) + 2 * Layer<byte>.RequiredBytes(Size), budgetBytes);
         token.ThrowIfCancellationRequested();
         var blocks = new BlockLayout(Size, blockSize);
         var map = new SampleMap();
+        int finished = 0, last = 0;
+        var gate = new object();
+        progress?.Invoke(0);
+        void BuildBlock(int index, CancellationToken ct)
+        {
+            map.BuildTerrain(blocks[index], ct);
+            if (progress == null) return;
+            lock (gate)
+            {
+                int percent = (int)(++finished * 99L / blocks.Count);
+                if (percent <= last) return;
+                last = percent;
+                progress(percent);
+            }
+        }
+
         GenerationScheduler.Run([
-            new GenerationStep("terrain", [], blocks.Count, (i, ct) => map.BuildTerrain(blocks[i], ct)),
+            new GenerationStep("terrain", [], blocks.Count, BuildBlock),
             new GenerationStep("sites", ["terrain"], 1, (_, _) => map.ReserveSites())
         ], threads, token);
+        token.ThrowIfCancellationRequested();
+        progress?.Invoke(100);
         return map;
     }
 

@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-014 — Progression et annulation depuis Godot avec conservation de la dernière carte terminée.
 - MG-013 — Aperçu interactif avec zoom, déplacement et inspection des quatre vues dans Godot.
 - MG-012 — Calcul multithread par blocs avec marges de lecture et écritures disjointes.
 - MG-011 — Ordonnancement des étapes avec validation du graphe et plafond commun de tâches.

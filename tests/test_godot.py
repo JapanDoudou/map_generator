@@ -36,3 +36,6 @@ class GodotTests(unittest.TestCase):
 
     def test_MG_013_inspect(self):
         self.probe("atlas.gd", "MG-013 OK")
+
+    def test_MG_014_cancel(self):
+        self.probe("cancel.gd", "MG-014 OK")

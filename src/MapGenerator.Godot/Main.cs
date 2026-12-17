@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Godot;
 using MapGenerator.Core;
 
@@ -15,7 +14,13 @@ public partial class Main : Label
     private Label detail = null!;
     private PreviewLayer layer;
     private SampleMap? map;
-    private Task<SampleMap>? pending;
+    private MapCalculation? pending;
+    private Button generate = null!;
+    private Button cancel = null!;
+    private Label status = null!;
+    private Label revision = null!;
+    private int version;
+    private readonly ProgressBar progress = new() { ShowPercentage = false };
 
     public override void _Ready()
     {
@@ -37,7 +42,15 @@ public partial class Main : Label
         coordinates = AddLabel("Coordinates", "", 680, 389, 18, "aec1c5");
         value = AddLabel("Value", "", 680, 425, 28, "ffffff");
         detail = AddLabel("Detail", "", 680, 476, 16, "aec1c5");
-        pending = Task.Run(() => SampleMap.Create());
+        status = AddLabel("Status", "", 680, 556, 16, "81ddbb");
+        revision = AddLabel("Revision", "", 956, 556, 15, "aec1c5");
+        var fill = new StyleBoxFlat { BgColor = new Color("81ddbb") };
+        fill.SetCornerRadiusAll(5);
+        progress.AddThemeStyleboxOverride("fill", fill);
+        Place(progress, "Progress", 680, 596, 376, 10);
+        generate = AddButton("Generate", "Recalculer", 680, 638, 208, StartCalculation);
+        cancel = AddButton("Cancel", "Annuler", 900, 638, 156, () => pending?.Cancel());
+        StartCalculation();
     }
 
     private void Place(Control child, string name, int x, int y, int width, int height)
@@ -78,13 +91,55 @@ public partial class Main : Label
         layers.Add(mode, button);
     }
 
+    private void StartCalculation()
+    {
+        if (pending != null) return;
+        generate.Disabled = true;
+        cancel.Disabled = false;
+        progress.Value = 0;
+        status.Text = "Calcul en cours";
+        pending = new MapCalculation();
+    }
+
     public override void _Process(double delta)
     {
-        if (pending is not { IsCompleted: true }) return;
-        var completed = pending;
+        if (pending == null) return;
+        progress.Value = pending.Percent;
+        if (!pending.Result.IsCompleted)
+        {
+            status.Text = $"Calcul en cours · {progress.Value} %";
+            return;
+        }
+
+        using var completed = pending;
         pending = null;
-        map = completed.GetAwaiter().GetResult();
+        generate.Disabled = false;
+        cancel.Disabled = true;
+        if (completed.Result.IsFaulted)
+        {
+            GD.PushError(completed.Result.Exception!.ToString());
+            status.Text = "Échec du calcul";
+            progress.Value = 0;
+            return;
+        }
+        if (completed.Cancelled || completed.Result.IsCanceled)
+        {
+            status.Text = "Calcul annulé";
+            progress.Value = 0;
+            return;
+        }
+        map = completed.Result.GetAwaiter().GetResult();
         Select(layer);
+        revision.Text = $"Carte n° {++version}";
+        progress.Value = 100;
+        status.Text = "Carte prête · 100 %";
+    }
+
+    public override void _ExitTree()
+    {
+        canvas.Changed -= Inspect;
+        pending?.Dispose();
+        pending = null;
     }
 
     private void Select(PreviewLayer mode)

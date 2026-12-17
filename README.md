@@ -55,3 +55,13 @@ Le paramètre `memoryBudgetBytes` vaut 536870912 octets (512 Mio) par défaut. I
 Lancer `dotnet run --project src/MapGenerator.Cli -- sample carte.ppm`. Pour reproduire cet aperçu PNG avec ImageMagick, lancer `magick carte.ppm carte.png`.
 
 La carte fixe sert aux essais de tracé. La rivière descend depuis la crête au nord vers la baie. Les trois grands carrés orange représentent les réservations des villes (40 × 40) et le petit celui du village (20 × 20). Les motifs de toits servent de légende visuelle. Les bâtiments, les routes et le calcul hydrologique viendront dans les lots suivants. Cette commande utilise toujours le même terrain, indépendamment du profil v1.
+
+## Explorer la carte dans Godot
+
+Compiler avec `dotnet build src/MapGenerator.Godot/MapGenerator.Godot.csproj`, puis lancer `godot --path src/MapGenerator.Godot` avec Godot .NET 4.8. Sur macOS, remplacer `godot` par `/Applications/Godot_mono.app/Contents/MacOS/Godot` si nécessaire.
+
+![Exploration de la carte témoin dans Godot](docs/apercu-godot.png)
+
+Utiliser la molette pour zoomer autour du pointeur, glisser avec le bouton gauche pour déplacer la carte et cliquer pour sélectionner une tuile. Les vues **Altitude**, **Terrain** et **Villes et village** conservent la sélection. **Recentrer** rétablit le cadrage initial.
+
+**Recalculer** reconstruit le même terrain fixe en arrière-plan avec le nombre automatique de threads. Le numéro de carte augmente après chaque calcul accepté. **Annuler** conserve la dernière carte terminée, y compris si le calcul est terminé mais que son résultat attend encore son affichage. Sur une machine rapide, le calcul peut finir avant le premier clic.
