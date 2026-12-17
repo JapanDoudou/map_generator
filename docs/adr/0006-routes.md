@@ -1,6 +1,6 @@
 # ADR 0006 — Tracé entre accès
 
-**Statut** — Proposé le 2026-12-17 pour [MG-020 à MG-024](../../tickets/F05.md).
+**Statut** — Accepté le 2026-12-17 pour [MG-020 à MG-024](../../tickets/F05.md).
 
 ## Contexte et options
 

@@ -12,7 +12,9 @@ public partial class Main : Label
     private Label coordinates = null!;
     private Label value = null!;
     private Label detail = null!;
-    private PreviewLayer layer = PreviewLayer.Placement;
+    private PreviewLayer layer = PreviewLayer.Composite;
+    private Label roadSummary = null!;
+    private SampleRoad? road;
     private PlacementStudy? study;
     private SampleMap? map;
     private MapCalculation? pending;
@@ -33,6 +35,7 @@ public partial class Main : Label
         canvas.Changed += Inspect;
         AddLabel("Help", "Molette  ·  Zoom       Glisser  ·  Déplacer       Clic  ·  Inspecter", 0, 710, 14, "a9bfc4");
 
+        roadSummary = AddLabel("RoadSummary", "", 680, 512, 16, "ffda89");
         AddLabel("Layers", "COUCHES", 680, 61, 14, "81ddbb");
         AddLayer(PreviewLayer.Composite, "Vue d’ensemble");
         AddLayer(PreviewLayer.Elevation, "Altitude");
@@ -130,7 +133,7 @@ public partial class Main : Label
             progress.Value = 0;
             return;
         }
-        (map, study) = completed.Result.GetAwaiter().GetResult();
+        (map, study, road) = completed.Result.GetAwaiter().GetResult();
         Select(layer);
         revision.Text = $"Carte n° {++version}";
         progress.Value = 100;
@@ -150,7 +153,9 @@ public partial class Main : Label
         foreach (var entry in layers)
             entry.Value.SetPressedNoSignal(entry.Key == mode);
         if (map == null) return;
-        canvas.ShowLayer(map, mode, study!);
+        roadSummary.Visible = mode == PreviewLayer.Composite;
+        roadSummary.Text = $"V1 → V2  ·  {road!.Width} tuiles  ·  {road.Path.Crossings.Count} pont  ·  Coût ext. {road.Path.Cost:F1}";
+        canvas.ShowLayer(map, mode, study!, road);
         Inspect();
     }
 
@@ -168,6 +173,12 @@ public partial class Main : Label
         {
             Ground.River => "Rivière", Ground.Sea => "Mer", Ground.Ridge => "Crête", _ => "Plaine"
         };
+        if (layer == PreviewLayer.Composite && road!.Cells.Contains(new(x,y)))
+        {
+            value.Text = (Ground)map.Terrain[x,y] == Ground.River ? "Pont" : "Route";
+            detail.Text = $"{terrain}   ·   {map.Elevation[x,y]} m";
+            return;
+        }
         string site = map.Occupation[x,y] switch
         {
             0 => "Hors localité", 4 => "Village", var id => $"Ville {id}"

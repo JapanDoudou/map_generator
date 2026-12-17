@@ -18,7 +18,7 @@ public sealed record GateRoute(RoadAccess From, RoadAccess To, RoadPath Path)
 public static class GateRouter
 {
     public static GateRoute? Connect(RoadGrid grid, IReadOnlyList<RoadAccess> starts,
-        IReadOnlyList<RoadAccess> ends, double turn = 0, CancellationToken token = default, int width = 1)
+        IReadOnlyList<RoadAccess> ends, double turn = 0, CancellationToken token = default, int width = 1, CrossingRules? crossings = null)
     {
         foreach (var access in starts.Concat(ends))
             if (!double.IsFinite(access.InternalCost) || access.InternalCost < 0)
@@ -39,7 +39,7 @@ public static class GateRouter
             token.ThrowIfCancellationRequested();
             if (best != null && bound >= best.Cost) break;
             if (a.Gate.Width < width || b.Gate.Width < width) continue;
-            var path = RoadSearch.Find(grid,a.Point,b.Point,turn,token,width);
+            var path = RoadSearch.Find(grid,a.Point,b.Point,turn,token,width,crossings);
             if (path == null) continue;
             var candidate = new GateRoute(a,b,path);
             if (best == null || candidate.Cost < best.Cost) best = candidate;

@@ -5,7 +5,7 @@ using System.Threading;
 namespace MapGenerator.Core;
 
 public readonly record struct RoadPoint(int X, int Y);
-public sealed record RoadPath(IReadOnlyList<RoadPoint> Axis, double Cost);
+public sealed record RoadPath(IReadOnlyList<RoadPoint> Axis, double Cost, IReadOnlyList<RiverCrossing> Crossings);
 
 public static class RoadSearch
 {
@@ -14,20 +14,21 @@ public static class RoadSearch
         [(1,0),(0,1),(-1,0),(0,-1),(1,1),(-1,1),(-1,-1),(1,-1)];
 
     public static RoadPath? Find(RoadGrid grid, RoadPoint start, RoadPoint end,
-        double turn = 0, CancellationToken token = default, int width = 1)
+        double turn = 0, CancellationToken token = default, int width = 1, CrossingRules? crossings = null)
     {
         token.ThrowIfCancellationRequested();
         if (turn < 0 || !double.IsFinite(turn)) throw new ArgumentOutOfRangeException(nameof(turn));
         var surface = new RoadSurface(grid,width);
+        var finder = crossings == null ? null : new CrossingFinder(grid,surface,crossings);
         if (!surface.Open(start) || !surface.Open(end)) return null;
 
         var queue = new PriorityQueue<(State State,double Cost),(double Estimate,long Order)>();
-        var best = new Dictionary<State,(double Cost,State Previous)>();
+        var best = new Dictionary<State,(double Cost,State Previous,RiverCrossing? Crossing)>();
         long order = 0;
-        void Offer(State next, double cost, State previous)
+        void Offer(State next, double cost, State previous, RiverCrossing? crossing = null)
         {
             if (best.TryGetValue(next,out var old) && old.Cost <= cost) return;
-            best[next] = (cost,previous);
+            best[next] = (cost,previous,crossing);
             double dx = next.Point.X-end.X, dy = next.Point.Y-end.Y;
             queue.Enqueue((next,cost),(cost + grid.Minimum*Math.Sqrt(dx*dx+dy*dy), order++));
         }
@@ -41,14 +42,17 @@ public static class RoadSearch
             if (current.Point == end)
             {
                 var axis = new List<RoadPoint>();
+                var works = new List<RiverCrossing>();
                 while (current.Direction >= 0)
                 {
                     axis.Add(current.Point);
+                    if (best[current].Crossing is { } crossing) works.Add(crossing);
                     current = best[current].Previous;
                 }
                 axis.Add(start);
                 axis.Reverse();
-                return new(axis,cost);
+                works.Reverse();
+                return new(axis,cost,works);
             }
 
             var (x,y) = current.Point;
@@ -57,8 +61,13 @@ public static class RoadSearch
                 var (dx,dy) = Steps[d];
                 int nx = x+dx, ny = y+dy;
                 bool diagonal = d >= 4;
-                if (!surface.CanStep(current.Point,new(nx,ny))) continue;
                 double bend = current.Direction < 0 || current.Direction == d ? 0 : turn;
+                if (!surface.CanStep(current.Point,new(nx,ny)))
+                {
+                    if (!diagonal && finder?.Find(current.Point,dx,dy) is { } link)
+                        Offer(new(link.End,d),cost+link.Cost+bend,current,link);
+                    continue;
+                }
                 double step = grid[nx,ny] * (diagonal ? Math.Sqrt(2) : 1);
                 Offer(new(new(nx,ny),d),cost+step+bend,current);
             }

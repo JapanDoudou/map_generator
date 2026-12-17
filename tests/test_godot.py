@@ -42,3 +42,6 @@ class GodotTests(unittest.TestCase):
 
     def test_MG_019_placement(self):
         self.probe("placement.gd", "MG-019 OK")
+
+    def test_MG_024_route(self):
+        self.probe("route.gd", "MG-024 OK")

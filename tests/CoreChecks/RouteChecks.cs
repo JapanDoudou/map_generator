@@ -9,6 +9,7 @@ internal static class RouteChecks
         MG_021();
         MG_022();
         MG_023();
+        MG_024();
     }
 
     private static void MG_020()
@@ -90,5 +91,25 @@ internal static class RouteChecks
             cells.All(p => double.IsFinite(grid[p.X,p.Y])), "MG-023 safe");
         Check(road.Smooth([new(1,1),new(2,1),new(2,2)]).Count==2, "MG-023 shortcut");
         Reject<ArgumentOutOfRangeException>(() => new RoadSurface(grid,0), "MG-023 invalid");
+    }
+
+    private static void MG_024()
+    {
+        RoadGrid River(double depth, bool blocked=false) => new(new(11,9), (x,y) =>
+            new(x is 4 or 5 && y<7 ? Ground.River : Ground.Land, Reserved:blocked && x==6,Depth:depth));
+        RoadPath? Cross(RoadGrid grid, int span, int width=1) =>
+            RoadSearch.Find(grid,new(1,3),new(9,3),width:width,crossings:new(span,2,0.5));
+        var deep = River(2);
+        var bridge = Cross(deep,2,3)!;
+        Check(bridge.Crossings.Single().Kind == CrossingKind.Bridge && bridge.Cost==10, "MG-024 bridge");
+        var deck = new RoadSurface(deep,3).Raster(bridge);
+        Check(deck.Count(p => deep.Tile(p.X,p.Y).Terrain==Ground.River)==6, "MG-024 water");
+        Check(Cross(River(0.25),2)!.Crossings.Single().Kind==CrossingKind.Ford, "MG-024 ford");
+        var detour = RoadSearch.Find(deep,new(1,3),new(9,3))!;
+        Check(detour.Axis.Any(p=>p.Y==7) && detour.Cost>bridge.Cost &&
+            Cross(deep,1)!.Cost==detour.Cost, "MG-024 detour");
+        Check(Cross(River(2,true),2)==null, "MG-024 bank");
+        var demo = SampleRoad.Build(SampleMap.Create());
+        Check(demo.Path.Crossings.Single().Kind==CrossingKind.Bridge && demo.Width==3, "MG-024 demo");
     }
 }

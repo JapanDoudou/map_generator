@@ -12,7 +12,7 @@ internal sealed class MapCalculation : IDisposable
     private int percent;
     public int Percent => Volatile.Read(ref percent);
     public bool Cancelled => cancellation.IsCancellationRequested;
-    public Task<(SampleMap Map, PlacementStudy Study)> Result { get; }
+    public Task<(SampleMap Map, PlacementStudy Study, SampleRoad Road)> Result { get; }
 
     public MapCalculation()
     {
@@ -20,7 +20,9 @@ internal sealed class MapCalculation : IDisposable
         Result = Task.Run(() =>
         {
             var map = SampleMap.Create(token: token, progress: value => Volatile.Write(ref percent, value * 9 / 10));
-            return (map, PlacementStudy.Build(map, token: token));
+            var study = PlacementStudy.Build(map, token: token);
+            Volatile.Write(ref percent, 95);
+            return (map, study, SampleRoad.Build(map, token));
         }, token);
     }
 

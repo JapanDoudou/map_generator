@@ -10,7 +10,7 @@ public partial class MapCanvas : Control
     private ImageTexture? texture;
     private Vector2 offset;
     private float scale;
-    private Vector2I selected = new(256, 80);
+    private Vector2I selected;
     public Vector2I Selected => selected;
     public event Action? Changed;
 
@@ -22,7 +22,7 @@ public partial class MapCanvas : Control
         GuiInput += Navigate;
     }
 
-    public void ShowLayer(SampleMap map, PreviewLayer layer, PlacementStudy study)
+    public void ShowLayer(SampleMap map, PreviewLayer layer, PlacementStudy study, SampleRoad road)
     {
         placement = layer == PreviewLayer.Placement ? study : null;
         var grid = map.Terrain.Grid;
@@ -36,10 +36,29 @@ public partial class MapCanvas : Control
             pixels[i++] = (byte)(color >> 8);
             pixels[i++] = (byte)color;
         }
+        if (layer == PreviewLayer.Composite)
+        {
+            foreach (var point in road.Cells)
+            {
+                int index = (point.Y*grid.Width+point.X)*3;
+                bool bridge = (Ground)map.Terrain[point.X,point.Y] == Ground.River;
+                pixels[index] = 255;
+                pixels[index+1] = bridge ? (byte)99 : (byte)224;
+                pixels[index+2] = bridge ? (byte)68 : (byte)130;
+            }
+        }
         using var image = Image.CreateFromData(grid.Width, grid.Height, false, Image.Format.Rgb8, pixels);
         texture?.Dispose();
         texture = ImageTexture.CreateFromImage(image);
-        if (scale == 0) ResetView();
+        if (scale == 0)
+        {
+            if (road.Path.Crossings.Count > 0)
+            {
+                var bridge = road.Path.Crossings[0];
+                selected = new((bridge.Start.X+bridge.End.X)/2,(bridge.Start.Y+bridge.End.Y)/2);
+            }
+            ResetView();
+        }
         QueueRedraw();
     }
 

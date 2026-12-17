@@ -44,18 +44,47 @@ public sealed class RoadSurface
         return result;
     }
 
-    public IReadOnlySet<RoadPoint> Raster(IReadOnlyList<RoadPoint> axis)
+    public IReadOnlySet<RoadPoint> Raster(IReadOnlyList<RoadPoint> axis) => Raster(new RoadPath(axis,0,[]));
+
+    public IReadOnlySet<RoadPoint> Raster(RoadPath path)
     {
+        var axis = path.Axis;
+        int link = 0;
         var cells = new HashSet<RoadPoint>();
         for (int k=0; k<axis.Count; k++)
         {
             var p = axis[k];
-            if (!(k==0 ? Open(p) : CanStep(axis[k-1],p)))
-                throw new ArgumentException("Blocked or disconnected road.",nameof(axis));
+            if (k==0 ? Open(p) : CanStep(axis[k-1],p))
+            {
+                Stamp(p);
+                continue;
+            }
+            if (k==0 || link >= path.Crossings.Count || !Open(p))
+                throw new ArgumentException("Blocked or disconnected road.",nameof(path));
+            var crossing = path.Crossings[link++];
+            var a = axis[k-1];
+            if (crossing.Start != a || crossing.End != p || (a.X!=p.X && a.Y!=p.Y))
+                throw new ArgumentException("Invalid crossing.",nameof(path));
+            int dx = Math.Sign(p.X-a.X), dy = Math.Sign(p.Y-a.Y);
+            while (a != p)
+            {
+                a = new(a.X+dx,a.Y+dy);
+                Stamp(a);
+            }
+        }
+        if (link != path.Crossings.Count) throw new ArgumentException("Unused crossing.",nameof(path));
+        return cells;
+
+        void Stamp(RoadPoint center)
+        {
             for (int j=Low; j<=High; j++)
             for (int i=Low; i<=High; i++)
-                cells.Add(new(p.X+i,p.Y+j));
+            {
+                int x = center.X+i, y = center.Y+j;
+                if (!double.IsFinite(grid[x,y]) && grid.Tile(x,y) is not { Terrain: Ground.River, Reserved: false })
+                    throw new ArgumentException("Blocked crossing.",nameof(path));
+                cells.Add(new(x,y));
+            }
         }
-        return cells;
     }
 }
