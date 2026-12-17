@@ -1,16 +1,5 @@
 using MapGenerator.Core;
-
-static void Check(bool condition, string ticket)
-{
-    if (!condition) throw new Exception(ticket);
-}
-
-static void Reject<T>(Action action, string ticket) where T : Exception
-{
-    try { action(); }
-    catch (T) { return; }
-    throw new Exception($"{ticket}: expected {typeof(T).Name}");
-}
+using static Assertions;
 
 var grid = new Grid(7, 3, 2, 4);
 var layer = new Layer<int>(grid);
@@ -193,3 +182,5 @@ var updates = new List<int>();
 SampleMap.Create(threads: 4, progress: updates.Add);
 Check(updates.Count > 2 && updates[0] == 0 && updates[^1] == 100 &&
     updates.SequenceEqual(updates.Distinct().Order()), "MG-014 monotonic");
+
+PlacementChecks.Run();
