@@ -185,3 +185,4 @@ Check(updates.Count > 2 && updates[0] == 0 && updates[^1] == 100 &&
 
 PlacementChecks.Run();
 RouteChecks.Run();
+NetworkChecks.Run();
