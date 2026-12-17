@@ -9,6 +9,7 @@ internal static class NetworkChecks
         MG_026();
         MG_027();
         MG_028();
+        MG_029();
     }
 
     private static RoadAccess Access(int x,int y) => new(new(x,y,Heading.East,1),0);
@@ -67,5 +68,26 @@ internal static class NetworkChecks
             "MG-028 retry gates");
         Check(sites[2].Single().Point.X==6 && moved.Choices[2]==1, "MG-028 immutable");
         Reject<ArgumentOutOfRangeException>(()=>NetworkRecovery.Find(_=>grid,sites,[],new(),0), "MG-028 bound");
+    }
+
+    private static void MG_029()
+    {
+        var grid = new RoadGrid(new(102,5),(_,_)=>new());
+        var line = new RoadLine(RoadKind.Main,3,RoadSearch.Find(grid,new(1,2),new(100,2))!);
+        var branch = new RoadLine(RoadKind.Track,1,RoadSearch.Find(grid,new(50,0),new(50,2))!);
+        foreach (int rate in new[]{0,20,100})
+        {
+            var wear = RoadWear.Apply(grid,[line],rate,42);
+            Check(wear.Changed.Count==rate && wear.Total==100, "MG-029 exact");
+            Check(wear.Changed.SetEquals(RoadWear.Apply(grid,[line],rate,42).Changed), "MG-029 seed");
+        }
+        Check(RoadWear.Apply(grid,[line,branch],100,1).Changed.Count==102,"MG-029 junction");
+        Check(RoadWear.Apply(grid,[line],50,1,WearBasis.Surface).Changed.Count==153,"MG-029 surface");
+        var wet = new RoadGrid(new(5,1),(x,y)=>new(x==2?Ground.River:Ground.Land,Depth:2));
+        var bridge = new RoadLine(RoadKind.Main,1,RoadSearch.Find(wet,new(0,0),new(4,0),crossings:new(1,0,0))!);
+        var result = RoadWear.Apply(wet,[bridge],80,0);
+        Check(result.Changed.Count==4 && !result.Changed.Contains(new(2,0)), "MG-029 protected");
+        Reject<InvalidOperationException>(()=>RoadWear.Apply(wet,[bridge],100,0),"MG-029 impossible");
+        Reject<ArgumentOutOfRangeException>(()=>RoadWear.Apply(grid,[line],101,0),"MG-029 rate");
     }
 }
