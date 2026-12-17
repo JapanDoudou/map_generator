@@ -1,0 +1,64 @@
+# Consignes de développement du générateur de mondes
+
+Ces consignes s’appliquent à l’ensemble du dépôt. L’application génère et exporte des mondes complets avant le début d’une partie. Les scènes jouables servent à vérifier les cartes. Les systèmes de gameplay restent hors périmètre.
+
+## Avant de modifier le code
+
+1. Lire [PLAN.md](PLAN.md) pour les invariants et l’ordre de génération. Trouver le ticket dans [BACKLOG.md](BACKLOG.md), puis lire sa fiche dans `tickets/`. L’ordre des tickets décrit la réalisation. Les dépendances de données déterminent l’ordre d’exécution.
+2. Identifier le comportement attendu, les consommateurs affectés et le moyen de vérifier le résultat. Si une demande introduit un comportement sans ticket, ajouter une entrée avec un identifiant inédit et un test attendu dans le lot pertinent. Préserver les identifiants existants.
+3. Examiner les changements locaux et les conventions du projet. Préserver le travail en cours. Limiter le changement au besoin traité et aux adaptations nécessaires. Éviter les reformatages globaux.
+4. Utiliser les versions de Godot .NET et du SDK .NET fixées par le dépôt dès qu’elles existent. Documenter les versions et commandes reproductibles lors de la création du socle. Ne jamais supposer qu’un outil est installé.
+
+## Frontières d’architecture
+
+- **MapGenerator.Core** contient les données, algorithmes, générateurs, validations et formats du monde en C#/.NET. Il fonctionne sans moteur ni interface. Aucun type Godot, état de scène ou chemin de ressource Godot dans ses contrats.
+- **MapGenerator.Godot** adapte Core à Godot .NET en C#. Les scènes gèrent l’affichage, la saisie et le cycle de vie. Les nœuds délèguent les calculs au cœur. Ne pas dupliquer une règle métier dans un contrôleur ou un shader.
+- **MapGenerator.Cli** appelle le même pipeline avec les mêmes profils, validations et valeurs par défaut. Prévoir des codes de sortie exploitables et des diagnostics précis.
+- Godot et CLI dépendent de Core. Les adaptateurs Unity et Unreal consomment le format documenté. Aucun adaptateur ne dicte la structure interne d’un algorithme.
+- Un algorithme par classe, un type de bruit par classe. Un générateur assemble les algorithmes et déclare ses entrées, sorties et paramètres. Le coordinateur gère dépendances, reprise et annulation. Exemple concret, le relief et la forêt réutilisent `PerlinNoise` avec des paramètres distincts.
+
+## Décisions de conception
+
+- **KISS** — choisir la solution la plus simple qui satisfait les tests et les contraintes mesurées. Préférer une fonction pure et des données explicites à une hiérarchie. Introduire une abstraction quand son usage est identifiable.
+- **DRY** — centraliser chaque règle, unité, valeur par défaut et conversion. Partager les calculs identiques. Garder séparés deux comportements qui se ressemblent mais évoluent pour des raisons différentes. Un test doit pouvoir détecter une erreur de production sans réutiliser le calcul qu’il vérifie.
+- **S, responsabilité unique** — séparer le calcul d’un tracé, la sélection du réseau et sa représentation visuelle.
+- **O, ouverture à l’extension** — rendre les variantes réellement prévues substituables, par exemple une source de bruit. Éviter les registres génériques et les interfaces sans consommateur.
+- **L, substitution** — préciser unités, bornes, effets de bord et erreurs d’un contrat. Exécuter les mêmes tests de contrat sur ses implémentations.
+- **I, interfaces ciblées** — donner à un algorithme uniquement les couches et opérations nécessaires. Préférer des vues en lecture seule aux accès en écriture sur le monde entier.
+- **D, dépendances explicites** — fournir les services et stratégies à la construction ou à l’appel. Garder l’assemblage dans les points d’entrée. Éviter les singletons mutables, les dépendances cachées et les états globaux.
+
+## C# et Godot
+
+- Utiliser des noms métier précis en anglais dans le code, la documentation de projet en français et les conventions C# du dépôt. Activer les références nullables. Traiter les avertissements introduits. Nommer les unités ambiguës, par exemple `widthInTiles` et `heightInMeters`.
+- Limiter la visibilité des types et membres. Préférer des paramètres typés et immuables pendant un calcul. Valider les données aux frontières, y compris les débordements de dimensions avant allocation.
+- Écrire des méthodes dont les entrées, sorties et effets sont lisibles. Commenter les invariants, compromis et raisons d’un choix algorithmique. Documenter la complexité des traitements coûteux.
+- Distinguer une contrainte impossible, une annulation et une erreur interne. Fournir l’étape, la contrainte et les coordonnées ou identifiants utiles. Ne pas absorber une exception ni exposer un monde partiel comme valide.
+- Réserver le thread principal Godot aux scènes, nœuds, ressources graphiques et contrôles. Les tâches de fond manipulent des données .NET. Transmettre des résultats stabilisés et une progression bornée. Écarter les réponses périmées après relance ou fermeture de scène.
+- Éviter les attentes bloquantes dans l’interface. Libérer les abonnements et annuler les tâches à la sortie de scène. Pour les grandes cartes, regrouper les dessins et les instances. Éviter un nœud par cellule.
+
+## Déterminisme et performances
+
+- À graine, configuration effective et version identiques, conserver les couches, entités et graphes quel que soit le nombre de threads ou le découpage. Séparer les durées, horodatages et autres métadonnées variables du résultat comparé.
+- Utiliser un générateur pseudo-aléatoire et une dérivation de graines stables et versionnés. Dériver les flux par domaine et identifiant logique. Exclure l’horloge, l’identifiant du thread, `GetHashCode()` et l’ordre de parcours d’une table de hachage des choix reproductibles.
+- Fixer les règles d’égalité, l’ordre de fusion et les réductions flottantes sensibles à l’ordre. Utiliser les coordonnées mondiales aux frontières des blocs. Désigner un seul propriétaire par écriture ou produire des résultats locaux à fusionner.
+- Borner le parallélisme par le budget CPU et mémoire. Propager `CancellationToken` jusque dans les boucles longues. Borner les tentatives de génération. Éviter les boucles parallèles imbriquées sans budget commun.
+- Privilégier les tableaux typés contigus pour les couches et les entités pour les objets individuels. Mesurer temps, allocations et pic mémoire avant et après une optimisation. Ne pas modifier le résultat pour gagner du temps sans expliciter et tester le changement.
+- Inclure les paramètres pertinents, les versions et les entrées dans les clés de cache. Comparer chaque régénération partielle à un calcul intégral équivalent. Publier uniquement des résultats complets et validés.
+
+## Invariants à protéger
+
+- Un pixel logique représente une tuile. Distinguer coordonnées, altitude, unités physiques et résolution d’affichage. Conserver les emprises, les collisions 2D et les volumes 3D séparément.
+- Un objet couvrant plusieurs tuiles conserve un identifiant stable. Sa suppression préserve les autres objets, y compris sur les cellules partagées.
+- Valider les emprises entières, les accès, la largeur des voies et les connexions autorisées par continent. L’usure conserve le graphe logique et respecte le quota convenu.
+- Préserver la continuité hydrologique et les coordonnées des ouvertures souterraines. Distinguer distance projetée et longueur parcourue.
+- Versionner les formats persistés. Pour tout changement incompatible, documenter la migration ou le refus explicite de l’ancienne version. Tester la lecture des données de référence.
+
+## Tests et clôture
+
+- Tout changement de comportement livré inclut ses tests automatisés dans le même changement. Le test du ticket est un minimum. Couvrir chaque nouvelle classe et branche métier pertinente, les limites, les entrées invalides et les erreurs. Pour la documentation seule, vérifier les liens et la cohérence des références.
+- Pour un bug, reproduire d’abord la régression, constater l’échec pour la raison attendue, corriger puis conserver le test. Réduire les cas procéduraux à une graine, un profil et si possible une petite grille.
+- Tester les algorithmes dans Core, les contrats entre modules en intégration, les commandes par leurs sorties et les scènes Godot en mode sans fenêtre lorsque possible. Vérifier les rendus avec un contexte graphique adapté. Un test sans fenêtre ne valide pas à lui seul un rendu.
+- Pour tout calcul parallèle affecté, comparer 1, 2, 4 threads et le mode automatique, avec des dimensions non divisibles par les blocs. Synchroniser les tests par événements contrôlés. Éviter les attentes temporelles arbitraires.
+- Utiliser des oracles indépendants, des invariants et des références versionnées. Examiner et expliquer chaque différence avant de mettre à jour une référence. Ne pas désactiver un test en échec pour clôturer un ticket.
+- Lancer les tests ciblés puis les suites concernées. Avant livraison, exécuter la suite complète disponible. Consigner dans la fiche le nom des tests, les commandes réelles, les résultats et les limites de vérification. Garder ouvert tout ticket dont un contrôle requis reste à faire.
+- Mettre à jour le plan et le backlog si un contrat ou un livrable change. Dans le compte rendu, distinguer ce qui est réalisé, vérifié et encore incertain. Ne jamais déclarer une commande réussie sans l’avoir exécutée.
