@@ -1,0 +1,12 @@
+<Project>
+  <Target Name="MG_001_NoGodotReferences" AfterTargets="ResolveReferences"
+          Condition="'$(MSBuildProjectName)' == 'MapGenerator.Core' Or '$(MSBuildProjectName)' == 'MapGenerator.Cli'">
+    <ItemGroup>
+      <_GodotReference Include="@(ReferencePath);@(ReferenceCopyLocalPaths)"
+                       Condition="$([System.String]::Copy('%(Filename)').ToLowerInvariant().Contains('godot'))" />
+    </ItemGroup>
+    <Error Condition="'@(_GodotReference)' != ''"
+           Text="MG-001: $(MSBuildProjectName) cannot reference @(_GodotReference)." />
+    <Message Importance="high" Text="MG-001: $(MSBuildProjectName) OK" />
+  </Target>
+</Project>
