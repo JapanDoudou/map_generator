@@ -65,3 +65,13 @@ Compiler avec `dotnet build src/MapGenerator.Godot/MapGenerator.Godot.csproj`, p
 Utiliser la molette pour zoomer autour du pointeur, glisser avec le bouton gauche pour déplacer la carte et cliquer pour sélectionner une tuile. Les vues **Altitude**, **Terrain** et **Villes et village** conservent la sélection. **Recentrer** rétablit le cadrage initial.
 
 **Recalculer** reconstruit le même terrain fixe en arrière-plan avec le nombre automatique de threads. Le numéro de carte augmente après chaque calcul accepté. **Annuler** conserve la dernière carte terminée, y compris si le calcul est terminé mais que son résultat attend encore son affichage. Sur une machine rapide, le calcul peut finir avant le premier clic.
+
+## Tester le placement automatique
+
+![Sites calculés et accès candidats](docs/placement-godot.png)
+
+Dans **Placement automatique**, les villes sont bordées de vert et les villages d’orange. Les repères jaunes indiquent les portes possibles. Cliquer sur une localité affiche son score et ses sorties. Ailleurs, le cadre simule une ville centrée sur la tuile. Le rouge signale un refus et le vert une emprise disponible. Le clic est une simulation et ne déplace aucune réservation. Les vues **Localités témoins** et **Vue d’ensemble** conservent les positions fixes de MG-010.
+
+Le [réglage du prototype](src/MapGenerator.Core/PlacementStudy.cs) propose trois villes de 40 × 40 puis un village de 20 × 20, avec 64 tuiles libres sur au moins un axe. Le générateur échantillonne les origines tous les 12 pixels. Il exclut l’eau et la crête et vérifie les quatre voisins de chaque tuile. Le seuil de pente du relief témoin est un réglage de démonstration de 5 mètres de dénivelé par mètre horizontal. Chaque accès fait 3 tuiles de large, avec 6 tuiles de dégagement extérieur.
+
+Le score additionne la distance de Manhattan du centre à l’obstacle le plus proche, plafonnée à 512, et 12 points par accès. Le générateur essaie les sites par score décroissant, avec au plus 4 096 essais par type. Les villes sont fixées avant les villages. Un échec concerne les possibilités explorées sur cet échantillon. Les paramètres de placement sont disponibles en C# dans `PlacementSettings`. Leur édition dans Godot reste à venir.

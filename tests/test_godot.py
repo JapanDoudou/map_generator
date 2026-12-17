@@ -39,3 +39,6 @@ class GodotTests(unittest.TestCase):
 
     def test_MG_014_cancel(self):
         self.probe("cancel.gd", "MG-014 OK")
+
+    def test_MG_019_placement(self):
+        self.probe("placement.gd", "MG-019 OK")

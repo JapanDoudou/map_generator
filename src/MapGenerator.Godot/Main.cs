@@ -12,7 +12,8 @@ public partial class Main : Label
     private Label coordinates = null!;
     private Label value = null!;
     private Label detail = null!;
-    private PreviewLayer layer;
+    private PreviewLayer layer = PreviewLayer.Placement;
+    private PlacementStudy? study;
     private SampleMap? map;
     private MapCalculation? pending;
     private Button generate = null!;
@@ -36,7 +37,8 @@ public partial class Main : Label
         AddLayer(PreviewLayer.Composite, "Vue d’ensemble");
         AddLayer(PreviewLayer.Elevation, "Altitude");
         AddLayer(PreviewLayer.Terrain, "Terrain");
-        AddLayer(PreviewLayer.Sites, "Villes et village");
+        AddLayer(PreviewLayer.Sites, "Localités témoins");
+        AddLayer(PreviewLayer.Placement, "Placement automatique");
         AddButton("Reset", "Recentrer", 884, 0, 172, canvas.ResetView);
         AddLabel("Inspector", "TUILE SÉLECTIONNÉE", 680, 355, 14, "81ddbb");
         coordinates = AddLabel("Coordinates", "", 680, 389, 18, "aec1c5");
@@ -86,7 +88,7 @@ public partial class Main : Label
 
     private void AddLayer(PreviewLayer mode, string title)
     {
-        var button = AddButton(mode.ToString(), title, 680, 100 + 55 * layers.Count, 376, () => Select(mode));
+        var button = AddButton(mode.ToString(), title, 680, 91 + 50 * layers.Count, 376, () => Select(mode));
         button.ToggleMode = true;
         layers.Add(mode, button);
     }
@@ -128,7 +130,7 @@ public partial class Main : Label
             progress.Value = 0;
             return;
         }
-        map = completed.Result.GetAwaiter().GetResult();
+        (map, study) = completed.Result.GetAwaiter().GetResult();
         Select(layer);
         revision.Text = $"Carte n° {++version}";
         progress.Value = 100;
@@ -148,7 +150,7 @@ public partial class Main : Label
         foreach (var entry in layers)
             entry.Value.SetPressedNoSignal(entry.Key == mode);
         if (map == null) return;
-        canvas.ShowLayer(map, mode);
+        canvas.ShowLayer(map, mode, study!);
         Inspect();
     }
 
@@ -156,6 +158,12 @@ public partial class Main : Label
     {
         if (map == null) return;
         int x = canvas.Selected.X, y = canvas.Selected.Y;
+        coordinates.Text = $"X {x}   Y {y}";
+        if (layer == PreviewLayer.Placement)
+        {
+            ShowPlacement(study!.Inspect(x,y));
+            return;
+        }
         string terrain = (Ground)map.Terrain[x,y] switch
         {
             Ground.River => "Rivière", Ground.Sea => "Mer", Ground.Ridge => "Crête", _ => "Plaine"
@@ -165,7 +173,6 @@ public partial class Main : Label
             0 => "Hors localité", 4 => "Village", var id => $"Ville {id}"
         };
         string altitude = $"{map.Elevation[x,y]} m";
-        coordinates.Text = $"X {x}   Y {y}";
         value.Text = layer switch
         {
             PreviewLayer.Elevation => altitude,
@@ -174,5 +181,28 @@ public partial class Main : Label
         };
         detail.Text = layer == PreviewLayer.Elevation ? $"{terrain}   ·   {site}" :
             layer == PreviewLayer.Sites ? $"{terrain}   ·   {altitude}" : $"{altitude}   ·   {site}";
+    }
+
+    private void ShowPlacement(SiteInspection inspection)
+    {
+        if (inspection.Site is { } site)
+        {
+            value.Text = site.Kind == SettlementKind.City ? $"Ville {site.Number}" : "Village";
+            detail.Text = $"{site.Area.Width} × {site.Area.Height}   ·   Score {site.Score}\n{site.Gates.Count} accès candidats en jaune";
+            return;
+        }
+        value.Text = inspection.Issue switch
+        {
+            SiteIssue.None => "Site libre",
+            SiteIssue.Outside => "Bord de carte",
+            SiteIssue.Water => "Eau",
+            SiteIssue.Ridge => "Crête",
+            SiteIssue.Slope => "Pente excessive",
+            SiteIssue.Reserved => "Trop proche",
+            SiteIssue.NoAccess => "Aucune sortie",
+            _ => throw new ArgumentOutOfRangeException(nameof(inspection))
+        };
+        string verdict = inspection.Issue == SiteIssue.None ? $"{inspection.GateCount} accès" : "Refusé";
+        detail.Text = $"Ville {inspection.Area.Width} × {inspection.Area.Height}   ·   {verdict}\nAccès en jaune   ·   Cliquez sur un site";
     }
 }

@@ -6,6 +6,7 @@ namespace MapGenerator.Editor;
 
 public partial class MapCanvas : Control
 {
+    private PlacementStudy? placement;
     private ImageTexture? texture;
     private Vector2 offset;
     private float scale;
@@ -21,8 +22,9 @@ public partial class MapCanvas : Control
         GuiInput += Navigate;
     }
 
-    public void ShowLayer(SampleMap map, PreviewLayer layer)
+    public void ShowLayer(SampleMap map, PreviewLayer layer, PlacementStudy study)
     {
+        placement = layer == PreviewLayer.Placement ? study : null;
         var grid = map.Terrain.Grid;
         var pixels = new byte[grid.Count * 3];
         int i = 0;
@@ -78,10 +80,44 @@ public partial class MapCanvas : Control
     {
         if (texture == null) return;
         DrawTextureRect(texture, new Rect2(offset, texture.GetSize() * scale), false);
+        if (placement != null) DrawPlacement(placement);
         Vector2 center = offset + ((Vector2)selected + Vector2.One * 0.5f) * scale;
         DrawArc(center, 10, 0, Mathf.Tau, 48, Colors.Black, 5, true);
         DrawArc(center, 10, 0, Mathf.Tau, 48, Colors.White, 2.5f, true);
         DrawCircle(center, 2, Colors.White);
+    }
+
+    private Rect2 Bounds(TileArea area) =>
+        new(offset + new Vector2(area.X,area.Y) * scale, new Vector2(area.Width,area.Height) * scale);
+
+    private void DrawPlacement(PlacementStudy study)
+    {
+        DrawRect(new Rect2(Vector2.Zero, Size), new Color("10222b48"));
+        foreach (var site in study.Sites)
+        {
+            var rect = Bounds(site.Area);
+            bool city = site.Kind == SettlementKind.City;
+            DrawRect(rect, new Color(city ? "123647eb" : "623e38eb"));
+            DrawRect(rect, new Color(city ? "85ffda" : "ffbc88"), false, 2);
+            DrawString(ThemeDB.FallbackFont, rect.Position + new Vector2(0,rect.Size.Y/2 + 5),
+                city ? $"V{site.Number}" : "v", HorizontalAlignment.Center, rect.Size.X, 14);
+            foreach (var gate in site.Gates)
+            {
+                var point = offset + new Vector2(gate.X+0.5f,gate.Y+0.5f) * scale;
+                var direction = gate.Direction switch
+                {
+                    Heading.North => Vector2.Up, Heading.South => Vector2.Down,
+                    Heading.East => Vector2.Right, _ => Vector2.Left
+                };
+                DrawLine(point, point + direction * 8, new Color("ffdb67"), 3);
+                DrawCircle(point, 4, new Color("ffdb67"));
+            }
+        }
+        var inspection = study.Inspect(selected.X,selected.Y);
+        if (inspection.Site != null) return;
+        var color = new Color(inspection.Issue == SiteIssue.None ? "92ffd2" : "ff6469");
+        DrawRect(Bounds(inspection.Area), new Color(color, 0.3f));
+        DrawRect(Bounds(inspection.Area), color, false, 3);
     }
 
     public override void _ExitTree()

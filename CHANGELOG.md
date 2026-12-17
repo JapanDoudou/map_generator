@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-019 — Vue de placement automatique avec portes, score, motifs de rejet et recherche bornée.
 - MG-018 — Portes orientées avec vérification de la largeur du centre de la localité à la sortie.
 - MG-017 — Réservations sans chevauchement avec espacement minimal et ordre stable à score égal.
 - MG-016 — Contrôle des rectangles et masques irréguliers avec motif de refus.

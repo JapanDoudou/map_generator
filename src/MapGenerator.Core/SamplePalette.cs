@@ -2,7 +2,7 @@ using System;
 
 namespace MapGenerator.Core;
 
-public enum PreviewLayer { Composite, Elevation, Terrain, Sites }
+public enum PreviewLayer { Composite, Elevation, Terrain, Sites, Placement }
 
 public static class SamplePalette
 {
@@ -21,7 +21,7 @@ public static class SamplePalette
             };
         if (layer == PreviewLayer.Sites)
             return site switch { 0 => 0x233640, 4 => 0xffcd6c, _ => 0xff825a };
-        if (site != 0)
+        if (site != 0 && layer != PreviewLayer.Placement)
         {
             if (map.Occupation[x-1,y] != site || map.Occupation[x+1,y] != site ||
                 map.Occupation[x,y-1] != site || map.Occupation[x,y+1] != site)

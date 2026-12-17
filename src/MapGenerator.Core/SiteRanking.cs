@@ -20,6 +20,9 @@ public static class SiteRanking
                (long)a.Bottom + gap <= b.Y || (long)b.Bottom + gap <= a.Y;
     }
 
+    internal static bool CanAdd(List<ScoredSite> selected, ScoredSite candidate, int gap) =>
+        selected.TrueForAll(s => Compatible(s.Area, candidate.Area, gap));
+
     // Greedy selection over prevalidated footprints. The caller checks the resulting quota.
     public static IReadOnlyList<ScoredSite> Reserve(IEnumerable<ScoredSite> candidates, int count, int gap)
     {
@@ -29,7 +32,7 @@ public static class SiteRanking
         foreach (var candidate in Ordered(candidates))
         {
             if (selected.Count == count) break;
-            if (selected.TrueForAll(s => Compatible(s.Area, candidate.Area, gap)))
+            if (CanAdd(selected, candidate, gap))
                 selected.Add(candidate);
         }
         return selected;
