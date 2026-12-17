@@ -8,6 +8,7 @@ internal static class NetworkChecks
         MG_025();
         MG_026();
         MG_027();
+        MG_028();
     }
 
     private static RoadAccess Access(int x,int y) => new(new(x,y,Heading.East,1),0);
@@ -53,5 +54,18 @@ internal static class NetworkChecks
                 spur.Path.Axis.Intersect(main.Path.Axis).Count()==1,"MG-027 junction");
         }
         Check(RoadJunction.Attach(grid,[Access(1,1)],[],RoadKind.Track,new())==null,"MG-027 empty");
+    }
+
+    private static void MG_028()
+    {
+        var grid = new RoadGrid(new(9,5),(x,y)=>new(Reserved:x==3));
+        RoadAccess[][] sites = [[Access(0,1)],[Access(1,2)],[Access(6,2)]];
+        var failed = NetworkRecovery.Find(_=>grid,sites,[],new());
+        Check(failed.Forest.Groups.Count==2 && failed.Forest.Groups[1].Single()==2, "MG-028 isolated");
+        var moved = NetworkRecovery.Find(_=>grid,sites,[new(2,[Access(3,3),Access(2,2)])],new());
+        Check(moved.Forest.Groups.Count==1 && moved.Forest.Links.Any(e=>e.Route!.To.Point==new RoadPoint(2,2)),
+            "MG-028 retry gates");
+        Check(sites[2].Single().Point.X==6 && moved.Choices[2]==1, "MG-028 immutable");
+        Reject<ArgumentOutOfRangeException>(()=>NetworkRecovery.Find(_=>grid,sites,[],new(),0), "MG-028 bound");
     }
 }
