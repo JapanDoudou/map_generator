@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-007 — Séquences pseudo-aléatoires reproductibles par étape et entité.
 - MG-006 — Profils avec plages inclusives et nombre de villages configurable par continent.
 - MG-005 — Grille typée avec échelles moteur et physique indépendantes.
 - MG-004 — Test sans fenêtre de la scène principale Godot et de son initialisation C#, en local et dans GitHub Actions.
