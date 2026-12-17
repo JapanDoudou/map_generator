@@ -7,6 +7,7 @@ internal static class PlacementChecks
     {
         MG_015();
         MG_016();
+        MG_017();
     }
 
     private static void MG_015()
@@ -54,5 +55,20 @@ internal static class PlacementChecks
         Check(filter.Test(area,shape) == SiteIssue.None, "MG-016 notch");
         shape[2,2] = 1;
         Check(filter.Test(area,shape) == SiteIssue.Water, "MG-016 filled");
+    }
+
+    private static void MG_017()
+    {
+        var best = new ScoredSite(new(2,2,4,3), 10);
+        var tied = new ScoredSite(new(8,2,4,3), 10);
+        var far = new ScoredSite(new(10,9,2,2), 8);
+        ScoredSite[] choices = [far, tied, new(new(1,2,3,3),9), new(new(7,2,2,2),9), best];
+        var selected = SiteRanking.Reserve(choices, 3, 2);
+        Check(selected.SequenceEqual(new[] {best,tied,far}), "MG-017 order and spacing");
+        Check(selected.SequenceEqual(SiteRanking.Reserve(choices.Reverse(), 3, 2)), "MG-017 permutation");
+        Check(SiteRanking.Reserve([best,best], 2, 0).Count == 1, "MG-017 overlap");
+        Check(SiteRanking.Reserve([best,tied], 2, 3).Count == 1, "MG-017 gap");
+        Check(SiteRanking.Reserve(choices, 0, 0).Count == 0, "MG-017 zero");
+        Reject<ArgumentException>(() => SiteRanking.Reserve(choices, 1, -1), "MG-017 negative spacing");
     }
 }
