@@ -39,3 +39,9 @@ Le test compile le projet puis lance Godot sans fenêtre. Le [script de test](te
 Activer le contrôle local avec `git config --local core.hooksPath .githooks` après clonage si aucun autre gestionnaire de hooks n’est installé. Python 3 est requis. Lancer `sh tests/commit-msg.sh` pour tester le hook dans un dépôt temporaire.
 
 Suivre la [procédure de clôture](skills/finish-ticket/SKILL.md). Exemple de titre valide : `feat(core): initialiser la grille (MG-005)`. Pour les tickets, le hook vérifie aussi la nouvelle entrée indexée dans [CHANGELOG.md](CHANGELOG.md). Les changements restent sous « À publier » jusqu’à une livraison versionnée.
+
+## Profils v1
+
+Créer `monde.json` avec `{"version":1,"seed":42,"grid":{"width":512,"height":512}}` puis lancer `dotnet run --project src/MapGenerator.Cli -- profile monde.json effectif.json`. La commande valide le profil et écrit les paramètres effectifs dans le fichier de destination, en remplaçant son contenu. Les dimensions sont en tuiles. Les champs `unitsPerTile` et `metersPerTile` valent 1 par défaut.
+
+Les plages `continents`, `biomes`, `caves`, `dungeons` et `villages` utilisent `{"min":1,"max":3}` pour une plage inclusive de 1 à 3. La surcharge `"villageOverrides":{"1":{"min":0,"max":0}}` désactive les villages sur le premier continent. Les identifiants commencent à 1. Sans grottes, tous les donjons prévus sont en extérieur.

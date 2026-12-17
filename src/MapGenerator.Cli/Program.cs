@@ -1,3 +1,26 @@
+using System;
+using System.IO;
+using System.Text.Json;
 using MapGenerator.Core;
 
-System.Console.WriteLine(ProductInfo.Name);
+try
+{
+    switch (args)
+    {
+        case []:
+            Console.WriteLine(ProductInfo.Name);
+            return 0;
+        case ["profile", var source, var destination]:
+            var profile = ProfileJson.Read(File.ReadAllText(source));
+            File.WriteAllText(destination, ProfileJson.Write(profile));
+            return 0;
+        default:
+            Console.Error.WriteLine("Usage: profile <input.json> <output.json>");
+            return 2;
+    }
+}
+catch (Exception error) when (error is JsonException or ArgumentException or IOException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine($"{error.GetType().Name}: {error.Message}");
+    return 1;
+}

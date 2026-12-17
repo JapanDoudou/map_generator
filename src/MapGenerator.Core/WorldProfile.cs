@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using System.Collections.Generic;
 
 namespace MapGenerator.Core;
@@ -14,6 +15,8 @@ public readonly record struct CountRange(int Min, int Max)
 
 public sealed record WorldProfile
 {
+    [JsonRequired]
+    public int Version { get; init; } = 1;
     public Grid Grid { get; init; } = new(512, 512);
     public ulong Seed { get; init; }
     public CountRange Continents { get; init; } = new(1, 1);
@@ -33,6 +36,7 @@ public sealed record WorldProfile
 
     public void Validate()
     {
+        if (Version != 1) throw new ArgumentException($"Unsupported profile version {Version}.");
         ArgumentNullException.ThrowIfNull(Grid);
         ArgumentNullException.ThrowIfNull(VillageOverrides);
         Continents.Validate(nameof(Continents), 1);

@@ -8,6 +8,7 @@ public sealed record Grid
     public int Height { get; }
     public double UnitsPerTile { get; }
     public double MetersPerTile { get; }
+    [System.Text.Json.Serialization.JsonIgnore]
     public int Count => Width * Height;
 
     public Grid(int width, int height, double unitsPerTile = 1, double metersPerTile = 1)
