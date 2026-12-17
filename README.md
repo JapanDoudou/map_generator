@@ -2,6 +2,12 @@
 
 [Conception](PLAN.md) · [Backlog](BACKLOG.md) · [Suivi du socle](tickets/F01.md)
 
+## Exécuter les tests
+
+Depuis la racine, lancer `sh tests/run.sh` avec Python 3, Git et le SDK .NET 10. Les prérequis NuGet sont détaillés ci-dessous. Le lanceur découvre les fichiers `tests/test_*.py` avec `unittest`. Il compile les trois projets, vérifie la CLI, les dépendances et le hook Git, puis contrôle son propre comportement face à un échec dans une suite temporaire.
+
+La commande affiche le rapport et le conserve dans `TestResults/tests.log`. Un échec produit un code de sortie non nul. Les messages de rejet de commits dans le test du hook sont attendus. Le [workflow GitHub Actions](.github/workflows/tests.yml) exécute la même commande sur les push et les pull requests, puis conserve le rapport dans l’artefact `regression-report`, y compris en cas d’échec.
+
 ## Vérifier MG-001
 
 Depuis la racine, avec le SDK .NET 10 (version minimale dans `global.json`) et les paquets NuGet de Godot 4.8.0 disponibles en cache ou en ligne, lancer la commande suivante.
