@@ -4,6 +4,7 @@
 
 ### Ajouts
 
+- MG-027 — Seuil de détour et raccordement des routes secondaires, chemins et sentiers aux axes existants.
 - MG-026 — Sélection déterministe et diagnostic des composantes isolées.
 - MG-025 — Recherche de voisins plus éloignés lorsque le réseau reste séparé.
 - MG-024 — Ponts et gués selon la portée et la profondeur, route inspectable dans Godot.

@@ -7,6 +7,7 @@ internal static class NetworkChecks
     {
         MG_025();
         MG_026();
+        MG_027();
     }
 
     private static RoadAccess Access(int x,int y) => new(new(x,y,Heading.East,1),0);
@@ -34,5 +35,23 @@ internal static class NetworkChecks
         Check(tree.Groups.Count==2 && tree.Groups[1].SequenceEqual(new[]{3}), "MG-026 isolated");
         Check(Kruskal.Select(4,edges.Reverse()).Links.SequenceEqual(tree.Links), "MG-026 order");
         Reject<ArgumentOutOfRangeException>(() => Kruskal.Select(2,edges), "MG-026 bad id");
+    }
+
+    private static void MG_027()
+    {
+        RoadPair Edge(int a,int b,int cost) => new(a,b,new(Access(a,0),Access(b,0),new([],cost,[])));
+        RoadPair[] triangle = [Edge(0,1,4),Edge(1,2,5),Edge(0,2,6)];
+        var tree = Kruskal.Select(3,triangle);
+        Check(NetworkLoops.Add(tree,triangle,1.5).Count==3 &&
+            NetworkLoops.Add(tree,triangle,1.51).Count==2, "MG-027 loop threshold");
+        var grid = new RoadGrid(new(11,7),(_,_)=>new());
+        var main = new RoadLine(RoadKind.Main,1,RoadSearch.Find(grid,new(0,1),new(10,1))!);
+        foreach (var kind in new[]{RoadKind.Secondary,RoadKind.Track,RoadKind.Trail})
+        {
+            var spur = RoadJunction.Attach(grid,[Access(5,6)],[main],kind,new())!;
+            Check(spur.Kind==kind && spur.Path.Axis[^1]==new RoadPoint(5,1) &&
+                spur.Path.Axis.Intersect(main.Path.Axis).Count()==1,"MG-027 junction");
+        }
+        Check(RoadJunction.Attach(grid,[Access(1,1)],[],RoadKind.Track,new())==null,"MG-027 empty");
     }
 }
