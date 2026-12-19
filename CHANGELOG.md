@@ -9,6 +9,8 @@
 
 ### Ajouts
 
+- MG-031 — composer les octaves de Perlin.
+
 - MG-086 — Contrôle automatique de la lisibilité C# en local et en CI, sources et tests organisés par domaine, prototype isolé et documenté.
 
 - MG-030 — Réseau inspectable avec variantes, coûts, usure et export JSON du prototype.

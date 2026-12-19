@@ -1,3 +1,4 @@
+NoiseChecks.Run();
 GridChecks.Run();
 ProfileChecks.Run();
 RandomStreamChecks.Run();
