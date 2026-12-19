@@ -1,10 +1,10 @@
 # Naviguer dans le générateur
 
-État après [MG-086](tickets/F01.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [F07](tickets/F07.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 
-- [CLI](src/MapGenerator.Cli/Program.cs) — `profile` valide et réécrit un profil. `sample` produit le PPM de la carte fixe. `network` construit le réseau des localités calculées et écrit son diagnostic JSON.
+- [CLI](src/MapGenerator.Cli/Program.cs) — `profile` valide et réécrit un profil. `sample` produit le PPM de la carte fixe. `network` construit le réseau des localités calculées et écrit son diagnostic JSON. La commande `terrain` utilise le [profil naturel](profiles/terrain-1024.json) et écrit les aperçus PPM et PGM depuis le relief validé.
 - [Godot](src/MapGenerator.Godot/Main.cs) — la scène lance [MapCalculation](src/MapGenerator.Godot/Generation/MapCalculation.cs). Le calcul enchaîne `SampleMap.Create`, `PlacementStudy.Build` et `SampleNetwork.Build`. [Rendering](src/MapGenerator.Godot/Rendering/) affiche les résultats sur le thread principal. `RoadLegend` associe couleur et libellé à chaque type de cellule routière.
 - [Core](src/MapGenerator.Core/) — la CLI et Godot utilisent les mêmes algorithmes .NET. Les dossiers regroupent les responsabilités dans le même espace de noms. Les [contrôles MSBuild](src/Directory.Build.targets) protègent l’indépendance vis-à-vis du moteur.
 
@@ -14,7 +14,8 @@
 |---|---|---|
 | Paramètres et JSON | [Configuration](src/MapGenerator.Core/Configuration/) | [Profils](tests/CoreChecks/Configuration/), [CLI](tests/test_cli.py) |
 | Grille, couches, terrain et mémoire | [World](src/MapGenerator.Core/World/) | [Grille](tests/CoreChecks/World/) |
-| Graines et bruit | [Randomness](src/MapGenerator.Core/Randomness/), [Noise](src/MapGenerator.Core/Noise/) | [Flux](tests/CoreChecks/Randomness/), [carte témoin](tests/CoreChecks/Samples/) |
+| Graines et bruit | [Randomness](src/MapGenerator.Core/Randomness/), [Noise](src/MapGenerator.Core/Noise/) | [Flux](tests/CoreChecks/Randomness/), [bruits](tests/CoreChecks/Noise/), [carte témoin](tests/CoreChecks/Samples/) |
+| Noyaux, distance aux côtes, relief et composantes | [Terrain](src/MapGenerator.Core/Terrain/) | [Terrain](tests/CoreChecks/Terrain/), [CLI](tests/test_cli.py) |
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
 | Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |
 | Coûts, accès, franchissements et largeur | [Routing](src/MapGenerator.Core/Roads/Routing/), [Geometry](src/MapGenerator.Core/Roads/Geometry/) | [Tracés](tests/CoreChecks/Roads/RouteChecks.cs) |

@@ -1,3 +1,4 @@
+LandChecks.Run();
 ReliefChecks.Run();
 ContinentChecks.Run();
 VoronoiChecks.Run();

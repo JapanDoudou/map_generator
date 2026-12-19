@@ -19,7 +19,7 @@ public static class HeightmapGenerator
         var hills = new FractalNoise(new PerlinNoise(new RandomStream(profile.Seed, "hills.v1").Next()).Sample, 7);
         double scale = Math.Min(grid.Width, grid.Height);
         GenerationScheduler.Run([new("relief", [], blocks.Count, Build)], threads, token);
-        return new(land, heights);
+        return LandComponents.Repair(new(land, heights), profile.Terrain, token);
 
         void Build(int index, CancellationToken cancellation)
         {
