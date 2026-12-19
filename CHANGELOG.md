@@ -9,6 +9,8 @@
 
 ### Ajouts
 
+- MG-033 — faire croître les continents séparés par la mer.
+
 - MG-032 — départager les régions de Voronoï.
 
 - MG-031 — composer les octaves de Perlin.

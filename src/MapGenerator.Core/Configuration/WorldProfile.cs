@@ -20,6 +20,7 @@ public sealed record WorldProfile
     public Grid Grid { get; init; } = new(512, 512);
     public ulong Seed { get; init; }
     public long MemoryBudgetBytes { get; init; } = 512L * 1024 * 1024;
+    public TerrainSettings Terrain { get; init; } = new();
     public CountRange Continents { get; init; } = new(1, 1);
     public CountRange Biomes { get; init; } = new(2, 2);
     public CountRange Caves { get; init; } = new(0, 0);
@@ -42,6 +43,8 @@ public sealed record WorldProfile
         ArgumentNullException.ThrowIfNull(Grid);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(MemoryBudgetBytes);
         ArgumentNullException.ThrowIfNull(VillageOverrides);
+        ArgumentNullException.ThrowIfNull(Terrain);
+        Terrain.Validate();
         Continents.Validate(nameof(Continents), 1);
         Biomes.Validate(nameof(Biomes), 2);
         Caves.Validate(nameof(Caves), 0);
