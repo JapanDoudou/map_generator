@@ -9,11 +9,28 @@ public enum Ground : byte { Land, Ridge, River, Sea }
 public sealed class SampleMap
 {
     private static readonly Grid Size = new(512, 512);
-    public Layer<short> Elevation { get; } = new(Size);
-    public Layer<byte> Terrain { get; } = new(Size);
+    public Layer<short> Elevation { get; }
+    public Layer<byte> Terrain { get; }
     public Layer<byte> Occupation { get; } = new(Size);
 
-    private SampleMap() { }
+    private SampleMap()
+    {
+        Elevation = new(Size);
+        Terrain = new(Size);
+    }
+
+    // Share the completed terrain, but never overwrite the reference reservations.
+    internal SampleMap(SampleMap source, PlacementStudy study)
+    {
+        Elevation = source.Elevation;
+        Terrain = source.Terrain;
+        byte id = 0;
+        foreach (var site in study.Sites)
+        {
+            var a = site.Area;
+            Reserve(checked(++id),a.X+a.Width/2,a.Y+a.Height/2,a.Width);
+        }
+    }
 
     public static SampleMap Create(long budgetBytes = long.MaxValue, int threads = 0,
         int blockSize = 64, CancellationToken token = default, Action<int>? progress = null)

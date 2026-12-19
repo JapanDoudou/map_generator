@@ -22,7 +22,8 @@ internal sealed class MapCalculation : IDisposable
             var map = SampleMap.Create(token: token, progress: value => Volatile.Write(ref percent, value * 9 / 10));
             var study = PlacementStudy.Build(map, token: token);
             Volatile.Write(ref percent, 95);
-            return (map, study, SampleNetwork.Build(map, token));
+            var network = SampleNetwork.Build(map,study,token);
+            return (network.Map, study, network);
         }, token);
     }
 

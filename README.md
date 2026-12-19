@@ -54,15 +54,15 @@ Le paramètre `memoryBudgetBytes` vaut 536870912 octets (512 Mio) par défaut. I
 
 Lancer `dotnet run --project src/MapGenerator.Cli -- sample carte.ppm`. Pour reproduire cet aperçu PNG avec ImageMagick, lancer `magick carte.ppm carte.png`.
 
-La carte fixe sert aux essais de tracé. La rivière descend depuis la crête au nord vers la baie. Les trois grands carrés orange représentent les réservations des villes (40 × 40) et le petit celui du village (20 × 20). Les motifs de toits servent de légende visuelle. Les bâtiments, les routes et le calcul hydrologique viendront dans les lots suivants. Cette commande utilise toujours le même terrain, indépendamment du profil v1.
+La carte fixe sert aux essais de tracé. La rivière descend depuis la crête au nord vers la baie. Les trois grands carrés orange représentent les réservations des villes (40 × 40) et le petit celui du village (20 × 20). Les motifs de toits servent de légende visuelle. Cette image de référence conserve les localités fixes sans routes. Cette commande utilise toujours le même terrain, indépendamment du profil v1.
 
 ## Explorer la carte dans Godot
 
 Compiler avec `dotnet build src/MapGenerator.Godot/MapGenerator.Godot.csproj`, puis lancer `godot --path src/MapGenerator.Godot` avec Godot .NET 4.8. Sur macOS, remplacer `godot` par `/Applications/Godot_mono.app/Contents/MacOS/Godot` si nécessaire.
 
-![Exploration de la carte témoin dans Godot](docs/apercu-godot.png)
+![Exploration de la carte témoin dans Godot](docs/reseau-godot.png)
 
-Utiliser la molette pour zoomer autour du pointeur, glisser avec le bouton gauche pour déplacer la carte et cliquer pour sélectionner une tuile. Les vues **Altitude**, **Terrain** et **Villes et village** conservent la sélection. **Recentrer** rétablit le cadrage initial.
+Utiliser la molette pour zoomer autour du pointeur, glisser avec le bouton gauche pour déplacer la carte et cliquer pour sélectionner une tuile. Les vues **Altitude**, **Terrain** et **Localités** conservent la sélection. **Recentrer** rétablit le cadrage initial.
 
 **Recalculer** reconstruit le même terrain fixe en arrière-plan avec le nombre automatique de threads. Le numéro de carte augmente après chaque calcul accepté. **Annuler** conserve la dernière carte terminée, y compris si le calcul est terminé mais que son résultat attend encore son affichage. Sur une machine rapide, le calcul peut finir avant le premier clic.
 
@@ -70,7 +70,9 @@ Utiliser la molette pour zoomer autour du pointeur, glisser avec le bouton gauch
 
 ![Sites calculés et accès candidats](docs/placement-godot.png)
 
-Dans **Placement automatique**, les villes sont bordées de vert et les villages d’orange. Les repères jaunes indiquent les portes possibles. Cliquer sur une localité affiche son score et ses sorties. Ailleurs, le cadre simule une ville centrée sur la tuile. Le rouge signale un refus et le vert une emprise disponible. Le clic est une simulation et ne déplace aucune réservation. Les vues **Localités témoins** et **Vue d’ensemble** conservent les positions fixes de MG-010.
+**Vue d’ensemble** et **Placement** partagent les mêmes villes, routes, chemins et ponts. **Localités** isole les emprises de ces villes et du village. La commande `dotnet run --project src/MapGenerator.Cli -- network` produit le graphe correspondant.
+
+Dans **Placement**, les portes utilisées sont jaunes et les portes disponibles blanches. Cliquer sur une voie affiche sa nature. Cliquer dans une emprise en dehors des rues affiche le score du site. Sur les autres tuiles, le cadre simule une ville centrée sur la sélection. Le rouge signale un refus et le vert une emprise disponible. Le bouton **Masquer la variante** retire le tracé en pointillés.
 
 Le [réglage du prototype](src/MapGenerator.Core/PlacementStudy.cs) propose trois villes de 40 × 40 puis un village de 20 × 20, avec 64 tuiles libres sur au moins un axe. Le générateur échantillonne les origines tous les 12 pixels. Il exclut l’eau et la crête et vérifie les quatre voisins de chaque tuile. Le seuil de pente du relief témoin est un réglage de démonstration de 5 mètres de dénivelé par mètre horizontal. Chaque accès fait 3 tuiles de large, avec 6 tuiles de dégagement extérieur.
 

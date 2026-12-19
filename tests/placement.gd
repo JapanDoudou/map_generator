@@ -11,6 +11,10 @@ func _initialize() -> void:
 	while current_scene.get_node("Generate").disabled:
 		await process_frame
 	tab.pressed.emit()
+	if not current_scene.get_node("RoadSummary").visible or current_scene.get_node("Value").text != "Pont":
+		push_error("MG-085 missing placement bridge")
+		quit(1)
+		return
 	var view := current_scene.get_node("MapView")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT

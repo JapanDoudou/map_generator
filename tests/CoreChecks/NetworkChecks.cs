@@ -12,6 +12,7 @@ internal static class NetworkChecks
         MG_029();
         MG_030();
         MG_084();
+        MG_085();
     }
 
     private static RoadAccess Access(int x,int y) => new(new(x,y,Heading.East,1),0);
@@ -95,7 +96,7 @@ internal static class NetworkChecks
 
     private static void MG_030()
     {
-        var network = SampleNetwork.Build(SampleMap.Create());
+        var network = SampleNetwork.BuildReference(SampleMap.Create());
         Check(network.Plan.Candidates.Count==3 && network.Plan.Forest.Links.Count==2,"MG-030 graph");
         var cells = network.Cells.Keys.ToHashSet();
         var seen = new HashSet<RoadPoint>();
@@ -115,20 +116,9 @@ internal static class NetworkChecks
     private static void MG_084()
     {
         var map = SampleMap.Create();
-        var network = SampleNetwork.Build(map);
+        var network = SampleNetwork.BuildReference(map);
         var cells = network.Cells;
-        var reached = new HashSet<RoadPoint>();
-        var pending = new Queue<RoadPoint>();
-        pending.Enqueue(new(110,220));
-        while (pending.TryDequeue(out var point))
-        {
-            if (!cells.ContainsKey(point) || !reached.Add(point)) continue;
-            var (px,py) = point;
-            pending.Enqueue(new(px+1,py));
-            pending.Enqueue(new(px-1,py));
-            pending.Enqueue(new(px,py+1));
-            pending.Enqueue(new(px,py-1));
-        }
+        var reached = Reachable(network.Cells,new(110,220));
         Check(SampleMap.Sites.All(site=>reached.Contains(new(site.X,site.Y))), "MG-084 disconnected street");
         Check(network.Gates.Count==14 && !network.Wear.Changed.Overlaps(network.Gates),
             "MG-084 six protected openings");
@@ -153,6 +143,42 @@ internal static class NetworkChecks
             double deviation = line.Path.Axis.Max(p=>Math.Abs((p.X-a.X)*dy-(p.Y-a.Y)*dx))/Math.Sqrt(dx*dx+dy*dy);
             Check(deviation>3, "MG-084 straight line");
             Check(line.Path.Axis.All(p=>map.Occupation[p.X,p.Y]==0), "MG-084 reservation");
+        }
+    }
+
+    private static HashSet<RoadPoint> Reachable(IReadOnlyDictionary<RoadPoint,RoadKind> cells, RoadPoint start)
+    {
+        var reached = new HashSet<RoadPoint>();
+        var pending = new Queue<RoadPoint>();
+        pending.Enqueue(start);
+        while (pending.TryDequeue(out var point))
+        {
+            if (!cells.ContainsKey(point) || !reached.Add(point)) continue;
+            var (px,py) = point;
+            pending.Enqueue(new(px+1,py));
+            pending.Enqueue(new(px-1,py));
+            pending.Enqueue(new(px,py+1));
+            pending.Enqueue(new(px,py-1));
+        }
+        return reached;
+    }
+
+    private static void MG_085()
+    {
+        var map = SampleMap.Create();
+        var study = PlacementStudy.Build(map);
+        var graph = SampleNetwork.Build(map,study);
+        var invalid = PlacementStudy.Build(map,new(VillageCount:0));
+        Reject<ArgumentException>(()=>SampleNetwork.Build(map,invalid),"MG-085 missing village");
+        Reject<OperationCanceledException>(()=>SampleNetwork.Build(map,study,new(true)),"MG-085 cancellation");
+        Check(graph.Map.Occupation[110,220]==0 && map.Occupation[110,220]==1,"MG-085 reference unchanged");
+        Check(graph.Lines.Any(line=>line.Kind==RoadKind.Track),"MG-085 track");
+        var connected = Reachable(graph.Cells,graph.Lines[0].Path.Axis[0]);
+        foreach (var site in study.Sites)
+        {
+            var a = site.Area;
+            Check(connected.Contains(new(a.X+a.Width/2,a.Y+a.Height/2)), "MG-085 disconnected generated site");
+            Check(site.Gates.Any(g=>graph.Gates.Contains(new(g.X,g.Y))), "MG-085 missing gate");
         }
     }
 }

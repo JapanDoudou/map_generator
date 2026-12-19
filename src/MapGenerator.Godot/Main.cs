@@ -44,7 +44,7 @@ public partial class Main : Label
         AddLayer(PreviewLayer.Composite, "Vue d’ensemble");
         AddLayer(PreviewLayer.Elevation, "Altitude");
         AddLayer(PreviewLayer.Terrain, "Terrain");
-        AddLayer(PreviewLayer.Sites, "Localités témoins");
+        AddLayer(PreviewLayer.Sites, "Localités");
         AddLayer(PreviewLayer.Placement, "Placement");
         candidates = AddButton("Candidates", "Masquer les variantes", 872, 191, 184, () =>
         {
@@ -171,10 +171,13 @@ public partial class Main : Label
             entry.Value.SetPressedNoSignal(entry.Key == mode);
         if (map == null) return;
         var graph = network!;
-        roadSummary.Visible = mode == PreviewLayer.Composite;
+        roadSummary.Visible = mode is PreviewLayer.Composite or PreviewLayer.Placement;
         candidates.Text = showCandidates ? "Masquer la variante" : "Voir la variante";
         candidates.Disabled = !roadSummary.Visible;
         costs.Visible = roadSummary.Visible;
+        GetNode<Label>("Help").Text = mode==PreviewLayer.Placement
+            ? "Portes jaunes · utilisées     Portes blanches · disponibles     Clic · Inspecter"
+            : "Molette  ·  Zoom       Glisser  ·  Déplacer       Clic  ·  Inspecter";
         int bridges = graph.Lines.Sum(line=>line.Path.Crossings.Count);
         roadSummary.Text = $"{graph.Lines[0].Width} tuiles  ·  {bridges} pont  ·  Usure {SampleNetwork.Percent} % ({graph.Wear.Changed.Count}/{graph.Wear.Total})";
         canvas.ShowLayer(map,mode,study!,graph,showCandidates);
@@ -186,16 +189,11 @@ public partial class Main : Label
         if (map == null) return;
         int x = canvas.Selected.X, y = canvas.Selected.Y;
         coordinates.Text = $"X {x}   Y {y}";
-        if (layer == PreviewLayer.Placement)
-        {
-            ShowPlacement(study!.Inspect(x,y));
-            return;
-        }
         string terrain = (Ground)map.Terrain[x,y] switch
         {
             Ground.River => "Rivière", Ground.Sea => "Mer", Ground.Ridge => "Crête", _ => "Plaine"
         };
-        if (layer == PreviewLayer.Composite && network!.Cells.TryGetValue(new(x,y),out var kind))
+        if ((layer is PreviewLayer.Composite or PreviewLayer.Placement) && network!.Cells.TryGetValue(new(x,y),out var kind))
         {
             value.Text = network.Gates.Contains(new(x,y)) ? "Porte" :
                 map.Occupation[x,y]!=0 ? "Rue" :
@@ -205,10 +203,15 @@ public partial class Main : Label
             detail.Text = $"{terrain}   ·   {map.Elevation[x,y]} m";
             return;
         }
-        string site = map.Occupation[x,y] switch
+        if (layer == PreviewLayer.Placement)
         {
-            0 => "Hors localité", 4 => "Village", var id => $"Ville {id}"
-        };
+            ShowPlacement(study!.Inspect(x,y));
+            return;
+        }
+        int id = map.Occupation[x,y];
+        var settlement = id==0 ? null : study!.Sites[id-1];
+        string site = settlement == null ? "Hors localité" :
+            settlement.Kind==SettlementKind.Village ? "Village" : $"Ville {settlement.Number}";
         string altitude = $"{map.Elevation[x,y]} m";
         value.Text = layer switch
         {
@@ -225,7 +228,7 @@ public partial class Main : Label
         if (inspection.Site is { } site)
         {
             value.Text = site.Kind == SettlementKind.City ? $"Ville {site.Number}" : "Village";
-            detail.Text = $"{site.Area.Width} × {site.Area.Height}   ·   Score {site.Score}\n{site.Gates.Count} accès candidats en jaune";
+            detail.Text = $"{site.Area.Width} × {site.Area.Height}   ·   Score {site.Score}\nJaune · utilisé     Blanc · disponible";
             return;
         }
         value.Text = inspection.Issue switch
@@ -240,6 +243,6 @@ public partial class Main : Label
             _ => throw new ArgumentOutOfRangeException(nameof(inspection))
         };
         string verdict = inspection.Issue == SiteIssue.None ? $"{inspection.GateCount} accès" : "Refusé";
-        detail.Text = $"Ville {inspection.Area.Width} × {inspection.Area.Height}   ·   {verdict}\nAccès en jaune   ·   Cliquez sur un site";
+        detail.Text = $"Ville {inspection.Area.Width} × {inspection.Area.Height}   ·   {verdict}\nCliquez sur une porte ou une voie";
     }
 }

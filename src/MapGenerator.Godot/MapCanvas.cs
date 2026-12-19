@@ -7,8 +7,10 @@ namespace MapGenerator.Editor;
 
 public partial class MapCanvas : Control
 {
-    private readonly Label[] labels = new Label[SampleMap.Sites.Count];
+    private Label[] labels = [];
     private PlacementStudy? placement;
+    private PlacementStudy? study;
+    private SampleNetwork? network;
     private ImageTexture? texture;
     private Vector2 offset;
     private float scale;
@@ -22,9 +24,20 @@ public partial class MapCanvas : Control
         TextureFilter = TextureFilterEnum.Nearest;
         MouseDefaultCursorShape = CursorShape.Cross;
         GuiInput += Navigate;
+    }
+
+    private void CreateLabels(PlacementStudy layout)
+    {
+        foreach (var old in labels)
+        {
+            RemoveChild(old);
+            old.QueueFree();
+        }
+        labels = new Label[layout.Sites.Count];
         for (int i=0; i<labels.Length; i++)
         {
-            string name = i==3 ? "Village" : $"V{i+1}";
+            var site = layout.Sites[i];
+            string name = site.Kind==SettlementKind.Village ? "Village" : $"V{site.Number}";
             var label = new Label { Name=name, Text=name, Visible=false, MouseFilter=MouseFilterEnum.Ignore };
             label.AddThemeColorOverride("font_outline_color",new Color("122932"));
             label.AddThemeConstantOverride("outline_size",6);
@@ -35,7 +48,11 @@ public partial class MapCanvas : Control
 
     public void ShowLayer(SampleMap map, PreviewLayer layer, PlacementStudy study, SampleNetwork network, bool showCandidates)
     {
-        foreach (var label in labels) label.Visible = layer==PreviewLayer.Composite;
+        if (labels.Length!=study.Sites.Count) CreateLabels(study);
+        this.study = study;
+        this.network = network;
+        bool roads = layer is PreviewLayer.Composite or PreviewLayer.Placement;
+        foreach (var label in labels) label.Visible = roads;
         placement = layer == PreviewLayer.Placement ? study : null;
         var grid = map.Terrain.Grid;
         var pixels = new byte[grid.Count * 3];
@@ -44,11 +61,17 @@ public partial class MapCanvas : Control
         for (int x = 0; x < grid.Width; x++)
         {
             int color = SamplePalette.Color(map, x, y, layer);
+            if (placement!=null)
+            {
+                int id = map.Occupation[x,y];
+                color = id==0 ? (color>>1 & 0x7f7f7f) + 0x10222b :
+                    placement.Sites[id-1].Kind==SettlementKind.City ? 0x123647 : 0x623e38;
+            }
             pixels[i++] = (byte)(color >> 16);
             pixels[i++] = (byte)(color >> 8);
             pixels[i++] = (byte)color;
         }
-        if (layer == PreviewLayer.Composite)
+        if (roads)
         {
             if (showCandidates)
             {
@@ -127,13 +150,16 @@ public partial class MapCanvas : Control
     {
         for (int i=0; i<labels.Length; i++)
         {
-            var (x,y,size) = SampleMap.Sites[i];
+            var a = study!.Sites[i].Area;
+            int x = a.X+a.Width/2, y = a.Y+a.Height/2;
             var label = labels[i];
-            var top = offset + new Vector2(x,y-size/2)*scale;
-            // North-facing gates need the space above their wall.
-            label.Position = i>=2
-                ? offset + new Vector2(x+size/2,y)*scale + new Vector2(6,-12)
-                : top - new Vector2(label.GetMinimumSize().X/2,27);
+            float half = label.GetMinimumSize().X/2;
+            if (network!.Gates.Contains(new(x,a.Y)))
+                label.Position = offset + new Vector2(x,a.Bottom)*scale + new Vector2(-half,7);
+            else if (study.Sites[i].Kind==SettlementKind.Village && !network.Gates.Contains(new(a.Right-1,y)))
+                label.Position = offset + new Vector2(a.Right,y)*scale + new Vector2(8,-12);
+            else
+                label.Position = offset + new Vector2(x,a.Y)*scale - new Vector2(half,31);
         }
         QueueRedraw();
     }
@@ -154,15 +180,11 @@ public partial class MapCanvas : Control
 
     private void DrawPlacement(PlacementStudy study)
     {
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color("10222b48"));
         foreach (var site in study.Sites)
         {
             var rect = Bounds(site.Area);
             bool city = site.Kind == SettlementKind.City;
-            DrawRect(rect, new Color(city ? "123647eb" : "623e38eb"));
-            DrawRect(rect, new Color(city ? "85ffda" : "ffbc88"), false, 2);
-            DrawString(ThemeDB.FallbackFont, rect.Position + new Vector2(0,rect.Size.Y/2 + 5),
-                city ? $"V{site.Number}" : "v", HorizontalAlignment.Center, rect.Size.X, 14);
+            DrawRect(rect, new Color(city ? "85ffda" : "ffbc88"), false, 1);
             foreach (var gate in site.Gates)
             {
                 var point = offset + new Vector2(gate.X+0.5f,gate.Y+0.5f) * scale;
@@ -171,10 +193,14 @@ public partial class MapCanvas : Control
                     Heading.North => Vector2.Up, Heading.South => Vector2.Down,
                     Heading.East => Vector2.Right, _ => Vector2.Left
                 };
-                DrawLine(point, point + direction * 8, new Color("ffdb67"), 3);
-                DrawCircle(point, 4, new Color("ffdb67"));
+                bool used = network!.Gates.Contains(new(gate.X,gate.Y));
+                var tint = new Color(used ? "ffdb67" : "edf7fa");
+                DrawCircle(point,used ? 6 : 4,new Color("123647"));
+                if (used) DrawLine(point,point+direction*8,tint,3);
+                DrawCircle(point,used ? 4 : 2,tint);
             }
         }
+        if (network!.Cells.ContainsKey(new(selected.X,selected.Y))) return;
         var inspection = study.Inspect(selected.X,selected.Y);
         if (inspection.Site != null) return;
         var color = new Color(inspection.Issue == SiteIssue.None ? "92ffd2" : "ff6469");

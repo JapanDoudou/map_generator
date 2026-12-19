@@ -8,6 +8,20 @@ internal sealed record TownEntrance(RoadPoint Center, Gate Threshold, RoadAccess
     internal static TownEntrance Create(int site, Heading side, int width)
     {
         var (x,y,size) = SampleMap.Sites[site];
+        return Create(x,y,size,side,width);
+    }
+
+    internal static TownEntrance From(Settlement site,Gate gate,int width)
+    {
+        var a = site.Area;
+        var entry = Create(a.X+a.Width/2,a.Y+a.Height/2,a.Width,gate.Direction,width);
+        if (width>gate.Width || entry.Threshold.X!=gate.X || entry.Threshold.Y!=gate.Y)
+            throw new ArgumentException("Gate does not fit the approach.",nameof(gate));
+        return entry;
+    }
+
+    private static TownEntrance Create(int x,int y,int size,Heading side,int width)
+    {
         var (dx,dy) = side switch
         {
             Heading.North => (0,-1), Heading.South => (0,1),

@@ -4,6 +4,7 @@
 
 ### Corrections
 
+- MG-085 — Placement et Vue d’ensemble affichent le même réseau relié aux localités calculées.
 - MG-084 — Routes lissées et portes raccordées aux rues des quatre lieux témoins.
 
 ### Ajouts
