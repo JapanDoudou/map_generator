@@ -4,6 +4,8 @@
 
 ### Corrections
 
+- MG-088 — Les continents suivent un bruit mondial et forment des détroits irréguliers avec des surfaces variées.
+
 - MG-085 — Placement et Vue d’ensemble affichent le même réseau relié aux localités calculées.
 - MG-084 — Routes lissées et portes raccordées aux rues des quatre lieux témoins.
 

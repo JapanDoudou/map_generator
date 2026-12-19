@@ -15,3 +15,5 @@ La croissance utilise une file de priorité par partition avec départage par in
 ## Conséquences et vérification
 
 Conserver le témoin fixe. Vérifier les valeurs de bruit, les contraintes impossibles, les composantes et la parité entre découpages. Le rendu de référence utilise trois masses sur 1 024 × 1 024 tuiles. Ces aperçus ne définissent pas le format d’export F13.
+
+La partition est remplacée par la [croissance continentale v2](0012-continents.md). Les règles de relief et de recomptage restent en vigueur.
