@@ -15,8 +15,16 @@ public static class TerrainPalette
 
     public static byte[] Render(Heightmap map, TerrainSettings settings, CancellationToken token = default)
     {
+        var water = PriorityFlood.Compute(map.Elevation, settings.SeaLevelMeters, token: token);
+        return RenderDrained(map, settings, water, token);
+    }
+
+    public static byte[] RenderDrained(Heightmap map, TerrainSettings settings, DrainageMap drainage, CancellationToken token = default)
+    {
         var heights = map.Elevation;
         var grid = heights.Grid;
+        if (grid != drainage.Surface.Grid)
+            throw new ArgumentException("Drainage and relief grids differ.", nameof(drainage));
         var colors = new byte[checked(grid.Count * 3)];
         int index = 0;
         for (int y = 0; y < grid.Height; y++)
@@ -24,6 +32,15 @@ public static class TerrainPalette
             token.ThrowIfCancellationRequested();
             for (int x = 0; x < grid.Width; x++)
             {
+                if (drainage.IsLake(x, y))
+                {
+                    int depth = drainage.Surface[x, y] - heights[x, y];
+                    double shallow = Math.Exp(-depth / 200.0);
+                    colors[index++] = (byte)(18 + 62 * shallow);
+                    colors[index++] = (byte)(94 + 112 * shallow);
+                    colors[index++] = (byte)(155 + 65 * shallow);
+                    continue;
+                }
                 int relative = heights[x, y] - settings.SeaLevelMeters;
                 int range = relative > 0 ? settings.MaximumMeters - settings.SeaLevelMeters : settings.SeaLevelMeters - settings.MinimumMeters;
                 double level = (double)relative / range;

@@ -1,6 +1,6 @@
 # Naviguer dans le générateur
 
-État après [MG-087](tickets/F14.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [MG-036](tickets/F08.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 
@@ -17,6 +17,7 @@
 | Grille, couches, terrain et mémoire | [World](src/MapGenerator.Core/World/) | [Grille](tests/CoreChecks/World/) |
 | Graines et bruit | [Randomness](src/MapGenerator.Core/Randomness/), [Noise](src/MapGenerator.Core/Noise/) | [Flux](tests/CoreChecks/Randomness/), [bruits](tests/CoreChecks/Noise/), [carte témoin](tests/CoreChecks/Samples/) |
 | Noyaux, distance aux côtes, relief et composantes | [Terrain](src/MapGenerator.Core/Terrain/) | [Terrain](tests/CoreChecks/Terrain/), [CLI](tests/test_cli.py) |
+| Océan, lacs et cuvettes | [Hydrologie](src/MapGenerator.Core/Hydrology/) | [Drainage](tests/CoreChecks/Hydrology/) |
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
 | Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |
 | Coûts, accès, franchissements et largeur | [Routing](src/MapGenerator.Core/Roads/Routing/), [Geometry](src/MapGenerator.Core/Roads/Geometry/) | [Tracés](tests/CoreChecks/Roads/RouteChecks.cs) |

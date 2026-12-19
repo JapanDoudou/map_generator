@@ -11,6 +11,8 @@
 
 ### Ajouts
 
+- MG-036 — Atlas et la CLI distinguent les lacs de l’océan et calculent la surface de drainage sans modifier le relief.
+
 - MG-087 — Atlas ouvre le relief généré dans Godot avec trois vues, des réglages avancés par catégorie et un générateur interchangeable.
 
 - MG-035 — recompter et réparer les terres après seuillage.
