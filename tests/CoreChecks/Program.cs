@@ -1,3 +1,4 @@
+VoronoiChecks.Run();
 NoiseChecks.Run();
 GridChecks.Run();
 ProfileChecks.Run();
