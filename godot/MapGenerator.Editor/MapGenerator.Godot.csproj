@@ -2,8 +2,10 @@
   <PropertyGroup>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>MapGenerator.Editor</RootNamespace>
+    <Nullable>enable</Nullable>
+    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../MapGenerator.Core/MapGenerator.Core.csproj" />
+    <ProjectReference Include="../../src/MapGenerator.Core/MapGenerator.Core.csproj" />
   </ItemGroup>
 </Project>

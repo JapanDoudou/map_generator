@@ -1,0 +1,65 @@
+using System;
+using System.Globalization;
+using Godot;
+
+namespace MapGenerator.Editor.Generation;
+
+public partial class MapSettings : VBoxContainer
+{
+    private LineEdit seed = null!;
+    private ButtonGroup sizes = null!;
+    private HSlider continents = null!;
+    private SpinBox area = null!;
+    private double areaRatio;
+
+    private int Side => sizes.GetPressedButton().GetMeta("side").AsInt32();
+
+    public override void _Ready()
+    {
+        seed = GetNode<LineEdit>("%Seed");
+        sizes = GetNode<Button>("%Medium").ButtonGroup;
+        continents = GetNode<HSlider>("%Continents");
+        area = GetNode<SpinBox>("%Area");
+        areaRatio = area.Value * continents.Value / (Side * Side);
+        sizes.Pressed += OnSize;
+        continents.ValueChanged += OnCount;
+        GetNode<Button>("%Randomize").Pressed += Randomize;
+        BindFold("%CoastAdvanced");
+        BindFold("%ReliefAdvanced");
+    }
+
+    private void BindFold(string name)
+    {
+        var control = GetNode<Button>(name);
+        string title = control.Text[1..];
+        control.Toggled += open => control.Text = (open ? "−" : "+") + title;
+    }
+
+    private void Randomize() => seed.Text = Random.Shared.NextInt64().ToString(CultureInfo.InvariantCulture);
+
+    private void OnSize(BaseButton button) => AdjustArea();
+
+    private void OnCount(double count)
+    {
+        GetNode<Label>("%Count").Text = count.ToString(CultureInfo.InvariantCulture);
+        AdjustArea();
+    }
+
+    private void AdjustArea() => area.Value = Math.Round(areaRatio * Side * Side / continents.Value);
+
+    public MapRequest Read()
+    {
+        if (!ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number))
+            throw new FormatException("La graine doit être un entier positif ou nul.");
+        return new(Side, number, (int)continents.Value, (int)area.Value, (int)GetNode<SpinBox>("%Gap").Value,
+            GetNode<HSlider>("%Roughness").Value, GetNode<HSlider>("%Strength").Value,
+            (short)-GetNode<SpinBox>("%Depth").Value, (short)GetNode<SpinBox>("%Summit").Value);
+    }
+
+    public override void _ExitTree()
+    {
+        sizes.Pressed -= OnSize;
+        continents.ValueChanged -= OnCount;
+        GetNode<Button>("%Randomize").Pressed -= Randomize;
+    }
+}

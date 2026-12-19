@@ -1,11 +1,12 @@
 # Naviguer dans le générateur
 
-État après [F07](tickets/F07.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [MG-087](tickets/F14.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 
 - [CLI](src/MapGenerator.Cli/Program.cs) — `profile` valide et réécrit un profil. `sample` produit le PPM de la carte fixe. `network` construit le réseau des localités calculées et écrit son diagnostic JSON. La commande `terrain` utilise le [profil naturel](profiles/terrain-1024.json) et écrit les aperçus PPM et PGM depuis le relief validé.
-- [Godot](src/MapGenerator.Godot/Main.cs) — la scène lance [MapCalculation](src/MapGenerator.Godot/Generation/MapCalculation.cs). Le calcul enchaîne `SampleMap.Create`, `PlacementStudy.Build` et `SampleNetwork.Build`. [Rendering](src/MapGenerator.Godot/Rendering/) affiche les résultats sur le thread principal. `RoadLegend` associe couleur et libellé à chaque type de cellule routière.
+- [Godot](godot/MapGenerator.Editor/Main.tscn) — [Bootstrap](godot/MapGenerator.Editor/Bootstrap.cs) injecte [TerrainGenerator](godot/MapGenerator.Editor/Adapters/Core/TerrainGenerator.cs) dans la [scène réutilisable](godot/MapGenerator.Editor/Generation/Generation.tscn). Pour changer de générateur, implémenter [IMapGenerator](godot/MapGenerator.Editor/Generation/MapGenerator.cs) et remplacer ce branchement. Le contrat transporte les pixels RVB, les mètres signés et les régions par ligne. Le travail de fond reste en .NET. Le thread principal actualise les ressources déclarées dans la scène.
+- [Réglages](godot/MapGenerator.Editor/Generation/Settings.tscn) et [thème](godot/MapGenerator.Editor/Theme/Atlas.tres) sont éditables dans Godot. Le [témoin routier](godot/MapGenerator.Editor/Regression/Main.tscn) est isolé des vues naturelles. Voir [ADR 0011](docs/adr/0011-editeur.md).
 - [Core](src/MapGenerator.Core/) — la CLI et Godot utilisent les mêmes algorithmes .NET. Les dossiers regroupent les responsabilités dans le même espace de noms. Les [contrôles MSBuild](src/Directory.Build.targets) protègent l’indépendance vis-à-vis du moteur.
 
 ## Où intervenir dans Core

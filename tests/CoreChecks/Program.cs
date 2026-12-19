@@ -1,3 +1,4 @@
+EditorTerrainChecks.Run();
 LandChecks.Run();
 ReliefChecks.Run();
 ContinentChecks.Run();

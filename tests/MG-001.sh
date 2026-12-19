@@ -9,4 +9,4 @@ if [ "$output" != "Map Generator" ]; then
     echo "MG-001: unexpected CLI output: $output" >&2
     exit 1
 fi
-dotnet build src/MapGenerator.Godot/MapGenerator.Godot.csproj --disable-build-servers
+dotnet build godot/MapGenerator.Editor/MapGenerator.Godot.csproj --disable-build-servers

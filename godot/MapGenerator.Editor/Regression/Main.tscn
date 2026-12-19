@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Regression/Main.cs" id="1_main"]
+[ext_resource type="Script" path="res://Regression/Rendering/MapCanvas.cs" id="2_canvas"]
+
+[sub_resource type="Image" id="Image_map"]
+
+[sub_resource type="ImageTexture" id="ImageTexture_map"]
+
+[node name="Main" type="Label"]
+text = "Map Generator"
+script = ExtResource("1_main")
+
+[node name="MapView" type="Control" parent="."]
+clip_contents = true
+offset_top = 40.0
+offset_right = 640.0
+offset_bottom = 680.0
+texture_filter = 1
+script = ExtResource("2_canvas")
+Pixels = SubResource("Image_map")
+Surface = SubResource("ImageTexture_map")
+
+[node name="V1" type="Label" parent="MapView"]
+text = "V1"
+
+[node name="V2" type="Label" parent="MapView"]
+text = "V2"
+
+[node name="V3" type="Label" parent="MapView"]
+text = "V3"
+
+[node name="Village" type="Label" parent="MapView"]
+text = "Village"
+
+[node name="Composite" type="Button" parent="."]
+offset_left = 660.0
+toggle_mode = true
+text = "Ensemble"
+
+[node name="Elevation" type="Button" parent="."]
+offset_left = 780.0
+toggle_mode = true
+text = "Altitude"
+
+[node name="Terrain" type="Button" parent="."]
+offset_left = 880.0
+toggle_mode = true
+text = "Terrain"
+
+[node name="Sites" type="Button" parent="."]
+offset_left = 980.0
+toggle_mode = true
+text = "Sites"
+
+[node name="Placement" type="Button" parent="."]
+offset_left = 1060.0
+toggle_mode = true
+text = "Placement"
+
+[node name="Candidates" type="Button" parent="."]
+offset_left = 660.0
+offset_top = 48.0
+
+[node name="Reset" type="Button" parent="."]
+offset_left = 940.0
+offset_top = 48.0
+text = "Recentrer"
+
+[node name="Costs" type="Label" parent="."]
+offset_left = 660.0
+offset_top = 120.0
+
+[node name="Coordinates" type="Label" parent="."]
+offset_left = 660.0
+offset_top = 230.0
+
+[node name="Value" type="Label" parent="."]
+offset_left = 660.0
+offset_top = 270.0
+
+[node name="Detail" type="Label" parent="."]
+offset_left = 660.0
+offset_top = 320.0
+
+[node name="RoadSummary" type="Label" parent="."]
+offset_left = 660.0
+offset_top = 410.0
+
+[node name="Status" type="Label" parent="."]
+offset_left = 660.0
+offset_top = 460.0
+
+[node name="Revision" type="Label" parent="."]
+offset_left = 910.0
+offset_top = 460.0
+
+[node name="Progress" type="ProgressBar" parent="."]
+offset_left = 660.0
+offset_top = 505.0
+offset_right = 1080.0
+offset_bottom = 518.0
+show_percentage = false
+
+[node name="Generate" type="Button" parent="."]
+offset_left = 660.0
+offset_top = 550.0
+text = "Recalculer"
+
+[node name="Cancel" type="Button" parent="."]
+offset_left = 810.0
+offset_top = 550.0
+text = "Annuler"
+
+[node name="Help" type="Label" parent="."]
+offset_top = 690.0

@@ -1,0 +1,79 @@
+extends SceneTree
+
+func pixels(view: TextureRect) -> PackedByteArray:
+    var image := view.get("Pixels") as Image
+    var data := image.get_data()
+    assert(data.size() == 3 * view.texture.get_width() * view.texture.get_height())
+    if DisplayServer.get_name() != "headless":
+        assert(view.texture.get_image().get_data() == data)
+    return data
+
+func _initialize():
+    change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+    await scene_changed
+    var scene := current_scene
+    if not scene.has_node("Generation"):
+        push_error("MG-087 missing generator")
+        quit(1)
+        return
+    var editor := scene.get_node("Generation")
+    var generate := editor.find_child("Generate") as Button
+    var status := editor.find_child("Status") as Label
+    var view := editor.find_child("MapView") as TextureRect
+    var controls := editor.find_child("Settings")
+    var seed := controls.find_child("Seed") as LineEdit
+    var advanced := controls.find_child("CoastOptions") as Control
+    assert(not advanced.visible and seed.text == "77")
+    while generate.disabled:
+        await process_frame
+    assert(view.texture.get_width() == 1024 and view.texture.get_height() == 1024)
+    assert(status.text.contains("3 continents"))
+    editor.find_child("More").pressed.emit()
+    assert(view.scale.x > 1)
+    editor.find_child("Reset").pressed.emit()
+    assert(view.scale == Vector2.ONE)
+    var original := pixels(view)
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
+    controls.find_child("CoastAdvanced").button_pressed = true
+    assert(advanced.visible)
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".advanced.png")
+    controls.find_child("Roughness").value = 0
+    controls.find_child("CoastAdvanced").button_pressed = false
+    assert(not advanced.visible)
+    editor.find_child("Altitude").button_pressed = true
+    assert(pixels(view) != original)
+    editor.find_child("Regions").button_pressed = true
+    assert(pixels(view) != original)
+    editor.find_child("Relief").button_pressed = true
+    assert(pixels(view) == original)
+    seed.text = "abc"
+    generate.pressed.emit()
+    assert(not generate.disabled and status.text.contains("graine"))
+    controls.find_child("Randomize").pressed.emit()
+    assert(seed.text.is_valid_int())
+    generate.pressed.emit()
+    editor.find_child("Cancel").pressed.emit()
+    while generate.disabled:
+        await process_frame
+    assert(status.text.contains("annul") and pixels(view) == original)
+    seed.text = "78"
+    controls.find_child("ReliefAdvanced").button_pressed = true
+    assert(controls.find_child("ReliefOptions").visible)
+    controls.find_child("Continents").value = 2
+    controls.find_child("Small").button_pressed = true
+    generate.pressed.emit()
+    while generate.disabled:
+        await process_frame
+    assert(view.texture.get_width() == 512)
+    assert(status.text.contains("2 continents"))
+    controls.find_child("Area").value = 4000000
+    generate.pressed.emit()
+    while generate.disabled:
+        await process_frame
+    assert(status.text.contains("impossible") and view.texture.get_width() == 512)
+    print("MG-087 OK")
+    quit()

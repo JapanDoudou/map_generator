@@ -1,0 +1,34 @@
+using System.Threading;
+using MapGenerator.Core;
+using MapGenerator.Editor.Generation;
+
+namespace MapGenerator.Editor.Adapters.Core;
+
+public sealed class TerrainGenerator : IMapGenerator
+{
+    public MapFrame Generate(MapRequest request, CancellationToken token)
+    {
+        var profile = new WorldProfile
+        {
+            Grid = new(request.Side, request.Side),
+            Seed = request.Seed,
+            Continents = new(request.Continents, request.Continents),
+            Terrain = new(request.MinimumArea, request.SeaGap, MinimumMeters: request.MinimumMeters,
+                MaximumMeters: request.MaximumMeters, CoastRoughness: request.CoastRoughness, MountainStrength: request.MountainStrength)
+        };
+        var map = HeightmapGenerator.Generate(profile, token: token);
+        var heights = new short[profile.Grid.Count];
+        var regions = new int[profile.Grid.Count];
+        for (int y = 0; y < request.Side; y++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (int x = 0; x < request.Side; x++)
+            {
+                int i = y * request.Side + x;
+                heights[i] = map.Elevation[x, y];
+                regions[i] = map.Land.Regions[x, y];
+            }
+        }
+        return new(request, TerrainPalette.Render(map, profile.Terrain, token), heights, regions);
+    }
+}

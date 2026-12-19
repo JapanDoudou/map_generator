@@ -9,7 +9,7 @@ namespace MapGenerator.Editor;
 public partial class Main : Label
 {
     private readonly Dictionary<PreviewLayer, Button> layers = new();
-    private readonly MapCanvas canvas = new();
+    private MapCanvas canvas = null!;
     private Label coordinates = null!;
     private Label value = null!;
     private Label detail = null!;
@@ -27,83 +27,40 @@ public partial class Main : Label
     private Label status = null!;
     private Label revision = null!;
     private int version;
-    private readonly ProgressBar progress = new() { ShowPercentage = false };
+    private ProgressBar progress = null!;
 
     public override void _Ready()
     {
-        Text = ProductInfo.Name;
-        Position = new Vector2(32, 19);
-        AddThemeFontSizeOverride("font_size", 28);
-        AddLabel("Subtitle", "CARTE TÉMOIN    /    512 × 512", 395, 13, 14, "93b7b9");
-        Place(canvas, "MapView", 0, 61, 640, 640);
+        canvas = GetNode<MapCanvas>("MapView");
         canvas.Changed += Inspect;
-        AddLabel("Help", "Molette  ·  Zoom       Glisser  ·  Déplacer       Clic  ·  Inspecter", 0, 710, 14, "a9bfc4");
-
-        roadSummary = AddLabel("RoadSummary", "", 680, 512, 16, "ffda89");
-        AddLabel("Layers", "COUCHES", 680, 61, 14, "81ddbb");
-        AddLayer(PreviewLayer.Composite, "Vue d’ensemble");
-        AddLayer(PreviewLayer.Elevation, "Altitude");
-        AddLayer(PreviewLayer.Terrain, "Terrain");
-        AddLayer(PreviewLayer.Sites, "Localités");
-        AddLayer(PreviewLayer.Placement, "Placement");
-        candidates = AddButton("Candidates", "Masquer les variantes", 872, 191, 184, () =>
+        coordinates = GetNode<Label>("Coordinates");
+        value = GetNode<Label>("Value");
+        detail = GetNode<Label>("Detail");
+        roadSummary = GetNode<Label>("RoadSummary");
+        costs = GetNode<Label>("Costs");
+        status = GetNode<Label>("Status");
+        revision = GetNode<Label>("Revision");
+        progress = GetNode<ProgressBar>("Progress");
+        candidates = GetNode<Button>("Candidates");
+        candidates.Pressed += ToggleCandidates;
+        generate = GetNode<Button>("Generate");
+        generate.Pressed += StartCalculation;
+        cancel = GetNode<Button>("Cancel");
+        cancel.Pressed += () => pending?.Cancel();
+        GetNode<Button>("Reset").Pressed += canvas.ResetView;
+        foreach (var mode in Enum.GetValues<PreviewLayer>())
         {
-            showCandidates = !showCandidates;
-            Select(layer);
-        });
-        costs = AddLabel("Costs", "", 680, 249, 16, "ffda89");
-        AddButton("Reset", "Recentrer", 884, 0, 172, canvas.ResetView);
-        AddLabel("Inspector", "TUILE SÉLECTIONNÉE", 680, 355, 14, "81ddbb");
-        coordinates = AddLabel("Coordinates", "", 680, 389, 18, "aec1c5");
-        value = AddLabel("Value", "", 680, 425, 28, "ffffff");
-        detail = AddLabel("Detail", "", 680, 476, 16, "aec1c5");
-        status = AddLabel("Status", "", 680, 556, 16, "81ddbb");
-        revision = AddLabel("Revision", "", 956, 556, 15, "aec1c5");
-        var fill = new StyleBoxFlat { BgColor = new Color("81ddbb") };
-        fill.SetCornerRadiusAll(5);
-        progress.AddThemeStyleboxOverride("fill", fill);
-        Place(progress, "Progress", 680, 596, 376, 10);
-        generate = AddButton("Generate", "Recalculer", 680, 638, 208, StartCalculation);
-        cancel = AddButton("Cancel", "Annuler", 900, 638, 156, () => pending?.Cancel());
+            var button = GetNode<Button>(mode.ToString());
+            button.Pressed += () => Select(mode);
+            layers.Add(mode, button);
+        }
         StartCalculation();
     }
 
-    private void Place(Control child, string name, int x, int y, int width, int height)
+    private void ToggleCandidates()
     {
-        child.Name = name;
-        child.Position = new Vector2(x, y);
-        child.Size = new Vector2(width, height);
-        AddChild(child);
-    }
-
-    private Label AddLabel(string name, string text, int x, int y, int size, string color)
-    {
-        var label = new Label { Text = text };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color(color));
-        Place(label, name, x, y, 0, 0);
-        return label;
-    }
-
-    private Button AddButton(string name, string text, int x, int y, int width, Action action)
-    {
-        var button = new Button { Text = text };
-        foreach (var (state, color) in new[] { ("normal", "213641"), ("hover", "335362"), ("pressed", "196b5b") })
-        {
-            var style = new StyleBoxFlat { BgColor = new Color(color) };
-            style.SetCornerRadiusAll(8);
-            button.AddThemeStyleboxOverride(state, style);
-        }
-        button.Pressed += action;
-        Place(button, name, x, y, width, 46);
-        return button;
-    }
-
-    private void AddLayer(PreviewLayer mode, string title)
-    {
-        var button = AddButton(mode.ToString(), title, 680 + layers.Count % 2 * 192, 91 + 50 * (layers.Count / 2), 184, () => Select(mode));
-        button.ToggleMode = true;
-        layers.Add(mode, button);
+        showCandidates = !showCandidates;
+        Select(layer);
     }
 
     private void StartCalculation()

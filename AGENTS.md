@@ -14,8 +14,17 @@ Ces consignes s’appliquent à l’ensemble du dépôt. L’application génèr
 - **MapGenerator.Core** contient les données, algorithmes, générateurs, validations et formats du monde en C#/.NET. Il fonctionne sans moteur ni interface. Aucun type Godot, état de scène ou chemin de ressource Godot dans ses contrats.
 - **MapGenerator.Godot** adapte Core à Godot .NET en C#. Les scènes gèrent l’affichage, la saisie et le cycle de vie. Les nœuds délèguent les calculs au cœur. Ne pas dupliquer une règle métier dans un contrôleur ou un shader.
 - **MapGenerator.Cli** appelle le même pipeline avec les mêmes profils, validations et valeurs par défaut. Prévoir des codes de sortie exploitables et des diagnostics précis.
-- Godot et CLI dépendent de Core. Les adaptateurs Unity et Unreal consomment le format documenté. Aucun adaptateur ne dicte la structure interne d’un algorithme.
+- La CLI et l’adaptateur du générateur actuel dépendent de Core. La scène de génération dépend uniquement d’une interface indépendante du générateur. Les adaptateurs Unity et Unreal consomment le format documenté. Aucun adaptateur ne dicte la structure interne d’un algorithme.
 - Un algorithme par classe, un type de bruit par classe. Un générateur assemble les algorithmes et déclare ses entrées, sorties et paramètres. Le coordinateur gère dépendances, reprise et annulation. Exemple concret, le relief et la forêt réutilisent `PerlinNoise` avec des paramètres distincts.
+
+## Éditeur de cartes Godot
+
+- **Séparation physique.** Conserver le cœur C# dans `src/MapGenerator.Core/`. Le dossier du projet Godot est `godot/MapGenerator.Editor/`, distinct de `src/`. Y regrouper `project.godot`, les scènes, thèmes, ressources, scripts et adaptateurs.
+- **Scène réutilisable.** Concevoir la scène de génération comme une extension interchangeable. Isoler son code dans `MapGenerator.Editor.Generation` et le branchement à Core dans `MapGenerator.Editor.Adapters.Core`. Injecter le générateur au point d’entrée via un contrat indépendant, sans exposer de types propres à Core à la scène. Vérifier qu’un autre générateur peut être branché sans modifier la scène.
+- **Éditeur Godot obligatoire.** Créer et modifier les scènes `.tscn` dans l’IDE Godot. Composer les menus avec des sous-scènes éditables. Ne jamais créer ni instancier d’objet Godot par code, ni construire de menu par script. Si l’éditeur est inaccessible, le signaler et suspendre cette étape.
+- **Présentation déclarative.** Créer un thème Godot partagé `.tres` dans l’éditeur. Définir dans l’inspecteur, les scènes et les ressources les styles, la disposition, les paramètres des contrôles et les valeurs initiales. Aucun réglage visuel ni défaut codé en dur dans les scripts. Les scripts relient les actions aux calculs et actualisent les données affichées.
+- **Conception de l’interface.** Donner la priorité à la carte. Regrouper les choix par intention de création, avec des valeurs préremplies cohérentes et un volet « Paramètres avancés » replié par catégorie. Par exemple, afficher le nombre de continents directement et réserver l’érosion des côtes aux réglages avancés des continents. Exposer uniquement les réglages opérationnels.
+- **Condition de clôture.** Pour chaque ticket de génération, rendre la nouveauté directement testable depuis la scène principale Godot. Au lancement, afficher la génération courante. Garder la carte fixe de `Samples/` comme référence de régression. Avant clôture, lancer la scène en contexte graphique, vérifier le résultat et consigner dans la fiche le parcours de test et les observations. La CLI et les tests sans fenêtre ne suffisent pas.
 
 ## Décisions de conception
 

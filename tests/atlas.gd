@@ -8,7 +8,7 @@ func mouse(view: Control, button: MouseButton, pos: Vector2) -> void:
 	view.gui_input.emit(event)
 
 func _initialize() -> void:
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://Regression/Main.tscn")
 	await scene_changed
 	var view := current_scene.get_node_or_null("MapView") as Control
 	if view == null:

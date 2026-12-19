@@ -1,0 +1,34 @@
+using System;
+using System.Threading;
+
+namespace MapGenerator.Editor.Generation;
+
+internal sealed record MapLayers(MapFrame Frame, byte[] Altitude, byte[] Regions)
+{
+    internal static MapLayers Create(MapFrame frame, uint[] palette, CancellationToken token)
+    {
+        int count = checked(frame.Request.Side * frame.Request.Side);
+        if (frame.Heights.Length != count || frame.Regions.Length != count || frame.Colors.Length != checked(count * 3))
+            throw new ArgumentException("Dimensions incompatibles pour les couches de la carte.");
+        var altitude = new byte[frame.Colors.Length];
+        var regions = new byte[frame.Colors.Length];
+        int floor = frame.Request.MinimumMeters;
+        int range = frame.Request.MaximumMeters - floor;
+        for (int i = 0; i < count; i++)
+        {
+            if (i % frame.Request.Side == 0)
+                token.ThrowIfCancellationRequested();
+            byte level = (byte)Math.Clamp((frame.Heights[i] - floor) * 255 / range, 0, 255);
+            int index = 3 * i;
+            altitude[index] = altitude[index + 1] = altitude[index + 2] = level;
+            int id = frame.Regions[i];
+            if ((uint)id >= palette.Length)
+                throw new ArgumentException($"Région inconnue à la tuile {i}.");
+            uint color = palette[id];
+            regions[index] = (byte)(color >> 24);
+            regions[index + 1] = (byte)(color >> 16);
+            regions[index + 2] = (byte)(color >> 8);
+        }
+        return new(frame, altitude, regions);
+    }
+}

@@ -44,7 +44,7 @@ public static class HeightmapGenerator
                     double ridge = Math.Exp(-Math.Abs(fold) * 12);
                     double belt = Math.Clamp(0.52 + 1.6 * hills.Sample(3 * u, 3 * v), 0.03, 1);
                     double inland = 1 - Math.Exp(-distance * 33);
-                    double height = 0.13 + 0.2 * texture + belt * (0.18 + 0.82 * ridge);
+                    double height = 0.13 + 0.2 * texture + profile.Terrain.MountainStrength * belt * (0.18 + 0.82 * ridge);
                     heights[x, y] = Altitude(profile.Terrain, inland * Math.Max(0.01, height));
                 }
             }

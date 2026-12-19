@@ -20,36 +20,15 @@ public partial class MapCanvas : Control
 
     public override void _Ready()
     {
-        ClipContents = true;
-        TextureFilter = TextureFilterEnum.Nearest;
-        MouseDefaultCursorShape = CursorShape.Cross;
+        labels = [GetNode<Label>("V1"), GetNode<Label>("V2"), GetNode<Label>("V3"), GetNode<Label>("Village")];
         GuiInput += Navigate;
     }
 
-    private void CreateLabels(PlacementStudy layout)
-    {
-        foreach (var old in labels)
-        {
-            RemoveChild(old);
-            old.QueueFree();
-        }
-        labels = new Label[layout.Sites.Count];
-        for (int i = 0; i < labels.Length; i++)
-        {
-            var site = layout.Sites[i];
-            string name = site.Kind == SettlementKind.Village ? "Village" : $"V{site.Number}";
-            var label = new Label { Name = name, Text = name, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-            label.AddThemeColorOverride("font_outline_color", new Color("122932"));
-            label.AddThemeConstantOverride("outline_size", 6);
-            labels[i] = label;
-            AddChild(label);
-        }
-    }
+    [Export] public Image Pixels { get; set; } = null!;
+    [Export] public ImageTexture Surface { get; set; } = null!;
 
     public void ShowLayer(SampleMap map, PreviewLayer layer, PlacementStudy study, SampleNetwork network, bool showCandidates)
     {
-        if (labels.Length != study.Sites.Count)
-            CreateLabels(study);
         this.study = study;
         this.network = network;
         bool roads = layer is PreviewLayer.Composite or PreviewLayer.Placement;
@@ -102,9 +81,9 @@ public partial class MapCanvas : Control
             pixels[index + 1] = (byte)(color >> 8);
             pixels[index + 2] = (byte)color;
         }
-        using var image = Image.CreateFromData(grid.Width, grid.Height, false, Image.Format.Rgb8, pixels);
-        texture?.Dispose();
-        texture = ImageTexture.CreateFromImage(image);
+        Pixels.SetData(grid.Width, grid.Height, false, Image.Format.Rgb8, pixels);
+        Surface.SetImage(Pixels);
+        texture = Surface;
         if (scale == 0)
         {
             if (network.Lines.SelectMany(line => line.Path.Crossings).FirstOrDefault() is { } bridge)
@@ -224,6 +203,5 @@ public partial class MapCanvas : Control
     public override void _ExitTree()
     {
         GuiInput -= Navigate;
-        texture?.Dispose();
     }
 }

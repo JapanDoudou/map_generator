@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://Regression/Main.tscn")
 	await scene_changed
 	var tab := current_scene.get_node_or_null("Placement") as Button
 	if tab == null:

@@ -15,7 +15,7 @@ class GodotTests(unittest.TestCase):
             or "/Applications/Godot_mono.app/Contents/MacOS/Godot"
         )
         cls.godot = godot
-        project = Path("src/MapGenerator.Godot")
+        project = Path("godot/MapGenerator.Editor")
         subprocess.run(
             ["dotnet", "build", project / "MapGenerator.Godot.csproj", "--disable-build-servers"],
             check=True,
@@ -24,13 +24,16 @@ class GodotTests(unittest.TestCase):
     def probe(self, filename, marker):
         probe = Path("tests", filename).resolve()
         result = subprocess.run(
-            [self.godot, "--headless", "--path", "src/MapGenerator.Godot", "--script", probe],
+            [self.godot, "--headless", "--path", "godot/MapGenerator.Editor", "--script", probe],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("ERROR:", result.stdout)
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
+
+    def test_MG_087_generation(self):
+        self.probe("generation.gd", "MG-087 OK")
 
     def test_MG_004_main_scene_headless(self):
         self.probe("main_scene.gd", "MG-004: Main (Label) ready")

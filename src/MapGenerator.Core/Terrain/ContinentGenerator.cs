@@ -89,7 +89,7 @@ public static class ContinentGenerator
             double v = (y - cy) / (double)height;
             double u = (x - cx) / (double)width + tilt * v;
             double roughness = coast.Sample(3.7 * u + 0.25, 4.1 * v + 0.75);
-            queue.Enqueue((x, y), (u * u + v * v + 0.22 * roughness, regions.Grid.Index(x, y)));
+            queue.Enqueue((x, y), (u * u + v * v + profile.Terrain.CoastRoughness * roughness, regions.Grid.Index(x, y)));
         }
     }
 }

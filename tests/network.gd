@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize():
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://Regression/Main.tscn")
 	await scene_changed
 	var scene := current_scene
 	while scene.get_node("Generate").disabled:

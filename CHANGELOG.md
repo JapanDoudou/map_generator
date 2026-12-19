@@ -9,6 +9,8 @@
 
 ### Ajouts
 
+- MG-087 — Atlas ouvre le relief généré dans Godot avec trois vues, des réglages avancés par catégorie et un générateur interchangeable.
+
 - MG-035 — recompter et réparer les terres après seuillage.
 
 - MG-034 — produire le relief et son aperçu de 1024 × 1024 tuiles.

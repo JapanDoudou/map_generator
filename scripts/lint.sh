@@ -8,13 +8,13 @@ case "${1:-}" in
 esac
 
 sources() {
-    find src tests scripts -type d \( -name bin -o -name obj -o -name .godot \) -prune \
+    find src godot tests scripts -type d \( -name bin -o -name obj -o -name .godot \) -prune \
         -o -type f -name '*.cs' -exec "$@" {} +
 }
 
 sources dotnet format whitespace . --folder $mode --include
 sources sh scripts/readability.sh
-for project in src/*/*.csproj tests/*/*.csproj scripts/*/*.csproj; do
+for project in src/*/*.csproj godot/*/*.csproj tests/*/*.csproj scripts/*/*.csproj; do
     dotnet build "$project" --disable-build-servers --no-incremental -warnaserror \
         -p:AnalysisLevel=10-recommended -p:EnforceCodeStyleInBuild=true
 done

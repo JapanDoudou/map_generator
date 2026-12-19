@@ -1,0 +1,196 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Generation/GenerationPanel.cs" id="1"]
+[ext_resource type="Theme" path="res://Theme/Atlas.tres" id="2"]
+[ext_resource type="PackedScene" path="res://Generation/Settings.tscn" id="3"]
+[ext_resource type="Script" path="res://Generation/MapView.cs" id="4"]
+
+[sub_resource type="Gradient" id="Regions"]
+offsets = PackedFloat32Array(0,0.16,0.33,0.5,0.66,0.83,1)
+colors = PackedColorArray(0.06,0.2,0.29,1, 0.77,0.86,0.58,1, 0.96,0.73,0.44,1, 0.44,0.75,0.7,1, 0.92,0.56,0.46,1, 0.74,0.67,0.86,1, 0.92,0.84,0.6,1)
+
+[sub_resource type="Image" id="Pixels"]
+resource_local_to_scene = true
+
+[sub_resource type="ImageTexture" id="Surface"]
+resource_local_to_scene = true
+
+[sub_resource type="ButtonGroup" id="Layers"]
+resource_local_to_scene = true
+
+[node name="Generation" type="HBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2")
+theme_override_constants/separation = 0
+script = ExtResource("1")
+RegionColors = SubResource("Regions")
+
+[node name="Stage" type="ColorRect" parent="."]
+size_flags_horizontal = 3
+color = Color(0.06,0.15,0.21,1)
+clip_contents = true
+
+[node name="MapView" type="TextureRect" parent="Stage"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 3
+texture = SubResource("Surface")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("4")
+Pixels = SubResource("Pixels")
+
+[node name="Layers" type="PanelContainer" parent="Stage"]
+theme_type_variation = &"Overlay"
+offset_left = 22.0
+offset_top = 22.0
+
+[node name="Row" type="HBoxContainer" parent="Stage/Layers"]
+
+[node name="Relief" type="Button" parent="Stage/Layers/Row"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+custom_minimum_size = Vector2(76,34)
+text = "Relief"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Layers")
+
+[node name="Altitude" type="Button" parent="Stage/Layers/Row"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+custom_minimum_size = Vector2(83,34)
+text = "Altitude"
+toggle_mode = true
+button_group = SubResource("Layers")
+
+[node name="Regions" type="Button" parent="Stage/Layers/Row"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+custom_minimum_size = Vector2(102,34)
+text = "Continents"
+toggle_mode = true
+button_group = SubResource("Layers")
+
+[node name="Readout" type="PanelContainer" parent="Stage"]
+theme_type_variation = &"Overlay"
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -66.0
+offset_bottom = -22.0
+grow_vertical = 0
+
+[node name="Inspect" type="Label" parent="Stage/Readout"]
+unique_name_in_owner = true
+theme_type_variation = &"Readout"
+text = "Survolez la carte pour explorer le terrain"
+
+[node name="Navigation" type="PanelContainer" parent="Stage"]
+theme_type_variation = &"Overlay"
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_right = -22.0
+offset_bottom = -22.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Row" type="HBoxContainer" parent="Stage/Navigation"]
+
+[node name="Less" type="Button" parent="Stage/Navigation/Row"]
+theme_type_variation = &"Tool"
+text = "−"
+custom_minimum_size = Vector2(32,34)
+tooltip_text = "Dézoomer"
+
+[node name="Reset" type="Button" parent="Stage/Navigation/Row"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+text = "100 %"
+custom_minimum_size = Vector2(58,34)
+tooltip_text = "Recentrer la carte"
+
+[node name="More" type="Button" parent="Stage/Navigation/Row"]
+theme_type_variation = &"Tool"
+text = "+"
+custom_minimum_size = Vector2(32,34)
+tooltip_text = "Zoomer"
+
+[node name="Sidebar" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(380,0)
+
+[node name="Stack" type="VBoxContainer" parent="Sidebar"]
+theme_override_constants/separation = 14
+
+[node name="Brand" type="HBoxContainer" parent="Sidebar/Stack"]
+theme_override_constants/separation = 14
+
+[node name="Mark" type="Control" parent="Sidebar/Stack/Brand"]
+custom_minimum_size = Vector2(53,50)
+
+[node name="Hill" type="Polygon2D" parent="Sidebar/Stack/Brand/Mark"]
+polygon = PackedVector2Array(0,43,17,14,34,43)
+color = Color(0.29,0.48,0.36,1)
+
+[node name="Peak" type="Polygon2D" parent="Sidebar/Stack/Brand/Mark"]
+polygon = PackedVector2Array(11,43,32,5,53,43)
+color = Color(0.07,0.28,0.21,1)
+
+[node name="Snow" type="Polygon2D" parent="Sidebar/Stack/Brand/Mark"]
+polygon = PackedVector2Array(25,18,32,5,39,18,32,15,29,20)
+color = Color(0.93,0.68,0.31,1)
+
+[node name="Title" type="VBoxContainer" parent="Sidebar/Stack/Brand"]
+theme_override_constants/separation = -4
+
+[node name="Wordmark" type="Label" parent="Sidebar/Stack/Brand/Title"]
+theme_type_variation = &"Brand"
+text = "Atlas"
+
+[node name="Type" type="Label" parent="Sidebar/Stack/Brand/Title"]
+theme_type_variation = &"Kicker"
+text = "ATELIER DE CARTOGRAPHIE"
+
+[node name="Rule" type="HSeparator" parent="Sidebar/Stack"]
+custom_minimum_size = Vector2(0,12)
+
+[node name="Scroll" type="ScrollContainer" parent="Sidebar/Stack"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Settings" parent="Sidebar/Stack/Scroll" instance=ExtResource("3")]
+unique_name_in_owner = true
+
+[node name="Status" type="Label" parent="Sidebar/Stack"]
+unique_name_in_owner = true
+theme_type_variation = &"Caption"
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "Génération en cours…"
+
+[node name="Generate" type="Button" parent="Sidebar/Stack"]
+unique_name_in_owner = true
+theme_type_variation = &"Action"
+custom_minimum_size = Vector2(0,52)
+text = "Générer la carte"
+
+[node name="Cancel" type="Button" parent="Sidebar/Stack"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0,52)
+text = "Annuler la génération"
+
+[connection signal="pressed" from="Stage/Navigation/Row/Less" to="Stage/MapView" method="ZoomOut"]
+[connection signal="pressed" from="Stage/Navigation/Row/Reset" to="Stage/MapView" method="ResetView"]
+[connection signal="pressed" from="Stage/Navigation/Row/More" to="Stage/MapView" method="ZoomIn"]

@@ -116,7 +116,7 @@ Application autonome avec interface de prévisualisation et commande de généra
 
 ### Godot et C#/.NET
 
-Godot en édition .NET héberge l’application autonome et les trois prévisualisations. Le multithreading CPU fait partie du premier prototype.
+La [scène principale Atlas](docs/adr/0011-editeur.md) expose le générateur courant via une interface indépendante. Le prototype routier reste une scène de régression séparée. Godot en édition .NET héberge l’application autonome et les trois prévisualisations. Le multithreading CPU fait partie du premier prototype.
 
 | Projet | Responsabilité | Dépendances |
 |---|---|---|

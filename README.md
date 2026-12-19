@@ -2,11 +2,29 @@
 
 [Conception](PLAN.md) · [Backlog](BACKLOG.md) · [Suivi du socle](tickets/F01.md)
 
+## Atlas — scène principale
+
+Importer [project.godot](godot/MapGenerator.Editor/project.godot) dans Godot 4.8 .NET. Compiler puis appuyer sur **F5**. Après migration, rouvrir le projet depuis ce nouveau dossier dans le gestionnaire Godot.
+
+![Éditeur Atlas, graine 77](docs/atlas-godot.png)
+
+Le démarrage génère la carte du [profil 1 024](profiles/terrain-1024.json). Choisir le format, la graine, le nombre de continents et la force du relief. **Hasard** tire une autre graine. **Générer la carte** applique les réglages. Une annulation ou un profil impossible conserve la dernière carte valide.
+
+- Dans **Continents**, ouvrir les paramètres avancés pour la découpe des côtes, le bras de mer et la surface minimale. Changer la taille ou le nombre de continents recalcule la surface minimale proportionnellement à la place disponible par continent. Ajuster ensuite sa valeur si nécessaire.
+- Dans **Relief**, ouvrir les paramètres avancés pour les limites d’altitude et de profondeur. Le curseur principal renforce les chaînes de montagnes.
+- Passer de **Relief** à **Altitude** ou **Continents** sans recalcul. Survoler une tuile pour lire son altitude, utiliser la molette ou les boutons pour zoomer, glisser pour se déplacer et cliquer sur le pourcentage pour recentrer.
+
+Pour reproduire le contrôle graphique depuis la racine, après compilation, lancer avec un environnement graphique et la commande Godot .NET dans le PATH
+
+```sh
+EDITOR_CAPTURE="$PWD/atlas.png" godot --path godot/MapGenerator.Editor --script "$PWD/tests/generation.gd"
+```
+
 ## Qualité C#
 
 Consulter la [carte du code et les écarts du prototype](ARCHITECTURE.md). Depuis la racine avec le SDK de `global.json`, exécuter `sh scripts/lint.sh` puis `sh tests/run.sh`. La CI lance les mêmes scripts.
 
-Le [script de lint](scripts/lint.sh) vérifie la mise en forme avec `dotnet format`, applique les [règles Roslyn](scripts/Readability/Program.cs) et compile chaque projet avec les analyseurs .NET 10 recommandés, les règles de style configurées et les avertissements traités comme erreurs. Il couvre les fichiers C# de `src`, `tests` et `scripts` hors sorties générées. Roslyn provient du SDK .NET.
+Le [script de lint](scripts/lint.sh) vérifie la mise en forme avec `dotnet format`, applique les [règles Roslyn](scripts/Readability/Program.cs) et compile chaque projet avec les analyseurs .NET 10 recommandés, les règles de style configurées et les avertissements traités comme erreurs. Il couvre les fichiers C# de `src`, `godot`, `tests` et `scripts` hors sorties générées. Roslyn provient du SDK .NET.
 
 - `MGCS001` interdit un ternaire dans un autre ternaire.
 - `MGCS002` limite une expression logique à trois opérateurs combinés `&&` ou `||`, parenthèses comprises. Extraire un prédicat métier ou introduire une garde.
@@ -34,7 +52,7 @@ Sur macOS, pour une restauration hors ligne avec Godot installé dans Applicatio
 
 Pour tester uniquement la partie indépendante du moteur, exécuter `dotnet build src/MapGenerator.Cli` puis `dotnet run --no-build --project src/MapGenerator.Cli`. La CLI affiche actuellement le nom de l’application.
 
-Pour ouvrir la scène, importer `src/MapGenerator.Godot/project.godot` dans Godot 4.8.0 édition .NET. La solution de l’éditeur référence le projet Godot, qui compile Core comme dépendance.
+Pour ouvrir la scène, importer `godot/MapGenerator.Editor/project.godot` dans Godot 4.8.0 édition .NET. La solution de l’éditeur référence le projet Godot, qui compile Core comme dépendance.
 
 ## Vérifier MG-004
 
@@ -44,7 +62,7 @@ Le test utilise `GODOT_BIN`, puis la commande `godot` du PATH, puis l’installa
 python3 -m unittest discover -s tests -p test_godot.py -v
 ```
 
-Le test compile le projet puis lance Godot sans fenêtre. Le [script de test](tests/main_scene.gd) charge la scène configurée dans `project.godot`, vérifie la racine `Main` de type `Label` et le texte « Map Generator » après `_Ready()`. Une erreur Godot, une sortie anormale, une confirmation absente ou un délai dépassant 30 secondes font échouer le test. Le rendu graphique reste à vérifier séparément.
+Le test compile le projet puis lance Godot sans fenêtre. Le [test de génération](tests/generation.gd) charge la scène principale. Le [test historique](tests/main_scene.gd) ouvre la scène de régression routière et vérifie la racine `Main` de type `Label` et le texte « Map Generator » après `_Ready()`. Une erreur Godot, une sortie anormale, une confirmation absente ou un délai dépassant 30 secondes font échouer le test. Le rendu graphique reste à vérifier séparément.
 
 ## Commits et versions
 
@@ -68,11 +86,11 @@ Lancer `dotnet run --project src/MapGenerator.Cli -- sample carte.ppm`. Pour rep
 
 La carte fixe sert aux essais de tracé. La rivière descend depuis la crête au nord vers la baie. Les trois grands carrés orange représentent les réservations des villes (40 × 40) et le petit celui du village (20 × 20). Les motifs de toits servent de légende visuelle. Cette image de référence conserve les localités fixes sans routes. Cette commande utilise toujours le même terrain, indépendamment du profil v1.
 
-## Explorer la carte dans Godot
+## Scène de régression routière
 
-Compiler avec `dotnet build src/MapGenerator.Godot/MapGenerator.Godot.csproj`, puis lancer `godot --path src/MapGenerator.Godot` avec Godot .NET 4.8. Sur macOS, remplacer `godot` par `/Applications/Godot_mono.app/Contents/MacOS/Godot` si nécessaire.
+Compiler avec `dotnet build godot/MapGenerator.Editor/MapGenerator.Godot.csproj`, puis lancer `godot --path godot/MapGenerator.Editor res://Regression/Main.tscn` avec Godot .NET 4.8. Sur macOS, remplacer `godot` par `/Applications/Godot_mono.app/Contents/MacOS/Godot` si nécessaire.
 
-![Exploration de la carte témoin dans Godot](docs/reseau-godot.png)
+La [capture historique](docs/reseau-godot.png) illustre le réseau de référence. La scène de régression conserve les commandes nécessaires aux tests.
 
 Utiliser la molette pour zoomer autour du pointeur, glisser avec le bouton gauche pour déplacer la carte et cliquer pour sélectionner une tuile. Les vues **Altitude**, **Terrain** et **Localités** conservent la sélection. **Recentrer** rétablit le cadrage initial.
 
@@ -106,4 +124,4 @@ magick terrain.pgm -strip -depth 16 altitude.png
 
 La commande remplace les fichiers du préfixe indiqué. Le PGM encode les mètres signés décalés de 32 768 en entiers non signés sur 16 bits, octet fort en premier. Soustraire 32 768 à la valeur brute du PGM ou du PNG gris. La terre commence strictement au-dessus du niveau marin. Ces diagnostics sont distincts du format de livraison F13.
 
-Les valeurs par défaut du groupe optionnel `terrain` sont `minimumArea` de 64 tuiles, `seaGap` de 3 tuiles, `minimumMeters` de −2 400, `seaLevelMeters` de 0 et `maximumMeters` de 4 200. La plage `continents` fixe la cible inclusive. Le générateur réserve le pourtour à l’océan et partage récursivement le grand axe. Il vise 43 % des tuiles de chaque partition ou son minimum si celui-ci est supérieur. Une partition insuffisante produit un diagnostic. Le budget de travail estimé est de 64 octets par tuile.
+Les valeurs par défaut du groupe optionnel `terrain` sont `minimumArea` de 64 tuiles, `seaGap` de 3 tuiles, `minimumMeters` de −2 400, `seaLevelMeters` de 0 et `maximumMeters` de 4 200. Les options `coastRoughness` (0 à 1, défaut 0,22) et `mountainStrength` (0 à 2, défaut 1) règlent la découpe du littoral et la force des chaînes. La plage `continents` fixe la cible inclusive. Le générateur réserve le pourtour à l’océan et partage récursivement le grand axe. Il vise 43 % des tuiles de chaque partition ou son minimum si celui-ci est supérieur. Une partition insuffisante produit un diagnostic. Le budget de travail estimé est de 64 octets par tuile.

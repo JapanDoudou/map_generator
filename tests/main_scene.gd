@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	var scene_path: String = ProjectSettings.get_setting("application/run/main_scene", "")
+	var scene_path: String = "res://Regression/Main.tscn"
 	if change_scene_to_file(scene_path) != OK:
 		push_error("MG-004: cannot load " + scene_path)
 		quit(1)
