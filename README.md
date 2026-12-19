@@ -89,3 +89,21 @@ Dans **Placement**, les portes utilisées sont jaunes et les portes disponibles 
 Le [réglage du prototype](src/MapGenerator.Core/Samples/PlacementStudy.cs) propose trois villes de 40 × 40 puis un village de 20 × 20, avec 64 tuiles libres sur au moins un axe. Le générateur échantillonne les origines tous les 12 pixels. Il exclut l’eau et la crête et vérifie les quatre voisins de chaque tuile. Le seuil de pente du relief témoin est un réglage de démonstration de 5 mètres de dénivelé par mètre horizontal. Chaque accès fait 3 tuiles de large, avec 6 tuiles de dégagement extérieur.
 
 Le score additionne la distance de Manhattan du centre à l’obstacle le plus proche, plafonnée à 512, et 12 points par accès. Le générateur essaie les sites par score décroissant, avec au plus 4 096 essais par type. Les villes sont fixées avant les villages. Un échec concerne les possibilités explorées sur cet échantillon. Les paramètres de placement sont disponibles en C# dans `PlacementSettings`. Leur édition dans Godot reste à venir.
+
+## Relief continental de 1 024 × 1 024 tuiles
+
+![Trois continents, relief ombré de la graine 77](docs/terrain-1024.png)
+
+Le [profil de test](profiles/terrain-1024.json) impose trois continents d’au moins 75 000 tuiles et 12 tuiles de mer entre eux. La [carte d’altitude 16 bits](docs/altitude-1024.png) conserve un échantillon par tuile. Le relief coloré montre les profondeurs en bleu, les plaines en vert, les crêtes en brun et les sommets en blanc. Ces couleurs représentent l’altitude seule.
+
+Depuis la racine, avec ImageMagick pour les deux conversions PNG, lancer
+
+```sh
+dotnet run --project src/MapGenerator.Cli -- terrain profiles/terrain-1024.json terrain
+magick terrain.ppm -strip terrain.png
+magick terrain.pgm -strip -depth 16 altitude.png
+```
+
+La commande remplace les fichiers du préfixe indiqué. Le PGM encode les mètres signés décalés de 32 768 en entiers non signés sur 16 bits, octet fort en premier. Soustraire 32 768 à la valeur brute du PGM ou du PNG gris. La terre commence strictement au-dessus du niveau marin. Ces diagnostics sont distincts du format de livraison F13.
+
+Les valeurs par défaut du groupe optionnel `terrain` sont `minimumArea` de 64 tuiles, `seaGap` de 3 tuiles, `minimumMeters` de −2 400, `seaLevelMeters` de 0 et `maximumMeters` de 4 200. La plage `continents` fixe la cible inclusive. Le générateur réserve le pourtour à l’océan et partage récursivement le grand axe. Il vise 43 % des tuiles de chaque partition ou son minimum si celui-ci est supérieur. Une partition insuffisante produit un diagnostic. Le budget de travail estimé est de 64 octets par tuile.

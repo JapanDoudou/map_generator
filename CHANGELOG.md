@@ -9,6 +9,8 @@
 
 ### Ajouts
 
+- MG-034 — produire le relief et son aperçu de 1024 × 1024 tuiles.
+
 - MG-033 — faire croître les continents séparés par la mer.
 
 - MG-032 — départager les régions de Voronoï.

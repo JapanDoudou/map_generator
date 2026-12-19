@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "seed": 77,
+  "grid": { "width": 1024, "height": 1024 },
+  "continents": { "min": 3, "max": 3 },
+  "terrain": { "minimumArea": 75000, "seaGap": 12 }
+}

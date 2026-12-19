@@ -1,3 +1,4 @@
+import struct
 import json
 from pathlib import Path
 import subprocess
@@ -57,3 +58,19 @@ class CliTests(unittest.TestCase):
             self.assertTrue(data.startswith(header))
             self.assertEqual(len(data), len(header) + 512 * 512 * 3)
             self.assertGreater(len(set(data[len(header):])), 50)
+
+    def test_MG_034_terrain(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder) / "terrain"
+            result = self.cli("terrain", "profiles/terrain-1024.json", base)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("continents=3", result.stdout)
+            preview = base.with_suffix(".ppm").read_bytes()
+            heights = base.with_suffix(".pgm").read_bytes()
+            self.assertTrue(preview.startswith(b"P6\n1024 1024\n255\n"))
+            self.assertEqual(len(preview.split(b"\n", 3)[3]), 3 * 1024**2)
+            self.assertTrue(heights.startswith(b"P5\n1024 1024\n65535\n"))
+            data = heights.split(b"\n", 3)[3]
+            self.assertEqual(len(data), 2 * 1024**2)
+            self.assertLessEqual(int.from_bytes(data[:2], "big"), 32768)
+            self.assertGreater(sum(z > 32768 for z, in struct.iter_unpack(">H", data)), 225000)

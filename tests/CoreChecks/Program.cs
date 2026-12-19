@@ -1,3 +1,4 @@
+ReliefChecks.Run();
 ContinentChecks.Run();
 VoronoiChecks.Run();
 NoiseChecks.Run();

@@ -14,6 +14,12 @@ try
             var profile = ProfileJson.Read(File.ReadAllText(source));
             File.WriteAllText(destination, ProfileJson.Write(profile));
             return 0;
+        case ["terrain", var input, var prefix]:
+            var settings = ProfileJson.Read(File.ReadAllText(input));
+            var relief = HeightmapGenerator.Generate(settings);
+            TerrainPreview.Save(relief, settings.Terrain, prefix);
+            Console.WriteLine($"continents={relief.Land.Count}");
+            return 0;
         case ["network"]:
             Console.WriteLine(SampleNetwork.Build(SampleMap.Create()).GraphJson);
             return 0;
@@ -21,7 +27,7 @@ try
             SamplePreview.Save(SampleMap.Create(), image);
             return 0;
         default:
-            Console.Error.WriteLine("Usage: profile <input.json> <output.json> | sample <map.ppm> | network");
+            Console.Error.WriteLine("Usage: profile <input.json> <output.json> | sample <map.ppm> | network | terrain <profile.json> <prefix>");
             return 2;
     }
 }
