@@ -1,0 +1,37 @@
+# Naviguer dans le générateur
+
+État après [MG-086](tickets/F01.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+
+## Points d’entrée actuels
+
+- [CLI](src/MapGenerator.Cli/Program.cs) — `profile` valide et réécrit un profil. `sample` produit le PPM de la carte fixe. `network` construit le réseau des localités calculées et écrit son diagnostic JSON.
+- [Godot](src/MapGenerator.Godot/Main.cs) — la scène lance [MapCalculation](src/MapGenerator.Godot/Generation/MapCalculation.cs). Le calcul enchaîne `SampleMap.Create`, `PlacementStudy.Build` et `SampleNetwork.Build`. [Rendering](src/MapGenerator.Godot/Rendering/) affiche les résultats sur le thread principal. `RoadLegend` associe couleur et libellé à chaque type de cellule routière.
+- [Core](src/MapGenerator.Core/) — la CLI et Godot utilisent les mêmes algorithmes .NET. Les dossiers regroupent les responsabilités dans le même espace de noms. Les [contrôles MSBuild](src/Directory.Build.targets) protègent l’indépendance vis-à-vis du moteur.
+
+## Où intervenir dans Core
+
+| Domaine | Sources | Vérification |
+|---|---|---|
+| Paramètres et JSON | [Configuration](src/MapGenerator.Core/Configuration/) | [Profils](tests/CoreChecks/Configuration/), [CLI](tests/test_cli.py) |
+| Grille, couches, terrain et mémoire | [World](src/MapGenerator.Core/World/) | [Grille](tests/CoreChecks/World/) |
+| Graines et bruit | [Randomness](src/MapGenerator.Core/Randomness/), [Noise](src/MapGenerator.Core/Noise/) | [Flux](tests/CoreChecks/Randomness/), [carte témoin](tests/CoreChecks/Samples/) |
+| Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
+| Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |
+| Coûts, accès, franchissements et largeur | [Routing](src/MapGenerator.Core/Roads/Routing/), [Geometry](src/MapGenerator.Core/Roads/Geometry/) | [Tracés](tests/CoreChecks/Roads/RouteChecks.cs) |
+| Paires, sélection, repli et usure | [Network](src/MapGenerator.Core/Roads/Network/), [RoadWear](src/MapGenerator.Core/Roads/RoadWear.cs) | [Réseau](tests/CoreChecks/Roads/NetworkChecks.cs) |
+| Assemblage du prototype | [Samples](src/MapGenerator.Core/Samples/) | [Carte](tests/CoreChecks/Samples/), [Godot](tests/test_godot.py) |
+
+Pour un nouveau contrôle Core, ajouter sa classe au domaine et appeler son point d’entrée depuis [Program.cs](tests/CoreChecks/Program.cs).
+
+## Écarts du prototype par rapport au monde cible
+
+La carte fixe sert à reproduire les régressions routières. Ces choix restent locaux à [Samples](src/MapGenerator.Core/Samples/).
+
+| Choix du témoin | Règle pour la suite |
+|---|---|
+| 512 × 512, relief et rivière construits à la main | Utiliser la grille du profil et les couches générées en F07 et F08. |
+| Trois villes et un village par défaut, portes de référence, seuils propres au relief témoin | Déduire les contraintes du profil, du terrain et des réservations par continent. |
+| Réseau de démonstration avec un seul village, usure de surface de 20 % et graine 42 | Transmettre les paramètres effectifs et dériver les flux par domaine. |
+| PPM et JSON de diagnostic | Réserver le contrat d’export versionné au lot F13. |
+
+Conserver le scénario fixe de [l’ADR 0003](docs/adr/0003-carte-temoin.md) et le placement calculé de [l’ADR 0009](docs/adr/0009-reseau-placement.md). Les algorithmes réutilisables reçoivent leurs données à l’appel. Garder les références aux classes du témoin dans son assemblage et ses consommateurs.

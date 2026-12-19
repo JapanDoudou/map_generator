@@ -2,6 +2,8 @@
 
 [Backlog ordonné, livrables et tests par ticket](BACKLOG.md)
 
+Voir [l’architecture actuelle et les écarts du prototype](ARCHITECTURE.md). Les réglages de la carte témoin restent propres au scénario de régression.
+
 ## 1. Ordre de génération proposé
 
 **Relief → eau → biomes → réservations → routes → quartiers → végétation → usure → validation et export.**

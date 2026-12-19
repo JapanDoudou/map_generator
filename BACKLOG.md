@@ -14,11 +14,11 @@ Le prototype routier utilise une carte fixe avant la génération naturelle. En 
 - Vérifier les résultats avec des valeurs attendues indépendantes, des invariants ou des données de référence versionnées. Justifier chaque modification des références. Pour les rendus, tester aussi les coordonnées et collisions. Pour les performances, réserver les seuils chronométrés à une machine de référence.
 - Cocher la case uniquement après réussite. Si le code est découpé en sous-tickets, appliquer ces mêmes conditions à chacun.
 
-## 17 lots et 85 tickets à réaliser
+## 17 lots et 86 tickets à réaliser
 
 | Fonctionnalité | Livrable | Tickets |
 |---|---|---|
-| [F01 — Socle et tests automatisés](tickets/F01.md) | Une commande compile les trois projets et exécute les tests Core, CLI et Godot. | MG-001 à MG-004 |
+| [F01 — Socle et tests automatisés](tickets/F01.md) | Une commande compile les trois projets et exécute les tests Core, CLI et Godot. | MG-001 à MG-004 et MG-086 (avant F07) |
 | [F02 — Configuration et grille du monde](tickets/F02.md) | Un profil versionné produit une grille typée reproductible depuis la CLI. | MG-005 à MG-009 |
 | [F03 — Calcul multithread et aperçu Godot](tickets/F03.md) | Une carte témoin de 512 × 512 inspectable pendant les calculs, avec progression et annulation. | MG-010 à MG-014 |
 | [F04 — Placement des villes et villages](tickets/F04.md) | Des emprises entièrement constructibles avec accès candidats et motifs de rejet visibles. | MG-015 à MG-019 |

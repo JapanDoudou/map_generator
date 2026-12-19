@@ -11,12 +11,12 @@ internal static class SamplePreview
         using var output = new BinaryWriter(File.Create(path));
         output.Write(Encoding.ASCII.GetBytes($"P6\n{grid.Width} {grid.Height}\n255\n"));
         for (int y = 0; y < grid.Height; y++)
-        for (int x = 0; x < grid.Width; x++)
-        {
-            int color = SamplePalette.Color(map, x, y, PreviewLayer.Composite);
-            output.Write((byte)(color >> 16));
-            output.Write((byte)(color >> 8));
-            output.Write((byte)color);
-        }
+            for (int x = 0; x < grid.Width; x++)
+            {
+                int color = SamplePalette.Color(map, x, y, PreviewLayer.Composite);
+                output.Write((byte)(color >> 16));
+                output.Write((byte)(color >> 8));
+                output.Write((byte)color);
+            }
     }
 }

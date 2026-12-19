@@ -21,6 +21,8 @@ jobs:
           echo "f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324  godot.zip" | sha256sum --check
           unzip -q godot.zip
           echo "GODOT_BIN=$PWD/${build}_x86_64/$build.x86_64" >> "$GITHUB_ENV"
+      - name: Check C#
+        run: sh scripts/lint.sh
       - name: Run regression suite
         run: sh tests/run.sh
       - name: Save test report

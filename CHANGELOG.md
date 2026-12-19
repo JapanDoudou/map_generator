@@ -9,6 +9,8 @@
 
 ### Ajouts
 
+- MG-086 — Contrôle automatique de la lisibilité C# en local et en CI, sources et tests organisés par domaine, prototype isolé et documenté.
+
 - MG-030 — Réseau inspectable avec variantes, coûts, usure et export JSON du prototype.
 - MG-029 — Usure déterministe par axe ou surface avec attribution unique des carrefours.
 - MG-028 — Recherche bornée de réservations alternatives et diagnostic des groupes isolés.

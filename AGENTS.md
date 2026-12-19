@@ -27,6 +27,12 @@ Ces consignes s’appliquent à l’ensemble du dépôt. L’application génèr
 - **I, interfaces ciblées** — donner à un algorithme uniquement les couches et opérations nécessaires. Préférer des vues en lecture seule aux accès en écriture sur le monde entier.
 - **D, dépendances explicites** — fournir les services et stratégies à la construction ou à l’appel. Garder l’assemblage dans les points d’entrée. Éviter les singletons mutables, les dépendances cachées et les états globaux.
 
+## Lisibilité et contrôles automatisés
+
+- Consulter [ARCHITECTURE.md](ARCHITECTURE.md) et ranger les sources et tests par domaine métier. Documenter les écarts du prototype dans cette carte. Garder les hypothèses fixes dans `Samples/` et ne jamais les généraliser au monde cible.
+- Les scripts assurent le lint de tout code C#, y compris celui produit par une IA. L’IA exécute `sh scripts/lint.sh` avant livraison et laisse le formatage à `sh scripts/lint.sh --fix`. Elle traite les diagnostics de conception, relance les contrôles et rapporte leur résultat. Une relecture par l’IA ne valide jamais le lint.
+- Privilégier les retours anticipés et les gardes. Interdire les ternaires imbriqués et décomposer les expressions complexes en prédicats nommés. Respecter les [règles vérifiées par script](README.md#qualité-c). Conserver le sens et l’ordre d’évaluation des conditions.
+
 ## C# et Godot
 
 - Utiliser des noms métier précis en anglais dans le code, la documentation de projet en français et les conventions C# du dépôt. Activer les références nullables. Traiter les avertissements introduits. Nommer les unités ambiguës, par exemple `widthInTiles` et `heightInMeters`.

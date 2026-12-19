@@ -2,6 +2,18 @@
 
 [Conception](PLAN.md) · [Backlog](BACKLOG.md) · [Suivi du socle](tickets/F01.md)
 
+## Qualité C#
+
+Consulter la [carte du code et les écarts du prototype](ARCHITECTURE.md). Depuis la racine avec le SDK de `global.json`, exécuter `sh scripts/lint.sh` puis `sh tests/run.sh`. La CI lance les mêmes scripts.
+
+Le [script de lint](scripts/lint.sh) vérifie la mise en forme avec `dotnet format`, applique les [règles Roslyn](scripts/Readability/Program.cs) et compile chaque projet avec les analyseurs .NET 10 recommandés, les règles de style configurées et les avertissements traités comme erreurs. Il couvre les fichiers C# de `src`, `tests` et `scripts` hors sorties générées. Roslyn provient du SDK .NET.
+
+- `MGCS001` interdit un ternaire dans un autre ternaire.
+- `MGCS002` limite une expression logique à trois opérateurs combinés `&&` ou `||`, parenthèses comprises. Extraire un prédicat métier ou introduire une garde.
+- `MGCS003` interdit un `else` après une branche qui finit explicitement par `return`, `throw`, `break` ou `continue`.
+
+Pour appliquer le formatage, lancer `sh scripts/lint.sh --fix` sur un arbre dont les modifications sont connues. Le script reformate toutes les sources C# puis vérifie les autres règles. Examiner les diagnostics, simplifier la logique concernée et relancer sans option. Rejouer les exemples positifs et négatifs avec `python3 -m unittest discover -s tests -p test_lint.py`.
+
 ## Exécuter les tests
 
 Depuis la racine, lancer `sh tests/run.sh` avec Python 3, Git, le SDK .NET 10 et Godot 4.8.0 édition .NET. Les prérequis NuGet sont détaillés ci-dessous. Le lanceur découvre les fichiers `tests/test_*.py` avec `unittest`. Il compile les trois projets, vérifie la CLI, les dépendances et le hook Git, puis contrôle son propre comportement face à un échec dans une suite temporaire.
@@ -74,6 +86,6 @@ Utiliser la molette pour zoomer autour du pointeur, glisser avec le bouton gauch
 
 Dans **Placement**, les portes utilisées sont jaunes et les portes disponibles blanches. Cliquer sur une voie affiche sa nature. Cliquer dans une emprise en dehors des rues affiche le score du site. Sur les autres tuiles, le cadre simule une ville centrée sur la sélection. Le rouge signale un refus et le vert une emprise disponible. Le bouton **Masquer la variante** retire le tracé en pointillés.
 
-Le [réglage du prototype](src/MapGenerator.Core/PlacementStudy.cs) propose trois villes de 40 × 40 puis un village de 20 × 20, avec 64 tuiles libres sur au moins un axe. Le générateur échantillonne les origines tous les 12 pixels. Il exclut l’eau et la crête et vérifie les quatre voisins de chaque tuile. Le seuil de pente du relief témoin est un réglage de démonstration de 5 mètres de dénivelé par mètre horizontal. Chaque accès fait 3 tuiles de large, avec 6 tuiles de dégagement extérieur.
+Le [réglage du prototype](src/MapGenerator.Core/Samples/PlacementStudy.cs) propose trois villes de 40 × 40 puis un village de 20 × 20, avec 64 tuiles libres sur au moins un axe. Le générateur échantillonne les origines tous les 12 pixels. Il exclut l’eau et la crête et vérifie les quatre voisins de chaque tuile. Le seuil de pente du relief témoin est un réglage de démonstration de 5 mètres de dénivelé par mètre horizontal. Chaque accès fait 3 tuiles de large, avec 6 tuiles de dégagement extérieur.
 
 Le score additionne la distance de Manhattan du centre à l’obstacle le plus proche, plafonnée à 512, et 12 points par accès. Le générateur essaie les sites par score décroissant, avec au plus 4 096 essais par type. Les villes sont fixées avant les villages. Un échec concerne les possibilités explorées sur cet échantillon. Les paramètres de placement sont disponibles en C# dans `PlacementSettings`. Leur édition dans Godot reste à venir.

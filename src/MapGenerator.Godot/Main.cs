@@ -88,7 +88,7 @@ public partial class Main : Label
     private Button AddButton(string name, string text, int x, int y, int width, Action action)
     {
         var button = new Button { Text = text };
-        foreach (var (state, color) in new[] { ("normal","213641"), ("hover","335362"), ("pressed","196b5b") })
+        foreach (var (state, color) in new[] { ("normal", "213641"), ("hover", "335362"), ("pressed", "196b5b") })
         {
             var style = new StyleBoxFlat { BgColor = new Color(color) };
             style.SetCornerRadiusAll(8);
@@ -101,14 +101,15 @@ public partial class Main : Label
 
     private void AddLayer(PreviewLayer mode, string title)
     {
-        var button = AddButton(mode.ToString(), title, 680 + layers.Count%2*192, 91 + 50*(layers.Count/2), 184, () => Select(mode));
+        var button = AddButton(mode.ToString(), title, 680 + layers.Count % 2 * 192, 91 + 50 * (layers.Count / 2), 184, () => Select(mode));
         button.ToggleMode = true;
         layers.Add(mode, button);
     }
 
     private void StartCalculation()
     {
-        if (pending != null) return;
+        if (pending != null)
+            return;
         generate.Disabled = true;
         cancel.Disabled = false;
         progress.Value = 0;
@@ -118,7 +119,8 @@ public partial class Main : Label
 
     public override void _Process(double delta)
     {
-        if (pending == null) return;
+        if (pending == null)
+            return;
         progress.Value = pending.Percent;
         if (!pending.Result.IsCompleted)
         {
@@ -144,12 +146,12 @@ public partial class Main : Label
             return;
         }
         (map, study, network) = completed.Result.GetAwaiter().GetResult();
-        SetMeta("graph",network.GraphJson);
-        costs.Text = string.Join("\n",network.Plan.Candidates.Select(pair =>
+        SetMeta("graph", network.GraphJson);
+        costs.Text = string.Join("\n", network.Plan.Candidates.Select(pair =>
         {
             string choice = network.Plan.Forest.Links.Contains(pair) ? "retenue" : "variante";
             string cost = pair.Route == null ? "inaccessible" : $"{pair.Route.Cost:F1}   ·   {choice}";
-            return $"V{pair.A+1} – V{pair.B+1}      {cost}";
+            return $"V{pair.A + 1} – V{pair.B + 1}      {cost}";
         }));
         Select(layer);
         revision.Text = $"Carte n° {++version}";
@@ -169,58 +171,67 @@ public partial class Main : Label
         layer = mode;
         foreach (var entry in layers)
             entry.Value.SetPressedNoSignal(entry.Key == mode);
-        if (map == null) return;
+        if (map == null)
+            return;
         var graph = network!;
         roadSummary.Visible = mode is PreviewLayer.Composite or PreviewLayer.Placement;
         candidates.Text = showCandidates ? "Masquer la variante" : "Voir la variante";
         candidates.Disabled = !roadSummary.Visible;
         costs.Visible = roadSummary.Visible;
-        GetNode<Label>("Help").Text = mode==PreviewLayer.Placement
+        GetNode<Label>("Help").Text = mode == PreviewLayer.Placement
             ? "Portes jaunes · utilisées     Portes blanches · disponibles     Clic · Inspecter"
             : "Molette  ·  Zoom       Glisser  ·  Déplacer       Clic  ·  Inspecter";
-        int bridges = graph.Lines.Sum(line=>line.Path.Crossings.Count);
+        int bridges = graph.Lines.Sum(line => line.Path.Crossings.Count);
         roadSummary.Text = $"{graph.Lines[0].Width} tuiles  ·  {bridges} pont  ·  Usure {SampleNetwork.Percent} % ({graph.Wear.Changed.Count}/{graph.Wear.Total})";
-        canvas.ShowLayer(map,mode,study!,graph,showCandidates);
+        canvas.ShowLayer(map, mode, study!, graph, showCandidates);
         Inspect();
     }
 
     private void Inspect()
     {
-        if (map == null) return;
+        if (map == null)
+            return;
         int x = canvas.Selected.X, y = canvas.Selected.Y;
         coordinates.Text = $"X {x}   Y {y}";
-        string terrain = (Ground)map.Terrain[x,y] switch
+        string terrain = (Ground)map.Terrain[x, y] switch
         {
-            Ground.River => "Rivière", Ground.Sea => "Mer", Ground.Ridge => "Crête", _ => "Plaine"
+            Ground.River => "Rivière",
+            Ground.Sea => "Mer",
+            Ground.Ridge => "Crête",
+            _ => "Plaine"
         };
-        if ((layer is PreviewLayer.Composite or PreviewLayer.Placement) && network!.Cells.TryGetValue(new(x,y),out var kind))
+        if ((layer is PreviewLayer.Composite or PreviewLayer.Placement) && network!.Cells.TryGetValue(new(x, y), out var kind))
         {
-            value.Text = network.Gates.Contains(new(x,y)) ? "Porte" :
-                map.Occupation[x,y]!=0 ? "Rue" :
-                (Ground)map.Terrain[x,y] == Ground.River ? "Pont" :
-                network.Wear.Changed.Contains(new(x,y)) ? "Sentier usé" :
-                kind == RoadKind.Track ? "Chemin" : "Route";
-            detail.Text = $"{terrain}   ·   {map.Elevation[x,y]} m";
+            value.Text = RoadLegend.Describe(map, network, new(x, y), kind).Label;
+            detail.Text = $"{terrain}   ·   {map.Elevation[x, y]} m";
             return;
         }
         if (layer == PreviewLayer.Placement)
         {
-            ShowPlacement(study!.Inspect(x,y));
+            ShowPlacement(study!.Inspect(x, y));
             return;
         }
-        int id = map.Occupation[x,y];
-        var settlement = id==0 ? null : study!.Sites[id-1];
-        string site = settlement == null ? "Hors localité" :
-            settlement.Kind==SettlementKind.Village ? "Village" : $"Ville {settlement.Number}";
-        string altitude = $"{map.Elevation[x,y]} m";
+        int id = map.Occupation[x, y];
+        var settlement = id == 0 ? null : study!.Sites[id - 1];
+        string site = settlement switch
+        {
+            null => "Hors localité",
+            { Kind: SettlementKind.Village } => "Village",
+            _ => $"Ville {settlement.Number}"
+        };
+        string altitude = $"{map.Elevation[x, y]} m";
         value.Text = layer switch
         {
             PreviewLayer.Elevation => altitude,
             PreviewLayer.Sites => site,
             _ => terrain
         };
-        detail.Text = layer == PreviewLayer.Elevation ? $"{terrain}   ·   {site}" :
-            layer == PreviewLayer.Sites ? $"{terrain}   ·   {altitude}" : $"{altitude}   ·   {site}";
+        detail.Text = layer switch
+        {
+            PreviewLayer.Elevation => $"{terrain}   ·   {site}",
+            PreviewLayer.Sites => $"{terrain}   ·   {altitude}",
+            _ => $"{altitude}   ·   {site}"
+        };
     }
 
     private void ShowPlacement(SiteInspection inspection)
