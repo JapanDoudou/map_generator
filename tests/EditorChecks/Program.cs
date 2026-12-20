@@ -28,6 +28,17 @@ catch (ArgumentException error) when (error.Message.Contains("climat", StringCom
 }
 if (map.Views == null || alternate.Views != null)
     throw new InvalidOperationException("MG-095 optional climate views");
+if (map.Views.BiomeCount != 2 || map.Climate[0].Biome != null)
+    throw new InvalidOperationException("MG-042 defaults and ocean");
+try
+{
+    MapLayers.Create(map with { Views = map.Views with { Biomes = [] } }, new uint[4], CancellationToken.None);
+    throw new InvalidOperationException("MG-042 truncated biomes");
+}
+catch (ArgumentException error) when (error.Message.Contains("biomes", StringComparison.Ordinal))
+{
+    // Reject partial biome views.
+}
 try
 {
     MapLayers.Create(map with { Views = map.Views with { Forest = [] } }, new uint[4], CancellationToken.None);

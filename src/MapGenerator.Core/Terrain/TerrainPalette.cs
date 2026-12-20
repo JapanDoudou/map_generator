@@ -153,6 +153,28 @@ public static class TerrainPalette
         return (heat, humidity, forest);
     }
 
+    private static readonly int[] BiomeColors = [0x122f43, 0xdbe8ed, 0x387070, 0xb5ca71, 0xf3cb84, 0x509552, 0xd89a47, 0x0b543b];
+
+    public static byte[] RenderBiomes(NaturalTerrain terrain, CancellationToken token = default)
+    {
+        var types = terrain.Biomes.Types;
+        var grid = types.Grid;
+        var pixels = new byte[checked(3 * grid.Count)];
+        for (int y = 0; y < grid.Height; y++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (int x = 0; x < grid.Width; x++)
+            {
+                int i = 3 * grid.Index(x, y);
+                int color = BiomeColors[terrain.Rivers.Footprint[x, y] == 0 ? types[x, y] : 0];
+                pixels[i] = (byte)(color >> 16);
+                pixels[i + 1] = (byte)((color >> 8) & 255);
+                pixels[i + 2] = (byte)(color & 255);
+            }
+        }
+        return pixels;
+    }
+
     private static void WriteColor(Span<byte> output, double level, double shade, (double Height, int Color)[] stops)
     {
         int upper = 1;

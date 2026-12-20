@@ -113,11 +113,16 @@ func _initialize():
     assert(controls.find_child("LatitudeOptions").is_visible_in_tree())
     controls.find_child("ClimateAdvanced").button_pressed = false
     var display := controls.find_child("ClimateView") as OptionButton
-    assert(display != null and display.item_count == 4, "MG-095 climate views")
+    assert(controls.find_child("BiomeCount") != null, "MG-042 biomes")
+    assert(not controls.find_child("BiomeOptions").visible)
+    controls.find_child("BiomeAdvanced").button_pressed = true
+    assert(controls.find_child("BiomeOptions").visible)
+    controls.find_child("BiomeAdvanced").button_pressed = false
+    assert(display != null and display.item_count == 5, "MG-095 climate views")
     var compare := controls.find_child("PreviousClimate") as Button
     assert(compare.disabled)
     var layers := [original]
-    for layer in [1, 2, 3]:
+    for layer in [1, 2, 3, 4]:
         display.select(layer)
         display.item_selected.emit(layer)
         var data := pixels(view)
@@ -130,6 +135,13 @@ func _initialize():
             root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".layer%d.png" % layer)
     editor.find_child("Relief").button_pressed = true
     assert(display.selected == 0 and pixels(view) == original)
+    controls.find_child("BiomeArea").value = 4000000
+    generate.pressed.emit()
+    while generate.disabled:
+        await process_frame
+    assert(status.text.contains("Biomes") and pixels(view) == original)
+    controls.find_child("BiomeArea").value = 1
+    controls.find_child("BiomeCount").value = 3
     var water := controls.find_child("WaterOptions") as Control
     assert(water != null and not water.visible)
     check_presets(controls, "Basin", ["Few", "NormalCount", "ManySources"], [512, 128, 32])
@@ -205,6 +217,11 @@ func _initialize():
     view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
     assert(readout.text.contains("Débit relatif 2") and not readout.text.contains("Source"))
     assert(compare.disabled)
+    display.select(4)
+    display.item_selected.emit(4)
+    assert(controls.find_child("ClimateLegend").text.contains("3 biomes"))
+    view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
+    assert(readout.text.contains("Biome"))
     display.select(1)
     display.item_selected.emit(1)
     var first := pixels(view)

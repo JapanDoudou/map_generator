@@ -1,3 +1,4 @@
+BiomeChecks.Run();
 ClimateChecks.Run();
 CurrentChecks.Run();
 RiverChecks.Run();

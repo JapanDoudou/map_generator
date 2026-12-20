@@ -23,6 +23,8 @@ internal sealed record MapLayers(MapFrame Frame, byte[] Altitude, byte[] Regions
         if (frame.Views is { } views)
         {
             int length = frame.Colors.Length;
+            if (views.Biomes.Length != length)
+                throw new ArgumentException("Dimensions incompatibles pour les biomes.");
             if (frame.Climate == null || views.Temperature.Length != length || views.Humidity.Length != length || views.Forest.Length != length)
                 throw new ArgumentException("Dimensions incompatibles pour les vues du climat.");
         }

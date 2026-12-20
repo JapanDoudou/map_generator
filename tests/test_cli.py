@@ -65,8 +65,9 @@ class CliTests(unittest.TestCase):
             result = self.cli("terrain", "profiles/terrain-1024.json", base)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("continents=3", result.stdout)
+            self.assertIn("biomes=2", result.stdout)
             preview = base.with_suffix(".ppm").read_bytes()
-            for name in ("temperature", "humidity", "forest"):
+            for name in ("temperature", "humidity", "forest", "biomes"):
                 climate = base.with_suffix(f".{name}.ppm").read_bytes()
                 self.assertEqual(len(climate), len(preview))
                 self.assertNotEqual(climate, preview)

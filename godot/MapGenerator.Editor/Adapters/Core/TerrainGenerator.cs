@@ -44,6 +44,12 @@ public sealed class TerrainGenerator : IMapGenerator
             Terrain = new(request.MinimumArea, request.SeaGap, MinimumMeters: request.MinimumMeters,
                 MaximumMeters: request.MaximumMeters, CoastRoughness: request.CoastRoughness, MountainStrength: request.MountainStrength)
         };
+        if (request.Biomes is { } biomes)
+            profile = profile with
+            {
+                Biomes = new(biomes.Count, biomes.Count),
+                BiomeSettings = new(biomes.MinimumAreaTiles, biomes.Regions, biomes.SmoothingPasses)
+            };
         var terrain = NaturalTerrain.Generate(profile, token: token);
         var map = terrain.Relief;
         var downstream = new int[profile.Grid.Count];
@@ -51,6 +57,7 @@ public sealed class TerrainGenerator : IMapGenerator
         var widths = new sbyte[profile.Grid.Count];
         var currents = new CurrentReading[profile.Grid.Count];
         var sources = new bool[profile.Grid.Count];
+        string?[] names = [null, "Toundra", "Taïga", "Prairie", "Désert", "Forêt tempérée", "Savane", "Forêt tropicale"];
         var readings = new ClimateReading[profile.Grid.Count];
         var heights = new short[profile.Grid.Count];
         var regions = new int[profile.Grid.Count];
@@ -60,7 +67,8 @@ public sealed class TerrainGenerator : IMapGenerator
             for (int x = 0; x < request.Side; x++)
             {
                 int i = y * request.Side + x;
-                readings[i] = new(terrain.Climate.TemperatureC[x, y], terrain.Climate.Humidity[x, y], terrain.Climate.Forest[x, y]);
+                readings[i] = new(terrain.Climate.TemperatureC[x, y], terrain.Climate.Humidity[x, y], terrain.Climate.Forest[x, y],
+                    terrain.Rivers.Footprint[x, y] == 0 ? names[terrain.Biomes.Types[x, y]] : null);
                 discharge[i] = terrain.Runoff.Discharge[x, y];
                 widths[i] = (sbyte)terrain.Rivers.Width[x, y];
                 if (widths[i] == 0)
@@ -88,7 +96,7 @@ public sealed class TerrainGenerator : IMapGenerator
             Downstream = downstream,
             Discharge = discharge,
             Sources = sources,
-            Views = new(views.Temperature, views.Humidity, views.Forest),
+            Views = new(views.Temperature, views.Humidity, views.Forest, TerrainPalette.RenderBiomes(terrain, token), terrain.Biomes.Count),
             Climate = readings,
             Currents = currents,
             ChannelWidths = widths

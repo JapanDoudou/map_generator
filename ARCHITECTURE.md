@@ -1,6 +1,6 @@
 # Naviguer dans le générateur
 
-État après [MG-095](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [MG-042](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 
@@ -18,7 +18,7 @@
 | Graines et bruit | [Randomness](src/MapGenerator.Core/Randomness/), [Noise](src/MapGenerator.Core/Noise/) | [Flux](tests/CoreChecks/Randomness/), [bruits](tests/CoreChecks/Noise/), [carte témoin](tests/CoreChecks/Samples/) |
 | Noyaux, distance aux côtes, relief et composantes | [Terrain](src/MapGenerator.Core/Terrain/) | [Terrain](tests/CoreChecks/Terrain/), [CLI](tests/test_cli.py) |
 | Océan, lacs, cuvettes, directions, débits, sources, lits et courants | [Hydrologie](src/MapGenerator.Core/Hydrology/) | [Drainage](tests/CoreChecks/Hydrology/) |
-| Climat, humidité et potentiel forestier | [Climat](src/MapGenerator.Core/Climate/) | [Climat](tests/CoreChecks/Climate/) |
+| Climat, humidité, potentiel forestier et [biomes](docs/adr/0021-biomes.md) | [Climat](src/MapGenerator.Core/Climate/) | [Climat](tests/CoreChecks/Climate/) |
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
 | Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |
 | Coûts, accès, franchissements et largeur | [Routing](src/MapGenerator.Core/Roads/Routing/), [Geometry](src/MapGenerator.Core/Roads/Geometry/) | [Tracés](tests/CoreChecks/Roads/RouteChecks.cs) |

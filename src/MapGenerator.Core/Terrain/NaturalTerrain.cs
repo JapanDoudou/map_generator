@@ -4,7 +4,7 @@ using System.Threading;
 namespace MapGenerator.Core;
 
 public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<int> Downstream, RunoffMap Runoff, RiverMap Rivers,
-    RiverCurrents Currents, ClimateMap Climate)
+    RiverCurrents Currents, ClimateMap Climate, BiomeMap Biomes)
 {
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
     {
@@ -21,7 +21,7 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
         VerifyDrainage(rivers, water, profile.Terrain.SeaLevelMeters, token);
         var currents = RiverCurrents.Compute(rivers, downstream, water.Surface, settings, token);
         var climate = ClimateGenerator.Compute(profile, final.Elevation, water, rivers.Footprint, token);
-        return new(final, water, downstream, runoff, rivers, currents, climate);
+        return new(final, water, downstream, runoff, rivers, currents, climate, BiomeGenerator.Compute(profile, climate, water, token));
     }
 
     private static void VerifyDrainage(RiverMap rivers, DrainageMap water, short sea, CancellationToken token)

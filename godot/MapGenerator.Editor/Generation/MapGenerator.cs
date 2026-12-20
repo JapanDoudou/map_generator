@@ -2,6 +2,8 @@ using System.Threading;
 
 namespace MapGenerator.Editor.Generation;
 
+public sealed record BiomeRequest(int Count, int MinimumAreaTiles, int Regions, int SmoothingPasses);
+
 public sealed record ClimateRequest(
     int Model,
     int Heat,
@@ -25,9 +27,9 @@ public sealed record ClimateRequest(
     int TransportTiles,
     int LatitudeInfluence);
 
-public readonly record struct ClimateReading(short TemperatureC, byte Humidity, byte Forest);
+public readonly record struct ClimateReading(short TemperatureC, byte Humidity, byte Forest, string? Biome = null);
 
-public sealed record ClimateViews(byte[] Temperature, byte[] Humidity, byte[] Forest);
+public sealed record ClimateViews(byte[] Temperature, byte[] Humidity, byte[] Forest, byte[] Biomes, int BiomeCount);
 
 public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters, int Rainfall,
     int RiverDischarge, int MaximumWidthTiles, int BedDepthMeters, int MeanderPercent,
@@ -37,9 +39,9 @@ public readonly record struct CurrentReading(float GradePercent, string? Label);
 
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
     double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null,
-    double? MetersPerTile = null, ClimateRequest? Climate = null)
+    double? MetersPerTile = null, ClimateRequest? Climate = null, BiomeRequest? Biomes = null)
 {
-    internal bool SameTerrain(MapRequest other) => this == (other with { Climate = Climate });
+    internal bool SameTerrain(MapRequest other) => this == (other with { Climate = Climate, Biomes = Biomes });
 }
 
 // Row-major RGB8, signed meters and region identifiers. Region zero marks water.
@@ -71,6 +73,8 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
             text += $"  ·  Aval {next % side}, {next / side}";
         if (Climate?[index] is { } climate)
             text += $"  ·  {climate.TemperatureC} °C  ·  Humidité {climate.Humidity} %  ·  Forêt {climate.Forest} %";
+        if (Climate?[index].Biome is { } biome)
+            text += $"  ·  Biome {biome}";
         if (Discharge != null)
         {
             string label = Sources?[index] == true ? "Source  ·  " : "";

@@ -166,8 +166,16 @@ Le modèle **Atmosphérique**, actif par défaut, combine latitude et transport 
 
 ### Comparer deux climats
 
-1. Dans **Climat**, remplacer **Vue du terrain** par Température, Humidité ou Potentiel forestier. Les trois vues sont disponibles dès la première génération. Le bleu nuit représente les surfaces en eau. Le survol donne les valeurs numériques même au-delà de la plage de couleurs.
+1. Dans **Climat**, remplacer **Vue du terrain** par Température, Humidité ou Potentiel forestier. La vue Biomes montre leur répartition. Les quatre vues sont disponibles dès la première génération. Le bleu nuit représente les surfaces en eau. Le survol donne les valeurs numériques même au-delà de la plage de couleurs.
 2. Modifier le modèle ou ses paramètres, puis cliquer sur **Générer la carte**. Le modèle affiché dans la légende correspond au résultat généré. Le zoom et le cadrage restent identiques.
-3. Alterner entre **Voir le climat précédent** et **Revenir au climat actuel**. Atlas conserve une génération précédente tant que les réglages hors climat restent identiques. Changer la graine, le terrain ou l’hydrologie réinitialise la comparaison. Les boutons Relief, Altitude et Continents rétablissent les vues du terrain.
+3. Alterner entre **Voir le climat précédent** et **Revenir au climat actuel**. Atlas conserve une génération précédente tant que seuls le climat ou les biomes changent. Changer la graine, le terrain ou l’hydrologie réinitialise la comparaison. Les boutons Relief, Altitude et Continents rétablissent les vues du terrain.
 
-La commande `dotnet run --project src/MapGenerator.Cli -- terrain profiles/terrain-1024.json /tmp/atlas` produit aussi les images `/tmp/atlas.temperature.ppm`, `/tmp/atlas.humidity.ppm` et `/tmp/atlas.forest.ppm`.
+La commande `dotnet run --project src/MapGenerator.Cli -- terrain profiles/terrain-1024.json /tmp/atlas` produit aussi les images `/tmp/atlas.temperature.ppm`, `/tmp/atlas.humidity.ppm`, `/tmp/atlas.forest.ppm` et `/tmp/atlas.biomes.ppm`.
+
+### Afficher les biomes
+
+Dans **Climat**, ouvrir **Vue du terrain** et sélectionner **Vue · Biomes**. Survoler une terre pour lire son biome. Le bouton **Relief** ramène à la carte topographique. Sous le climat, **Biomes** permet de choisir de 2 à 7 types puis de régénérer. Atlas en demande 5 au démarrage.
+
+Le générateur retient les types dominants parmi la toundra, la taïga, la prairie, le désert, la forêt tempérée, la savane et la forêt tropicale. Les régions de Voronoï déformées par bruit modulent les affinités locales. Les paramètres avancés règlent le nombre de noyaux (1 à 64), le lissage (0 à 5 passes) et la surface minimale en tuiles par type sur toute la carte. Les lits recouvrent le biome de fond et comptent dans sa surface. Les lacs et la mer en sont exclus. En cas de refus, réduire le nombre de types ou le minimum de surface.
+
+Dans un profil JSON v1, ajouter `"biomes":{"min":5,"max":5},"biomeSettings":{"minimumAreaTiles":1,"regions":24,"smoothingPasses":2}` pour les réglages initiaux d’Atlas. Sans plage explicite, la CLI conserve deux types. Une plage variable donne une cible reproductible indiquée par la commande `terrain`.

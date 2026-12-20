@@ -28,6 +28,7 @@ public partial class MapSettings : VBoxContainer
         BindFold("%ReliefAdvanced");
         BindFold("%WaterAdvanced");
         BindFold("%ClimateAdvanced");
+        BindFold("%BiomeAdvanced");
         var model = GetNode<OptionButton>("%Model");
         model.ItemSelected += SelectModel;
         SelectModel(model.Selected);
@@ -93,7 +94,9 @@ public partial class MapSettings : VBoxContainer
                 (int)GetNode<SpinBox>("%RiverWidth").Value, (int)GetNode<SpinBox>("%BedDepth").Value,
                 (int)GetNode<SpinBox>("%Meander").Value, (int)GetNode<SpinBox>("%GradeDistance").Value,
                 (int)GetNode<SpinBox>("%Rapids").Value, (int)GetNode<SpinBox>("%Waterfall").Value),
-            GetNode<SpinBox>("%PhysicalScale").Value, ReadClimate());
+            GetNode<SpinBox>("%PhysicalScale").Value, ReadClimate(),
+            new((int)GetNode<SpinBox>("%BiomeCount").Value, (int)GetNode<SpinBox>("%BiomeArea").Value,
+                (int)GetNode<SpinBox>("%BiomeRegions").Value, (int)GetNode<SpinBox>("%BiomeSmoothing").Value));
     }
 
     private ClimateRequest ReadClimate() => new(

@@ -10,6 +10,7 @@ internal static class TerrainPreview
         SaveClimate("temperature", climate.Temperature);
         SaveClimate("humidity", climate.Humidity);
         SaveClimate("forest", climate.Forest);
+        SaveClimate("biomes", TerrainPalette.RenderBiomes(terrain));
 
         void SaveClimate(string layer, byte[] pixels)
         {

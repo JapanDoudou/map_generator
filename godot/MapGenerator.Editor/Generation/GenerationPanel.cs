@@ -92,6 +92,7 @@ public partial class GenerationPanel : HBoxContainer
             status.Text = error switch
             {
                 ArgumentException { ParamName: nameof(WaterRequest.WaterfallPercent) } => "Seuil des cascades trop bas pour les rapides.",
+                ArgumentException { ParamName: "biomes" } => "Biomes impossibles. Réduisez le nombre ou la surface.",
                 ArgumentException => "Carte impossible. Réduisez la surface ou l’espacement.",
                 _ => "Échec de la génération. Consultez le journal."
             };
@@ -145,6 +146,7 @@ public partial class GenerationPanel : HBoxContainer
         {
             1 => (views.Temperature, "Bleu  −25 °C    ·    Rouge  40 °C"),
             2 => (views.Humidity, "Ocre  0 %    ·    Bleu  100 %"),
+            4 => (views.Biomes, $"{views.BiomeCount} biomes  ·  Survolez les terres"),
             _ => (views.Forest, "Sable  0 %    ·    Vert  100 %")
         };
         var models = settings.GetNode<OptionButton>("%Model");

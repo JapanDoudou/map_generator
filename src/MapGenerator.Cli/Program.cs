@@ -18,7 +18,7 @@ try
             var settings = ProfileJson.Read(File.ReadAllText(input));
             var terrain = NaturalTerrain.Generate(settings);
             TerrainPreview.Save(terrain, settings.Terrain, prefix);
-            Console.WriteLine($"continents={terrain.Relief.Land.Count}");
+            Console.WriteLine($"continents={terrain.Relief.Land.Count} biomes={terrain.Biomes.Count}");
             return 0;
         case ["network"]:
             Console.WriteLine(SampleNetwork.Build(SampleMap.Create()).GraphJson);

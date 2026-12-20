@@ -24,6 +24,7 @@ public sealed record WorldProfile
     public ClimateSettings Climate { get; init; } = new();
     public HydrologySettings Hydrology { get; init; } = new();
     public CountRange Continents { get; init; } = new(1, 1);
+    public BiomeSettings BiomeSettings { get; init; } = new();
     public CountRange Biomes { get; init; } = new(2, 2);
     public CountRange Caves { get; init; } = new(0, 0);
     // Without caves all dungeons are outdoors.
@@ -53,6 +54,8 @@ public sealed record WorldProfile
         Climate.Validate();
         Continents.Validate(nameof(Continents), 1);
         Biomes.Validate(nameof(Biomes), 2);
+        ArgumentNullException.ThrowIfNull(BiomeSettings);
+        BiomeSettings.Validate(Biomes.Max);
         Caves.Validate(nameof(Caves), 0);
         Dungeons.Validate(nameof(Dungeons), 1);
         Villages.Validate(nameof(Villages), 0);

@@ -455,7 +455,7 @@ text = "Climat"
 
 [node name="ClimateView" type="OptionButton" parent="."]
 unique_name_in_owner = true
-item_count = 4
+item_count = 5
 selected = 0
 popup/item_0/text = "Vue du terrain"
 popup/item_0/id = 0
@@ -465,6 +465,8 @@ popup/item_2/text = "Vue · Humidité"
 popup/item_2/id = 2
 popup/item_3/text = "Vue · Potentiel forestier"
 popup/item_3/id = 3
+popup/item_4/text = "Vue · Biomes"
+popup/item_4/id = 4
 
 [node name="ClimateLegend" type="Label" parent="."]
 unique_name_in_owner = true
@@ -807,6 +809,75 @@ max_value = 100.0
 value = 70.0
 suffix = "%"
 
+[node name="BiomeTitle" type="Label" parent="."]
+theme_type_variation = &"Section"
+text = "Biomes"
+
+[node name="BiomeCountRow" type="HBoxContainer" parent="."]
+
+[node name="Label" type="Label" parent="BiomeCountRow"]
+size_flags_horizontal = 3
+text = "Types de biomes"
+
+[node name="BiomeCount" type="SpinBox" parent="BiomeCountRow"]
+unique_name_in_owner = true
+min_value = 2.0
+max_value = 7.0
+value = 5.0
+tooltip_text = "Nombre exact de types terrestres. Pour les voir, choisir Vue · Biomes dans Climat."
+
+[node name="BiomeAdvanced" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"Link"
+custom_minimum_size = Vector2(0,26)
+text = "+   Paramètres avancés des biomes"
+alignment = 0
+toggle_mode = true
+
+[node name="BiomeOptions" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="BiomeAreaRow" type="HBoxContainer" parent="BiomeOptions"]
+
+[node name="Label" type="Label" parent="BiomeOptions/BiomeAreaRow"]
+size_flags_horizontal = 3
+text = "Tuiles min. par type"
+
+[node name="BiomeArea" type="SpinBox" parent="BiomeOptions/BiomeAreaRow"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 4194304.0
+value = 1.0
+tooltip_text = "Surface totale après lissage, lits inclus."
+
+[node name="BiomeRegionsRow" type="HBoxContainer" parent="BiomeOptions"]
+
+[node name="Label" type="Label" parent="BiomeOptions/BiomeRegionsRow"]
+size_flags_horizontal = 3
+text = "Noyaux de Voronoï"
+
+[node name="BiomeRegions" type="SpinBox" parent="BiomeOptions/BiomeRegionsRow"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 64.0
+value = 24.0
+tooltip_text = "Plus de noyaux pour des variations locales plus petites."
+
+[node name="BiomeSmoothingRow" type="HBoxContainer" parent="BiomeOptions"]
+
+[node name="Label" type="Label" parent="BiomeOptions/BiomeSmoothingRow"]
+size_flags_horizontal = 3
+text = "Passes de lissage"
+
+[node name="BiomeSmoothing" type="SpinBox" parent="BiomeOptions/BiomeSmoothingRow"]
+unique_name_in_owner = true
+min_value = 0.0
+max_value = 5.0
+value = 2.0
+tooltip_text = "À zéro, conserver les détails isolés."
+
+[connection signal="toggled" from="BiomeAdvanced" to="BiomeOptions" method="set_visible"]
 [connection signal="toggled" from="ClimateAdvanced" to="ClimateOptions" method="set_visible"]
 [connection signal="toggled" from="WaterAdvanced" to="WaterOptions" method="set_visible"]
 [connection signal="toggled" from="CoastAdvanced" to="CoastOptions" method="set_visible"]
