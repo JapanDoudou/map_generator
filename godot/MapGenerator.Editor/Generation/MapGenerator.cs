@@ -3,6 +3,7 @@ using System.Threading;
 namespace MapGenerator.Editor.Generation;
 
 public sealed record ClimateRequest(
+    int Model,
     int Heat,
     int Moisture,
     int Forest,
@@ -12,7 +13,11 @@ public sealed record ClimateRequest(
     int EquatorPercent,
     int BeltPercent,
     int PolarC,
-    int EquatorAridity);
+    int EquatorAridity,
+    int Regions,
+    int RegionSpread,
+    int Transition,
+    int Diversity);
 
 public readonly record struct ClimateReading(short TemperatureC, byte Humidity, byte Forest);
 

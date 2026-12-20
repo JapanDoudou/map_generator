@@ -21,6 +21,26 @@ internal static class ClimateChecks
         var settings = profile.Climate with { WarpPercent = 0, WaterReachTiles = 5 };
         ClimateMap Compute(ClimateSettings climate) =>
             ClimateGenerator.Compute(profile with { Grid = grid, Climate = climate }, bed, water, rivers);
+        var regional = profile.Climate with { Model = ClimateModel.Voronoi, Regions = 12, Transition = 0, LapseRate = 0 };
+        var sharp = Compute(regional);
+        var smooth = Compute(regional with { Transition = 80 });
+        var replay = Compute(regional);
+        var warped = Compute(regional with { WarpPercent = 0 });
+        int changed = 0, displaced = 0;
+        var values = new HashSet<short>();
+        for (int y = 0; y < grid.Height; y++)
+            for (int x = 0; x < grid.Width; x++)
+            {
+                short value = sharp.TemperatureC[x, y];
+                values.Add(value);
+                Check(value == replay.TemperatureC[x, y], "MG-093 repeat");
+                if (value != smooth.TemperatureC[x, y])
+                    changed++;
+                if (value != warped.TemperatureC[x, y])
+                    displaced++;
+            }
+        Check(values.Count is > 2 and <= 12 && changed > 100 && displaced > 10, "MG-093 regions and transitions");
+        Reject<ArgumentException>(() => Compute(regional with { Regions = 0 }), "MG-093 region limit");
         var map = Compute(settings);
         Check(map.TemperatureC[18, 15] - map.TemperatureC[19, 15] == 12, "MG-041 summit");
         Check(map.TemperatureC[18, 0] < 0 && map.TemperatureC[18, 30] < 0, "MG-041 poles");

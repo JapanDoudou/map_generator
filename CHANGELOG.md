@@ -13,6 +13,8 @@
 
 ### Ajouts
 
+- MG-093 — Le modèle régional de Voronoï mélange des climats locaux sur des frontières déformées par deux bruits.
+
 - MG-041 — Atlas calcule le climat latitudinal et affiche les mesures au survol.
 
 - MG-092 — Atlas propose trois préréglages par ligne pour le nombre, la longueur moyenne et la sinuosité des cours d’eau.

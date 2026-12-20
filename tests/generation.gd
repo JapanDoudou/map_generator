@@ -89,6 +89,19 @@ func _initialize():
         editor.find_child("Scroll").scroll_vertical = 10000
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".climate.png")
+    var model := controls.find_child("Model") as OptionButton
+    assert(model.item_count >= 2, "MG-093 regional model")
+    model.select(1)
+    model.item_selected.emit(1)
+    controls.find_child("ClimateAdvanced").button_pressed = true
+    assert(controls.find_child("RegionalOptions").is_visible_in_tree())
+    assert(not controls.find_child("LatitudeOptions").visible)
+    if DisplayServer.get_name() != "headless":
+        await process_frame
+        editor.find_child("Scroll").scroll_vertical = 10000
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".regional.png")
+    controls.find_child("ClimateAdvanced").button_pressed = false
     var water := controls.find_child("WaterOptions") as Control
     assert(water != null and not water.visible)
     check_presets(controls, "Basin", ["Few", "NormalCount", "ManySources"], [512, 128, 32])

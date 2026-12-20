@@ -28,12 +28,21 @@ public partial class MapSettings : VBoxContainer
         BindFold("%ReliefAdvanced");
         BindFold("%WaterAdvanced");
         BindFold("%ClimateAdvanced");
+        var model = GetNode<OptionButton>("%Model");
+        model.ItemSelected += SelectModel;
+        SelectModel(model.Selected);
         BindPresets("%Thermal", "%Heat");
         BindPresets("%Wetness", "%Moisture");
         BindPresets("%Trees", "%Forest");
         BindPresets("%Frequency", "%Basin");
         BindPresets("%Length", "%SourceHeight");
         BindPresets("%Bends", "%Meander");
+    }
+
+    private void SelectModel(long index)
+    {
+        GetNode<Control>("%LatitudeOptions").Visible = index != 1;
+        GetNode<Control>("%RegionalOptions").Visible = index == 1;
     }
 
     private void BindPresets(string row, string field)
@@ -86,6 +95,7 @@ public partial class MapSettings : VBoxContainer
     }
 
     private ClimateRequest ReadClimate() => new(
+        GetNode<OptionButton>("%Model").Selected,
         (int)GetNode<SpinBox>("%Heat").Value,
         (int)GetNode<SpinBox>("%Moisture").Value,
         (int)GetNode<SpinBox>("%Forest").Value,
@@ -95,10 +105,15 @@ public partial class MapSettings : VBoxContainer
         (int)GetNode<SpinBox>("%EquatorPercent").Value,
         (int)GetNode<SpinBox>("%BeltPercent").Value,
         (int)GetNode<SpinBox>("%PolarC").Value,
-        (int)GetNode<SpinBox>("%EquatorAridity").Value);
+        (int)GetNode<SpinBox>("%EquatorAridity").Value,
+        (int)GetNode<SpinBox>("%ClimateRegions").Value,
+        (int)GetNode<SpinBox>("%RegionSpread").Value,
+        (int)GetNode<SpinBox>("%Transition").Value,
+        (int)GetNode<SpinBox>("%Diversity").Value);
 
     public override void _ExitTree()
     {
+        GetNode<OptionButton>("%Model").ItemSelected -= SelectModel;
         sizes.Pressed -= OnSize;
         continents.ValueChanged -= OnCount;
         GetNode<Button>("%Randomize").Pressed -= Randomize;

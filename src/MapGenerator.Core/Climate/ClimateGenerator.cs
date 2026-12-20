@@ -26,7 +26,11 @@ public static class ClimateGenerator
         }
         var distance = ShoreDistance.Compute(dry, token);
         var settings = profile.Climate;
-        var model = new LatitudinalClimate(profile);
+        IClimateModel model = settings.Model switch
+        {
+            ClimateModel.Voronoi => new VoronoiClimate(profile),
+            _ => new LatitudinalClimate(profile)
+        };
         var map = new ClimateMap(new(grid), new(grid), new(grid));
         double rainfall = 4 * Math.Log2(1 + profile.Hydrology.Rainfall) - 4;
         for (int y = 0; y < grid.Height; y++)

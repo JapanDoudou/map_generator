@@ -14,7 +14,7 @@ public sealed class TerrainGenerator : IMapGenerator
                 ? new(request.Side, request.Side, metersPerTile: scale)
                 : new(request.Side, request.Side),
             Seed = request.Seed,
-            Climate = request.Climate is { } climate ? new(ClimateModel.Latitudinal,
+            Climate = request.Climate is { } climate ? new((ClimateModel)climate.Model,
                 climate.Heat,
                 climate.Moisture,
                 climate.Forest,
@@ -24,7 +24,11 @@ public sealed class TerrainGenerator : IMapGenerator
                 climate.EquatorPercent,
                 climate.BeltPercent,
                 climate.PolarC,
-                climate.EquatorAridity) : new(),
+                climate.EquatorAridity,
+                climate.Regions,
+                climate.RegionSpread,
+                climate.Transition,
+                climate.Diversity) : new(),
             Hydrology = request.Water is { } water
                 ? new(water.MinimumBasinTiles, water.MinimumHeightMeters, water.Rainfall,
                     water.RiverDischarge, water.MaximumWidthTiles, water.BedDepthMeters, water.MeanderPercent,
