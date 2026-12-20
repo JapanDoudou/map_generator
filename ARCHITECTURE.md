@@ -1,6 +1,6 @@
 # Naviguer dans le générateur
 
-État après [MG-042](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [MG-096](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 

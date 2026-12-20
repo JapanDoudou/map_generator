@@ -3,8 +3,33 @@ using static Assertions;
 
 internal static class BiomeChecks
 {
+    private static void RegionalVote()
+    {
+        var grid = new Grid(25, 13);
+        var bed = new Layer<short>(grid);
+        var climate = new ClimateMap(new(grid), new(grid), new(grid));
+        var profile = new WorldProfile { Grid = grid, BiomeSettings = new(Regions: 1, SmoothingPasses: 0) };
+        foreach (int edge in new[] { 16, 8 })
+        {
+            for (int y = 1; y < 12; y++)
+                for (int x = 1; x < 24; x++)
+                {
+                    bed[x, y] = 100;
+                    climate.TemperatureC[x, y] = 15;
+                    climate.Humidity[x, y] = (byte)(x < edge ? 38 : 75);
+                    climate.Forest[x, y] = (byte)(x < edge ? 15 : 75);
+                }
+            climate.Humidity[12, 6] = 56;
+            climate.Forest[12, 6] = 45;
+            var map = BiomeGenerator.Compute(profile, climate, PriorityFlood.Compute(bed, 0));
+            Check(map.Types[2, 6] == 3 && map.Types[22, 6] == 5, "MG-096 local extremes");
+            Check(map.Types[12, 6] == (edge == 16 ? 3 : 5), "MG-096 regional vote on identical transition");
+        }
+    }
+
     internal static void Run()
     {
+        RegionalVote();
         var grid = new Grid(31, 17);
         var bed = new Layer<short>(grid);
         var climate = new ClimateMap(new(grid), new(grid), new(grid));
@@ -42,8 +67,25 @@ internal static class BiomeChecks
         Check(baseline.Biomes.Count is >= 3 and <= 5, "MG-042 range");
         var pixels = TerrainPalette.RenderBiomes(baseline);
         Reject<OperationCanceledException>(() => TerrainPalette.RenderBiomes(baseline, new(true)), "MG-042 palette cancel");
+        Check(baseline.Biomes.Regions[0, 0] == 0, "MG-096 ocean region");
         var fewer = NaturalTerrain.Generate(world with { BiomeSettings = new(Regions: 1) });
-        Check(!pixels.SequenceEqual(TerrainPalette.RenderBiomes(fewer)), "MG-042 regional bias");
+        int changed = 0, land = 0;
+        var flat = TerrainPalette.RenderBiomes(baseline with
+        {
+            Biomes = baseline.Biomes with { Regions = fewer.Biomes.Regions }
+        });
+        Check(!pixels.SequenceEqual(flat), "MG-096 visible regional borders");
+        for (int y = 0; y < world.Grid.Height; y++)
+            for (int x = 0; x < world.Grid.Width; x++)
+            {
+                if (fewer.Biomes.Types[x, y] == 0)
+                    continue;
+                land++;
+                Check(fewer.Biomes.Regions[x, y] == 1, "MG-096 single owner");
+                if (baseline.Biomes.Types[x, y] != fewer.Biomes.Types[x, y])
+                    changed++;
+            }
+        Check(changed > land / 10, $"MG-096 regional change {changed}/{land}");
         foreach (int threads in new[] { 2, 4, 0 })
             Check(pixels.SequenceEqual(TerrainPalette.RenderBiomes(NaturalTerrain.Generate(world, threads, 13))), "MG-042 replay");
     }

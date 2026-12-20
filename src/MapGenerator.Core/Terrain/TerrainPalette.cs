@@ -167,12 +167,26 @@ public static class TerrainPalette
             {
                 int i = 3 * grid.Index(x, y);
                 int color = BiomeColors[terrain.Rivers.Footprint[x, y] == 0 ? types[x, y] : 0];
+                byte owner = terrain.Biomes.Regions[x, y];
+                if (owner != 0 && terrain.Rivers.Footprint[x, y] == 0)
+                {
+                    bool left = x > 0 && DifferentRegion(x - 1, y, owner);
+                    bool above = y > 0 && DifferentRegion(x, y - 1, owner);
+                    if (left || above)
+                        color = 0x493c42;
+                }
                 pixels[i] = (byte)(color >> 16);
                 pixels[i + 1] = (byte)((color >> 8) & 255);
                 pixels[i + 2] = (byte)(color & 255);
             }
         }
         return pixels;
+
+        bool DifferentRegion(int x, int y, byte owner)
+        {
+            byte neighbor = terrain.Biomes.Regions[x, y];
+            return neighbor != 0 && neighbor != owner && terrain.Rivers.Footprint[x, y] == 0;
+        }
     }
 
     private static void WriteColor(Span<byte> output, double level, double shade, (double Height, int Color)[] stops)

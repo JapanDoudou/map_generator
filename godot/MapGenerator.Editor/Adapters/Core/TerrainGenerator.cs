@@ -68,7 +68,7 @@ public sealed class TerrainGenerator : IMapGenerator
             {
                 int i = y * request.Side + x;
                 readings[i] = new(terrain.Climate.TemperatureC[x, y], terrain.Climate.Humidity[x, y], terrain.Climate.Forest[x, y],
-                    terrain.Rivers.Footprint[x, y] == 0 ? names[terrain.Biomes.Types[x, y]] : null);
+                    terrain.Rivers.Footprint[x, y] == 0 ? names[terrain.Biomes.Types[x, y]] : null, terrain.Biomes.Regions[x, y]);
                 discharge[i] = terrain.Runoff.Discharge[x, y];
                 widths[i] = (sbyte)terrain.Rivers.Width[x, y];
                 if (widths[i] == 0)

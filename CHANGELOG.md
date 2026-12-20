@@ -4,6 +4,8 @@
 
 ### Corrections
 
+- MG-096 — Le biome dominant de chaque région de Voronoï influence les transitions. Atlas montre les limites et le numéro des régions.
+
 - MG-090 — Atlas permet de réduire les longs alignements des fleuves sur la grille en réglant leur sinuosité.
 
 - MG-088 — Les continents suivent un bruit mondial et forment des détroits irréguliers avec des surfaces variées.

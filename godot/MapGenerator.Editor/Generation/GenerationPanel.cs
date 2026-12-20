@@ -146,7 +146,7 @@ public partial class GenerationPanel : HBoxContainer
         {
             1 => (views.Temperature, "Bleu  −25 °C    ·    Rouge  40 °C"),
             2 => (views.Humidity, "Ocre  0 %    ·    Bleu  100 %"),
-            4 => (views.Biomes, $"{views.BiomeCount} biomes  ·  Survolez les terres"),
+            4 => (views.Biomes, BiomeLegend(frame.Request.Biomes, views.BiomeCount)),
             _ => (views.Forest, "Sable  0 %    ·    Vert  100 %")
         };
         var models = settings.GetNode<OptionButton>("%Model");
@@ -156,6 +156,14 @@ public partial class GenerationPanel : HBoxContainer
         compare.Text = active ? "Revenir au climat actuel" : "Voir le climat précédent";
         Inspect($"Climat · {model}  ·  Survolez la carte pour lire les valeurs");
         view.ShowMap(frame, colors);
+    }
+
+    private static string BiomeLegend(BiomeRequest? request, int count)
+    {
+        if (request == null)
+            return $"{count} biomes";
+        string nuclei = request.Regions == 1 ? "1 noyau" : $"{request.Regions} noyaux";
+        return $"{count} biomes  ·  {nuclei} de Voronoï";
     }
 
     private void Switch(bool active)

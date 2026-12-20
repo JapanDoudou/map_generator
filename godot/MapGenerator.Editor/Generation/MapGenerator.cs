@@ -27,7 +27,7 @@ public sealed record ClimateRequest(
     int TransportTiles,
     int LatitudeInfluence);
 
-public readonly record struct ClimateReading(short TemperatureC, byte Humidity, byte Forest, string? Biome = null);
+public readonly record struct ClimateReading(short TemperatureC, byte Humidity, byte Forest, string? Biome = null, byte BiomeRegion = 0);
 
 public sealed record ClimateViews(byte[] Temperature, byte[] Humidity, byte[] Forest, byte[] Biomes, int BiomeCount);
 
@@ -73,8 +73,8 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
             text += $"  ·  Aval {next % side}, {next / side}";
         if (Climate?[index] is { } climate)
             text += $"  ·  {climate.TemperatureC} °C  ·  Humidité {climate.Humidity} %  ·  Forêt {climate.Forest} %";
-        if (Climate?[index].Biome is { } biome)
-            text += $"  ·  Biome {biome}";
+        if (Climate?[index] is { Biome: not null } reading)
+            text += $"  ·  Biome {reading.Biome}  ·  Région {reading.BiomeRegion}";
         if (Discharge != null)
         {
             string label = Sources?[index] == true ? "Source  ·  " : "";

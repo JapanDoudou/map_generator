@@ -222,9 +222,26 @@ func _initialize():
     assert(controls.find_child("ClimateLegend").text.contains("3 biomes"))
     view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
     assert(readout.text.contains("Biome"))
+    assert(readout.text.contains("Région"), "MG-096 region")
+    var biomes := pixels(view)
+    display.select(1)
+    display.item_selected.emit(1)
+    var temperature := pixels(view)
+    controls.find_child("BiomeRegions").value = 64
+    display.select(4)
+    display.item_selected.emit(4)
+    generate.pressed.emit()
+    while generate.disabled:
+        await process_frame
+    assert(controls.find_child("ClimateLegend").text.contains("64 noyaux"))
+    assert(pixels(view) != biomes)
+    compare.button_pressed = true
+    assert(pixels(view) == biomes)
+    compare.button_pressed = false
     display.select(1)
     display.item_selected.emit(1)
     var first := pixels(view)
+    assert(first == temperature)
     view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
     var reading := readout.text
     editor.find_child("More").pressed.emit()
