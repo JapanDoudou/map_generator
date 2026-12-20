@@ -153,6 +153,260 @@ value = 75000.0
 suffix = "tuiles"
 tooltip_text = "Ajustée automatiquement à la taille et au nombre de continents"
 
+[node name="Connections" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+
+[node name="Title" type="Label" parent="Connections"]
+text = "Connexions entre continents"
+
+[node name="ConnectionPreset" type="OptionButton" parent="Connections"]
+unique_name_in_owner = true
+item_count = 3
+selected = 0
+popup/item_0/text = "Isolés"
+popup/item_0/id = 0
+popup/item_1/text = "Partiellement connectés"
+popup/item_1/id = 1
+popup/item_2/text = "Interconnectés"
+popup/item_2/id = 2
+tooltip_text = "Le mode partiel isole le dernier continent. Le mode interconnecté impose une chaîne entre voisins de numéro. Changer de mode réinitialise les exceptions."
+
+[node name="ConnectionSummary" type="Label" parent="Connections"]
+unique_name_in_owner = true
+theme_type_variation = &"Caption"
+autowrap_mode = 3
+tooltip_text = "Règles de la dernière génération. Toutes les autres paires sont interdites. Les ponts physiques restent à tracer."
+
+[node name="ConnectionAdvanced" type="Button" parent="Connections"]
+unique_name_in_owner = true
+theme_type_variation = &"Link"
+custom_minimum_size = Vector2(0,26)
+text = "+   Paramètres avancés des connexions"
+alignment = 0
+toggle_mode = true
+
+[node name="ConnectionOptions" type="VBoxContainer" parent="Connections"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Help" type="Label" parent="Connections/ConnectionOptions"]
+theme_type_variation = &"Caption"
+autowrap_mode = 3
+text = "Survolez la carte pour lire les numéros. En mode partiel, le dernier continent reste isolé."
+
+[node name="Pairs" type="VBoxContainer" parent="Connections/ConnectionOptions"]
+unique_name_in_owner = true
+
+[node name="Pair12" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 1
+metadata/second = 2
+item_count = 4
+selected = 0
+popup/item_0/text = "1–2   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "1–2   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "1–2   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "1–2   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair13" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 1
+metadata/second = 3
+item_count = 4
+selected = 0
+popup/item_0/text = "1–3   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "1–3   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "1–3   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "1–3   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair23" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 2
+metadata/second = 3
+item_count = 4
+selected = 0
+popup/item_0/text = "2–3   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "2–3   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "2–3   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "2–3   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair14" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 1
+metadata/second = 4
+item_count = 4
+selected = 0
+popup/item_0/text = "1–4   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "1–4   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "1–4   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "1–4   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair24" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 2
+metadata/second = 4
+item_count = 4
+selected = 0
+popup/item_0/text = "2–4   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "2–4   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "2–4   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "2–4   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair34" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 3
+metadata/second = 4
+item_count = 4
+selected = 0
+popup/item_0/text = "3–4   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "3–4   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "3–4   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "3–4   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair15" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 1
+metadata/second = 5
+item_count = 4
+selected = 0
+popup/item_0/text = "1–5   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "1–5   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "1–5   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "1–5   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair25" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 2
+metadata/second = 5
+item_count = 4
+selected = 0
+popup/item_0/text = "2–5   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "2–5   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "2–5   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "2–5   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair35" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 3
+metadata/second = 5
+item_count = 4
+selected = 0
+popup/item_0/text = "3–5   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "3–5   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "3–5   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "3–5   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair45" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 4
+metadata/second = 5
+item_count = 4
+selected = 0
+popup/item_0/text = "4–5   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "4–5   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "4–5   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "4–5   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair16" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 1
+metadata/second = 6
+item_count = 4
+selected = 0
+popup/item_0/text = "1–6   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "1–6   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "1–6   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "1–6   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair26" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 2
+metadata/second = 6
+item_count = 4
+selected = 0
+popup/item_0/text = "2–6   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "2–6   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "2–6   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "2–6   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair36" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 3
+metadata/second = 6
+item_count = 4
+selected = 0
+popup/item_0/text = "3–6   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "3–6   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "3–6   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "3–6   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair46" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 4
+metadata/second = 6
+item_count = 4
+selected = 0
+popup/item_0/text = "4–6   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "4–6   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "4–6   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "4–6   ·   Imposée"
+popup/item_3/id = 3
+
+[node name="Pair56" type="OptionButton" parent="Connections/ConnectionOptions/Pairs"]
+metadata/first = 5
+metadata/second = 6
+item_count = 4
+selected = 0
+popup/item_0/text = "5–6   ·   Selon le préréglage"
+popup/item_0/id = 0
+popup/item_1/text = "5–6   ·   Interdite"
+popup/item_1/id = 1
+popup/item_2/text = "5–6   ·   Autorisée"
+popup/item_2/id = 2
+popup/item_3/text = "5–6   ·   Imposée"
+popup/item_3/id = 3
+
 [node name="Rule2" type="HSeparator" parent="."]
 custom_minimum_size = Vector2(0, 15)
 
@@ -882,3 +1136,4 @@ tooltip_text = "À zéro, conserver les détails isolés."
 [connection signal="toggled" from="WaterAdvanced" to="WaterOptions" method="set_visible"]
 [connection signal="toggled" from="CoastAdvanced" to="CoastOptions" method="set_visible"]
 [connection signal="toggled" from="ReliefAdvanced" to="ReliefOptions" method="set_visible"]
+[connection signal="toggled" from="Connections/ConnectionAdvanced" to="Connections/ConnectionOptions" method="set_visible"]

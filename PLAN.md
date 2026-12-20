@@ -75,6 +75,8 @@ Choisir des ouvertures plausibles sur les versants, vérifier la couverture roch
 
 ### Connexions entre continents
 
+Les [règles de MG-043](docs/adr/0023-connexions.md) sont résolues sur les identifiants du relief. Le profil v1 accepte par exemple `"connections": {"preset":"Partial","pairs":[{"first":1,"second":2,"rule":"Required"}]}` pour imposer 1–2 parmi trois continents et isoler le troisième. Les modes sont `Isolated`, `Partial` et `Connected`, les règles `Forbidden`, `Allowed` et `Required`.
+
 Chaque continent reçoit un identifiant stable dès le placement de son noyau. Son profil peut hériter des réglages globaux ou les remplacer localement. Pour les connexions, définir les voisins autorisés, la distance maximale et le nombre maximal de liaisons. Une paire peut être interdite, facultative ou obligatoire. Signaler les règles contradictoires avant le tracé.
 
 Après stabilisation des côtes, rechercher les paires de points d’accès praticables les plus proches entre rivages. Vérifier l’accord des deux profils, la pente des accès, le couloir de traversée et le raccordement aux réseaux terrestres. Réserver les deux extrémités avant de calculer les routes. Un pont éventuel occupe une couche d’ouvrage séparée, ce qui préserve les deux masses terrestres et l’eau en dessous. Le type de liaison reste configurable. Autoriser des continents isolés.

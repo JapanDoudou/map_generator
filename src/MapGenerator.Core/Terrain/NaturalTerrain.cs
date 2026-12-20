@@ -4,11 +4,12 @@ using System.Threading;
 namespace MapGenerator.Core;
 
 public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<int> Downstream, RunoffMap Runoff, RiverMap Rivers,
-    RiverCurrents Currents, ClimateMap Climate, BiomeMap Biomes)
+    RiverCurrents Currents, ClimateMap Climate, BiomeMap Biomes, ConnectionPlan Connections)
 {
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
     {
         var relief = HeightmapGenerator.Generate(profile, threads, blockSize, token);
+        var connections = profile.Connections.Resolve(relief.Land.Count);
         var water = PriorityFlood.Compute(relief.Elevation, profile.Terrain.SeaLevelMeters, token: token);
         var downstream = FlowDirections.Compute(water, profile.Seed, profile.Hydrology.MeanderPercent, token);
         var settings = profile.Hydrology;
@@ -21,7 +22,7 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
         VerifyDrainage(rivers, water, profile.Terrain.SeaLevelMeters, token);
         var currents = RiverCurrents.Compute(rivers, downstream, water.Surface, settings, token);
         var climate = ClimateGenerator.Compute(profile, final.Elevation, water, rivers.Footprint, token);
-        return new(final, water, downstream, runoff, rivers, currents, climate, BiomeGenerator.Compute(profile, climate, water, token));
+        return new(final, water, downstream, runoff, rivers, currents, climate, BiomeGenerator.Compute(profile, climate, water, token), connections);
     }
 
     private static void VerifyDrainage(RiverMap rivers, DrainageMap water, short sea, CancellationToken token)

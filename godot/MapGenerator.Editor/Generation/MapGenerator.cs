@@ -37,11 +37,16 @@ public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters
 
 public readonly record struct CurrentReading(float GradePercent, string? Label);
 
+public readonly record struct PairRequest(int First, int Second, int Rule);
+
+public sealed record ConnectionRequest(int Preset, PairRequest[] Pairs);
+
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
     double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null,
-    double? MetersPerTile = null, ClimateRequest? Climate = null, BiomeRequest? Biomes = null)
+    double? MetersPerTile = null, ClimateRequest? Climate = null, BiomeRequest? Biomes = null,
+    ConnectionRequest? Connections = null)
 {
-    internal bool SameTerrain(MapRequest other) => this == (other with { Climate = Climate, Biomes = Biomes });
+    internal bool SameTerrain(MapRequest other) => this == (other with { Climate = Climate, Biomes = Biomes, Connections = Connections });
 }
 
 // Row-major RGB8, signed meters and region identifiers. Region zero marks water.
@@ -58,6 +63,7 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
     public CurrentReading[]? Currents { get; init; }
     public ClimateViews? Views { get; init; }
     public ClimateReading[]? Climate { get; init; }
+    public string? ConnectionSummary { get; init; }
     public bool[]? Sources { get; init; }
 
     public string Inspect(int index)

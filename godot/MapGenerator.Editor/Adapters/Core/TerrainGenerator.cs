@@ -1,4 +1,6 @@
 using System.Threading;
+using System.Collections.Generic;
+using System.Linq;
 using MapGenerator.Core;
 using MapGenerator.Editor.Generation;
 
@@ -50,6 +52,15 @@ public sealed class TerrainGenerator : IMapGenerator
                 Biomes = new(biomes.Count, biomes.Count),
                 BiomeSettings = new(biomes.MinimumAreaTiles, biomes.Regions, biomes.SmoothingPasses)
             };
+        if (request.Connections is { } connections)
+            profile = profile with
+            {
+                Connections = new()
+                {
+                    Preset = (ConnectionPreset)connections.Preset,
+                    Pairs = connections.Pairs.Select(p => new ConnectionPair(p.First, p.Second, (ConnectionRule)p.Rule)).ToArray()
+                }
+            };
         var terrain = NaturalTerrain.Generate(profile, token: token);
         var map = terrain.Relief;
         var downstream = new int[profile.Grid.Count];
@@ -93,6 +104,7 @@ public sealed class TerrainGenerator : IMapGenerator
         var views = TerrainPalette.RenderClimate(terrain, token);
         return new(request, colors, heights, regions)
         {
+            ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
             Discharge = discharge,
             Sources = sources,
@@ -101,5 +113,24 @@ public sealed class TerrainGenerator : IMapGenerator
             Currents = currents,
             ChannelWidths = widths
         };
+    }
+
+    private static string Describe(ConnectionPlan plan, int count)
+    {
+        var required = new List<string>();
+        var allowed = new List<string>();
+        for (int first = 1; first < count; first++)
+            for (int second = first + 1; second <= count; second++)
+            {
+                var rule = plan[first, second];
+                if (rule != ConnectionRule.Forbidden)
+                    (rule == ConnectionRule.Required ? required : allowed).Add($"{first}–{second}");
+            }
+        var lines = new List<string>();
+        if (required.Count > 0)
+            lines.Add("Imposées · " + string.Join(", ", required));
+        if (allowed.Count > 0)
+            lines.Add("Autorisées · " + string.Join(", ", allowed));
+        return lines.Count == 0 ? "Aucune liaison" : string.Join("\n", lines);
     }
 }

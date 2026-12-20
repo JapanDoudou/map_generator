@@ -92,6 +92,7 @@ public partial class GenerationPanel : HBoxContainer
             status.Text = error switch
             {
                 ArgumentException { ParamName: nameof(WaterRequest.WaterfallPercent) } => "Seuil des cascades trop bas pour les rapides.",
+                ArgumentException { ParamName: "connections" } => error.Message.Split(" (", 2)[0],
                 ArgumentException { ParamName: "biomes" } =>
                     layers == null ? "Biomes impossibles. Réduisez le nombre ou la surface."
                         : "Biomes impossibles. Carte précédente conservée. Réduisez le nombre ou la surface.",
@@ -115,6 +116,7 @@ public partial class GenerationPanel : HBoxContainer
             previous = next.Frame with { Request = old.Request, Views = old.Views, Climate = old.Climate };
         }
         layers = next;
+        settings.GetNode<Label>("%ConnectionSummary").Text = next.Frame.ConnectionSummary ?? string.Empty;
         compare.SetPressedNoSignal(false);
         display.Disabled = next.Frame.Views == null;
         var request = layers.Frame.Request;

@@ -17,6 +17,22 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_043_connections(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, saved = Path(folder) / "in", Path(folder) / "out"
+            pair = {"first": 2, "second": 1, "rule": "Required"}
+            data = {"version": 1, "continents": {"min": 3, "max": 3},
+                    "connections": {"preset": "Partial", "pairs": [pair]}}
+            source.write_text(json.dumps(data))
+            result = self.cli("profile", source, saved)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(saved.read_text())["connections"], data["connections"])
+            pair["first"] = 3
+            source.write_text(json.dumps(data))
+            result = self.cli("profile", source, saved)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("1–3", result.stderr)
+
     def test_MG_008_effective_profile(self):
         with tempfile.TemporaryDirectory() as folder:
             source, saved, copy = (Path(folder) / name for name in ("in", "out", "copy"))

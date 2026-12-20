@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Collections.Generic;
 using Godot;
 
 namespace MapGenerator.Editor.Generation;
@@ -25,6 +26,9 @@ public partial class MapSettings : VBoxContainer
         continents.ValueChanged += OnCount;
         GetNode<Button>("%Randomize").Pressed += Randomize;
         BindFold("%CoastAdvanced");
+        BindFold("%ConnectionAdvanced");
+        GetNode<OptionButton>("%ConnectionPreset").ItemSelected += ResetPairs;
+        ShowPairs(continents.Value);
         BindFold("%ReliefAdvanced");
         BindFold("%WaterAdvanced");
         BindFold("%ClimateAdvanced");
@@ -77,7 +81,34 @@ public partial class MapSettings : VBoxContainer
     private void OnCount(double count)
     {
         GetNode<Label>("%Count").Text = count.ToString(CultureInfo.InvariantCulture);
+        ShowPairs(count);
         AdjustArea();
+    }
+
+    private void ResetPairs(long index)
+    {
+        foreach (OptionButton pair in GetNode<VBoxContainer>("%Pairs").GetChildren())
+            pair.Select(0);
+    }
+
+    private void ShowPairs(double count)
+    {
+        GetNode<Control>("%Connections").Visible = count > 1;
+        foreach (OptionButton pair in GetNode<VBoxContainer>("%Pairs").GetChildren())
+        {
+            pair.Visible = pair.GetMeta("second").AsInt32() <= count;
+            if (!pair.Visible)
+                pair.Select(0);
+        }
+    }
+
+    private ConnectionRequest ReadConnections()
+    {
+        var pairs = new List<PairRequest>();
+        foreach (OptionButton pair in GetNode<VBoxContainer>("%Pairs").GetChildren())
+            if (pair.Visible && pair.Selected > 0)
+                pairs.Add(new(pair.GetMeta("first").AsInt32(), pair.GetMeta("second").AsInt32(), pair.Selected - 1));
+        return new(GetNode<OptionButton>("%ConnectionPreset").Selected, pairs.ToArray());
     }
 
     private void AdjustArea() => area.Value = Math.Round(areaRatio * Side * Side / continents.Value);
@@ -96,7 +127,7 @@ public partial class MapSettings : VBoxContainer
                 (int)GetNode<SpinBox>("%Rapids").Value, (int)GetNode<SpinBox>("%Waterfall").Value),
             GetNode<SpinBox>("%PhysicalScale").Value, ReadClimate(),
             new((int)GetNode<SpinBox>("%BiomeCount").Value, (int)GetNode<SpinBox>("%BiomeArea").Value,
-                (int)GetNode<SpinBox>("%BiomeRegions").Value, (int)GetNode<SpinBox>("%BiomeSmoothing").Value));
+                (int)GetNode<SpinBox>("%BiomeRegions").Value, (int)GetNode<SpinBox>("%BiomeSmoothing").Value), ReadConnections());
     }
 
     private ClimateRequest ReadClimate() => new(
@@ -125,6 +156,7 @@ public partial class MapSettings : VBoxContainer
     public override void _ExitTree()
     {
         GetNode<OptionButton>("%Model").ItemSelected -= SelectModel;
+        GetNode<OptionButton>("%ConnectionPreset").ItemSelected -= ResetPairs;
         sizes.Pressed -= OnSize;
         continents.ValueChanged -= OnCount;
         GetNode<Button>("%Randomize").Pressed -= Randomize;
