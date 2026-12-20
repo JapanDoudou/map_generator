@@ -42,6 +42,8 @@ public partial class MapSettings : VBoxContainer
     private void SelectModel(long index)
     {
         GetNode<Control>("%LatitudeOptions").Visible = index != 1;
+        GetNode<Control>("%AtmosphereOptions").Visible = index == 2;
+        GetNode<Control>("%WindRow").Visible = index == 2;
         GetNode<Control>("%RegionalOptions").Visible = index == 1;
     }
 
@@ -109,7 +111,13 @@ public partial class MapSettings : VBoxContainer
         (int)GetNode<SpinBox>("%ClimateRegions").Value,
         (int)GetNode<SpinBox>("%RegionSpread").Value,
         (int)GetNode<SpinBox>("%Transition").Value,
-        (int)GetNode<SpinBox>("%Diversity").Value);
+        (int)GetNode<SpinBox>("%Diversity").Value,
+        GetNode<OptionButton>("%Wind").Selected,
+        (int)GetNode<SpinBox>("%WindStrength").Value,
+        (int)GetNode<SpinBox>("%Evaporation").Value,
+        (int)GetNode<SpinBox>("%MountainEffect").Value,
+        (int)GetNode<SpinBox>("%TransportTiles").Value,
+        (int)GetNode<SpinBox>("%LatitudeInfluence").Value);
 
     public override void _ExitTree()
     {

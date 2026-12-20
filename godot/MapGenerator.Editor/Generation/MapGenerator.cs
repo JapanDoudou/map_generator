@@ -17,7 +17,13 @@ public sealed record ClimateRequest(
     int Regions,
     int RegionSpread,
     int Transition,
-    int Diversity);
+    int Diversity,
+    int Wind,
+    int WindStrength,
+    int Evaporation,
+    int MountainEffect,
+    int TransportTiles,
+    int LatitudeInfluence);
 
 public readonly record struct ClimateReading(short TemperatureC, byte Humidity, byte Forest);
 

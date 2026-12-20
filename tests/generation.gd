@@ -90,6 +90,7 @@ func _initialize():
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".climate.png")
     var model := controls.find_child("Model") as OptionButton
+    assert(model.selected == 2)
     assert(model.item_count >= 2, "MG-093 regional model")
     model.select(1)
     model.item_selected.emit(1)
@@ -101,6 +102,15 @@ func _initialize():
         editor.find_child("Scroll").scroll_vertical = 10000
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".regional.png")
+    controls.find_child("ClimateAdvanced").button_pressed = false
+    assert(model.item_count == 3, "MG-094 atmospheric model")
+    assert(not controls.find_child("WindRow").visible)
+    model.select(2)
+    model.item_selected.emit(2)
+    assert(controls.find_child("WindRow").visible and controls.find_child("Wind").selected == 0)
+    controls.find_child("ClimateAdvanced").button_pressed = true
+    assert(controls.find_child("AtmosphereOptions").is_visible_in_tree())
+    assert(controls.find_child("LatitudeOptions").is_visible_in_tree())
     controls.find_child("ClimateAdvanced").button_pressed = false
     var water := controls.find_child("WaterOptions") as Control
     assert(water != null and not water.visible)

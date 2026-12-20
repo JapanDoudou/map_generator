@@ -15,7 +15,7 @@ public static class ClimateGenerator
         var grid = profile.Grid;
         if (grid != bed.Grid || grid != water.Surface.Grid || grid != channels.Grid)
             throw new ArgumentException("Climate layers must share the profile grid.");
-        MemoryBudget.Check(16L * grid.Count, profile.MemoryBudgetBytes);
+        MemoryBudget.Check(20L * grid.Count + 16L * Math.Max(grid.Width, grid.Height), profile.MemoryBudgetBytes);
         var dry = new Layer<int>(grid);
         for (int y = 0; y < grid.Height; y++)
         {
@@ -28,6 +28,7 @@ public static class ClimateGenerator
         var settings = profile.Climate;
         IClimateModel model = settings.Model switch
         {
+            ClimateModel.Atmospheric => new AtmosphericClimate(profile, bed, water, token),
             ClimateModel.Voronoi => new VoronoiClimate(profile),
             _ => new LatitudinalClimate(profile)
         };

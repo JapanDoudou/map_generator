@@ -4,6 +4,36 @@ using static Assertions;
 
 internal static class ClimateChecks
 {
+    private static void WindChecks()
+    {
+        var grid = new Grid(23, 23);
+        var bed = new Layer<short>(grid);
+        var rivers = new Layer<byte>(grid);
+        for (int y = 1; y < 22; y++)
+            for (int x = 1; x < 22; x++)
+                bed[x, y] = (short)(x == 11 || y == 11 ? 2300 : 10);
+        var water = PriorityFlood.Compute(bed, 0);
+        Check(new ClimateSettings().Model == ClimateModel.Atmospheric, "MG-094 default");
+        Reject<ArgumentException>(() => new WorldProfile { Climate = new(Wind: (WindDirection)4) }.Validate(), "MG-094 invalid wind");
+        foreach (var wind in Enum.GetValues<WindDirection>())
+        {
+            var profile = new WorldProfile
+            {
+                Grid = grid,
+                Climate = new ClimateSettings(Model: ClimateModel.Atmospheric, Wind: wind, LatitudeInfluence: 0, WaterReachTiles: 1)
+            };
+            var map = ClimateGenerator.Compute(profile, bed, water, rivers);
+            int dx = wind switch { WindDirection.West => 1, WindDirection.East => -1, _ => 0 };
+            int dy = wind switch { WindDirection.North => 1, WindDirection.South => -1, _ => 0 };
+            int x = dx == 0 ? 6 : 11;
+            int y = dy == 0 ? 6 : 11;
+            Check(map.Humidity[x - dx, y - dy] > map.Humidity[x + dx, y + dy] + 20, $"MG-094 shadow {wind}");
+            var still = profile with { Climate = profile.Climate with { WindStrength = 0 } };
+            var calm = ClimateGenerator.Compute(still, bed, water, rivers);
+            Check(calm.Humidity[x - dx, y - dy] == calm.Humidity[x + dx, y + dy], "MG-094 calm");
+        }
+    }
+
     internal static void Run()
     {
         var profile = ProfileJson.Read("""{"version":1,"climate":{"model":"Latitudinal"}}""");
@@ -41,6 +71,7 @@ internal static class ClimateChecks
             }
         Check(values.Count is > 2 and <= 12 && changed > 100 && displaced > 10, "MG-093 regions and transitions");
         Reject<ArgumentException>(() => Compute(regional with { Regions = 0 }), "MG-093 region limit");
+        WindChecks();
         var map = Compute(settings);
         Check(map.TemperatureC[18, 15] - map.TemperatureC[19, 15] == 12, "MG-041 summit");
         Check(map.TemperatureC[18, 0] < 0 && map.TemperatureC[18, 30] < 0, "MG-041 poles");

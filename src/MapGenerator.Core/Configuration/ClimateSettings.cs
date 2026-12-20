@@ -4,10 +4,13 @@ using System.Text.Json.Serialization;
 namespace MapGenerator.Core;
 
 [JsonConverter(typeof(JsonStringEnumConverter<ClimateModel>))]
-public enum ClimateModel { Latitudinal, Voronoi }
+public enum ClimateModel { Latitudinal, Voronoi, Atmospheric }
+
+[JsonConverter(typeof(JsonStringEnumConverter<WindDirection>))]
+public enum WindDirection { West, East, North, South }
 
 public sealed record ClimateSettings(
-    ClimateModel Model = ClimateModel.Latitudinal,
+    ClimateModel Model = ClimateModel.Atmospheric,
     int Heat = 0,
     int Moisture = 0,
     int Forest = 100,
@@ -21,7 +24,13 @@ public sealed record ClimateSettings(
     int Regions = 16,
     int RegionSpread = 35,
     int Transition = 45,
-    int Diversity = 85)
+    int Diversity = 85,
+    WindDirection Wind = WindDirection.West,
+    int WindStrength = 80,
+    int Evaporation = 90,
+    int MountainEffect = 70,
+    int TransportTiles = 180,
+    int LatitudeInfluence = 70)
 {
     internal void Validate()
     {
@@ -41,6 +50,13 @@ public sealed record ClimateSettings(
         Range(RegionSpread, 0, 100, nameof(RegionSpread));
         Range(Transition, 0, 100, nameof(Transition));
         Range(Diversity, 0, 100, nameof(Diversity));
+        if (!Enum.IsDefined(Wind))
+            throw new ArgumentOutOfRangeException(nameof(Wind));
+        Range(WindStrength, 0, 100, nameof(WindStrength));
+        Range(Evaporation, 0, 100, nameof(Evaporation));
+        Range(MountainEffect, 0, 100, nameof(MountainEffect));
+        Range(TransportTiles, 1, 4096, nameof(TransportTiles));
+        Range(LatitudeInfluence, 0, 100, nameof(LatitudeInfluence));
     }
 
     private static void Range(int value, int min, int max, string field)

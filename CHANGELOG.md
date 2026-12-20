@@ -13,6 +13,8 @@
 
 ### Ajouts
 
+- MG-094 — Le modèle atmosphérique par défaut transporte l’humidité selon le vent et assèche le versant abrité.
+
 - MG-093 — Le modèle régional de Voronoï mélange des climats locaux sur des frontières déformées par deux bruits.
 
 - MG-041 — Atlas calcule le climat latitudinal et affiche les mesures au survol.
