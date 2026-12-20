@@ -42,10 +42,12 @@ func _initialize():
     assert(readout.text.contains("Lac") and not readout.text.contains("Aval"))
     view.call("InspectAt", origin + Vector2(300.5, 300.5) * side / 1024)
     assert(readout.text.contains("Aval 299, 299"))
+    assert(readout.text.contains("Rive") and readout.text.contains("Apport local"))
     print("MG-037 OK ", readout.text)
     view.call("InspectAt", origin + Vector2(812.5, 97.5) * side / 1024)
     assert(readout.text.contains("Source") and readout.text.contains("Débit relatif 136"))
     print("MG-038 OK ", readout.text)
+    assert(readout.text.contains("Ruisseau"))
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
@@ -59,6 +61,11 @@ func _initialize():
         editor.find_child("Scroll").scroll_vertical = 10000
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".water.png")
+    assert(controls.find_child("RiverThreshold").value == 512)
+    assert(controls.find_child("RiverWidth").value == 5 and controls.find_child("BedDepth").value == 2)
+    controls.find_child("RiverThreshold").value = 1
+    controls.find_child("RiverWidth").value = 3
+    controls.find_child("BedDepth").value = 6
     controls.find_child("Basin").value = 5000
     controls.find_child("SourceHeight").value = 9000
     controls.find_child("Rain").value = 2
@@ -107,6 +114,8 @@ func _initialize():
     view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
     assert(readout.text.contains("Source"))
     print("MG-089 OK ", readout.text)
+    assert(readout.text.contains("Rivière") and readout.text.contains("3 tuiles") and readout.text.contains("1757 m"))
+    print("MG-039 OK ", readout.text)
     controls.find_child("Area").value = 4000000
     generate.pressed.emit()
     while generate.disabled:

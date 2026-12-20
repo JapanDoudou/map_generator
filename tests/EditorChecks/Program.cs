@@ -52,7 +52,7 @@ for (int i = 0; i < map.Downstream.Length; i++)
     else
         contributing++;
     if (map.Sources[i] && (map.Heights[i] < 800 || map.Discharge[i] < 128 || map.Colors[i * 3 + 2] != 255))
-        throw new InvalidOperationException("MG-038 source thresholds and marker");
+        throw new InvalidOperationException($"MG-038 source thresholds and marker {i} {map.Heights[i]} {map.Discharge[i]} {map.Colors[i * 3 + 2]}");
 }
 if (received != contributing)
     throw new InvalidOperationException("MG-038 water balance");

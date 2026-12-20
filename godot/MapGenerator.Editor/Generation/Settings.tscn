@@ -255,6 +255,40 @@ value = 1.0
 suffix = "u."
 tooltip_text = "Apport uniforme au débit relatif. Zéro assèche les cours d’eau."
 
+[node name="RiverLabel" type="Label" parent="WaterOptions"]
+text = "Débit minimal d’une rivière"
+
+[node name="RiverThreshold" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 1000000000.0
+value = 512.0
+suffix = "u."
+tooltip_text = "Sous ce débit, le cours d’eau reste un ruisseau d’une tuile."
+
+[node name="WidthLabel" type="Label" parent="WaterOptions"]
+text = "Largeur maximale des rivières"
+
+[node name="RiverWidth" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+min_value = 3.0
+max_value = 15.0
+step = 2.0
+value = 5.0
+suffix = "tuiles"
+tooltip_text = "Diamètre impair, centré sur le lit."
+
+[node name="DepthLabel" type="Label" parent="WaterOptions"]
+text = "Creusement du lit"
+
+[node name="BedDepth" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 100.0
+value = 2.0
+suffix = "m"
+tooltip_text = "Profondeur cible. Le générateur ajuste le fond aux cols et au littoral."
+
 [connection signal="toggled" from="WaterAdvanced" to="WaterOptions" method="set_visible"]
 [connection signal="toggled" from="CoastAdvanced" to="CoastOptions" method="set_visible"]
 [connection signal="toggled" from="ReliefAdvanced" to="ReliefOptions" method="set_visible"]

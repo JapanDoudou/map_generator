@@ -1,8 +1,9 @@
+using System;
 using System.Threading;
 
 namespace MapGenerator.Core;
 
-public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<int> Downstream, RunoffMap Runoff)
+public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<int> Downstream, RunoffMap Runoff, RiverMap Rivers)
 {
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
     {
@@ -12,6 +13,32 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
         var settings = profile.Hydrology;
         var runoff = Core.Runoff.Compute(downstream, relief.Elevation, profile.Terrain.SeaLevelMeters,
             settings.MinimumBasinTiles, settings.MinimumHeightMeters, uniformRainfall: (ushort)settings.Rainfall, token: token);
-        return new(relief, water, downstream, runoff);
+        var rivers = RiverCarver.Carve(relief, downstream, runoff, settings, profile.Terrain.SeaLevelMeters, token);
+        var final = relief with { Elevation = rivers.Bed };
+        if (LandComponents.Count(final.Elevation, profile.Terrain, token) != new LandCount(relief.Land.Count, 0))
+            throw new InvalidOperationException("Rivers: incision changed the continental count.");
+        VerifyDrainage(rivers, water, profile.Terrain.SeaLevelMeters, token);
+        return new(final, water, downstream, runoff, rivers);
+    }
+
+    private static void VerifyDrainage(RiverMap rivers, DrainageMap water, short sea, CancellationToken token)
+    {
+        // Routing follows the free surface of filled channels, not the excavated bottom.
+        var grid = rivers.Bed.Grid;
+        var filled = new Layer<short>(grid);
+        for (int y = 0; y < grid.Height; y++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (int x = 0; x < grid.Width; x++)
+                filled[x, y] = rivers.Footprint[x, y] == 0 ? rivers.Bed[x, y] : water.Surface[x, y];
+        }
+        var drainage = PriorityFlood.Compute(filled, sea, token: token);
+        for (int y = 0; y < grid.Height; y++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (int x = 0; x < grid.Width; x++)
+                if (drainage.Surface[x, y] != water.Surface[x, y] || drainage.Kind[x, y] != water.Kind[x, y])
+                    throw new InvalidOperationException($"Rivers: drainage changed at ({x},{y}).");
+        }
     }
 }

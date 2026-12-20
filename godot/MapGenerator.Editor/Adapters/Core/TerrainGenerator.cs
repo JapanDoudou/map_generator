@@ -13,7 +13,8 @@ public sealed class TerrainGenerator : IMapGenerator
             Grid = new(request.Side, request.Side),
             Seed = request.Seed,
             Hydrology = request.Water is { } water
-                ? new(water.MinimumBasinTiles, water.MinimumHeightMeters, water.Rainfall)
+                ? new(water.MinimumBasinTiles, water.MinimumHeightMeters, water.Rainfall,
+                    water.RiverDischarge, water.MaximumWidthTiles, water.BedDepthMeters)
                 : new(),
             Continents = new(request.Continents, request.Continents),
             Terrain = new(request.MinimumArea, request.SeaGap, MinimumMeters: request.MinimumMeters,
@@ -23,6 +24,7 @@ public sealed class TerrainGenerator : IMapGenerator
         var map = terrain.Relief;
         var downstream = new int[profile.Grid.Count];
         var discharge = new long[profile.Grid.Count];
+        var widths = new sbyte[profile.Grid.Count];
         var sources = new bool[profile.Grid.Count];
         var heights = new short[profile.Grid.Count];
         var regions = new int[profile.Grid.Count];
@@ -33,6 +35,9 @@ public sealed class TerrainGenerator : IMapGenerator
             {
                 int i = y * request.Side + x;
                 discharge[i] = terrain.Runoff.Discharge[x, y];
+                widths[i] = (sbyte)terrain.Rivers.Width[x, y];
+                if (widths[i] == 0)
+                    widths[i] = (sbyte)-terrain.Rivers.Footprint[x, y];
                 sources[i] = terrain.Runoff.Sources[x, y] != 0;
                 heights[i] = map.Elevation[x, y];
                 regions[i] = map.Land.Regions[x, y];
@@ -40,6 +45,12 @@ public sealed class TerrainGenerator : IMapGenerator
             }
         }
         var colors = TerrainPalette.RenderNatural(terrain, profile.Terrain, token);
-        return new(request, colors, heights, regions) { Downstream = downstream, Discharge = discharge, Sources = sources };
+        return new(request, colors, heights, regions)
+        {
+            Downstream = downstream,
+            Discharge = discharge,
+            Sources = sources,
+            ChannelWidths = widths
+        };
     }
 }

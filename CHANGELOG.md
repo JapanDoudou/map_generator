@@ -11,6 +11,8 @@
 
 ### Ajouts
 
+- MG-039 — Les ruisseaux rejoignent les rivières et les exutoires. Atlas règle leur seuil de débit, leur largeur et le creusement des lits.
+
 - MG-089 — Atlas et les profils permettent de régler la pluie, le bassin minimal et l’altitude des sources.
 
 - MG-038 — La carte de relief indique les sources en altitude et le survol affiche le débit relatif cumulé.

@@ -2,7 +2,8 @@ using System.Threading;
 
 namespace MapGenerator.Editor.Generation;
 
-public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters, int Rainfall);
+public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters, int Rainfall,
+    int RiverDischarge, int MaximumWidthTiles, int BedDepthMeters);
 
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
     double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null);
@@ -16,6 +17,8 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
     public int[]? Downstream { get; init; }
 
     public long[]? Discharge { get; init; }
+    // Signed diameter in tiles. Negative values mark banks, zero is outside the channel.
+    public sbyte[]? ChannelWidths { get; init; }
     public bool[]? Sources { get; init; }
 
     public string Inspect(int index)
@@ -32,7 +35,12 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
         if (Discharge != null)
         {
             string label = Sources?[index] == true ? "Source  ·  " : "";
+            int width = ChannelWidths?[index] ?? 0;
+            if (width < 0)
+                return text + $"\nRive  ·  Apport local {Discharge[index]}  ·  Rivière {-width} tuiles";
             text += $"\n{label}Débit relatif {Discharge[index]}";
+            if (width > 0)
+                text += width == 1 ? "  ·  Ruisseau" : $"  ·  Rivière {width} tuiles";
         }
         return text;
     }
