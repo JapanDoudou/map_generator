@@ -79,6 +79,8 @@ Les [règles de MG-043](docs/adr/0023-connexions.md) sont résolues sur les iden
 
 Chaque continent reçoit un identifiant stable dès le placement de son noyau. Son profil peut hériter des réglages globaux ou les remplacer localement. Pour les connexions, définir les voisins autorisés, la distance maximale et le nombre maximal de liaisons. Une paire peut être interdite, facultative ou obligatoire. Signaler les règles contradictoires avant le tracé.
 
+Les [ponts du profil v1](docs/adr/0024-ponts.md) utilisent `bridges.maximumSpanTiles` et `bridges.maximumRiseMeters`. La vue Réseau superpose les ouvrages au relief.
+
 Après stabilisation des côtes, rechercher les paires de points d’accès praticables les plus proches entre rivages. Vérifier l’accord des deux profils, la pente des accès, le couloir de traversée et le raccordement aux réseaux terrestres. Réserver les deux extrémités avant de calculer les routes. Un pont éventuel occupe une couche d’ouvrage séparée, ce qui préserve les deux masses terrestres et l’eau en dessous. Le type de liaison reste configurable. Autoriser des continents isolés.
 
 ## 5. Relier les villes — premier problème à prototyper

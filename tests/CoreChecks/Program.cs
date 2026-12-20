@@ -1,3 +1,4 @@
+BridgeChecks.Run();
 ConnectionChecks.Run();
 BiomeChecks.Run();
 ClimateChecks.Run();

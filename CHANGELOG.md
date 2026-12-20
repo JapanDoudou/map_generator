@@ -17,6 +17,8 @@
 
 ### Ajouts
 
+- MG-044 — La vue Réseau et la CLI montrent les ponts entre continents. Atlas règle leur portée et le dénivelé des accès.
+
 - MG-043 — Atlas et les profils proposent trois modes de connexion et des exceptions par paire de continents. Atlas affiche les règles après génération.
 
 - MG-098 — Atlas démarre en QHD (2560 × 1440) avec la même grille de départ.

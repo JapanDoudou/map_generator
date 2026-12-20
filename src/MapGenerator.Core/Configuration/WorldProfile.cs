@@ -23,6 +23,7 @@ public sealed record WorldProfile
     public TerrainSettings Terrain { get; init; } = new();
     public ClimateSettings Climate { get; init; } = new();
     public HydrologySettings Hydrology { get; init; } = new();
+    public BridgeSettings Bridges { get; init; } = new();
     public ConnectionSettings Connections { get; init; } = new();
     public CountRange Continents { get; init; } = new(1, 1);
     public BiomeSettings BiomeSettings { get; init; } = new();
@@ -55,6 +56,8 @@ public sealed record WorldProfile
         Climate.Validate();
         Continents.Validate(nameof(Continents), 1);
         ArgumentNullException.ThrowIfNull(Connections);
+        ArgumentNullException.ThrowIfNull(Bridges);
+        Bridges.Validate();
         Connections.Resolve(Continents.Min);
         Biomes.Validate(nameof(Biomes), 2);
         ArgumentNullException.ThrowIfNull(BiomeSettings);

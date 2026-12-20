@@ -42,6 +42,7 @@ public sealed class TerrainGenerator : IMapGenerator
                     water.RiverDischarge, water.MaximumWidthTiles, water.BedDepthMeters, water.MeanderPercent,
                     water.GradeDistanceTiles, water.RapidsPercent, water.WaterfallPercent)
                 : new(),
+            Bridges = request.Bridges is { } bridge ? new(bridge.MaximumSpanTiles, bridge.MaximumRiseMeters) : new(),
             Continents = new(request.Continents, request.Continents),
             Terrain = new(request.MinimumArea, request.SeaGap, MinimumMeters: request.MinimumMeters,
                 MaximumMeters: request.MaximumMeters, CoastRoughness: request.CoastRoughness, MountainStrength: request.MountainStrength)
@@ -104,6 +105,7 @@ public sealed class TerrainGenerator : IMapGenerator
         var views = TerrainPalette.RenderClimate(terrain, token);
         return new(request, colors, heights, regions)
         {
+            Network = RenderNetwork(terrain, colors, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
             Discharge = discharge,
@@ -113,6 +115,19 @@ public sealed class TerrainGenerator : IMapGenerator
             Currents = currents,
             ChannelWidths = widths
         };
+    }
+
+    private static NetworkView RenderNetwork(NaturalTerrain terrain, byte[] colors, CancellationToken token)
+    {
+        var labels = new Dictionary<int, string>();
+        var grid = terrain.Relief.Elevation.Grid;
+        foreach (var bridge in terrain.Bridges)
+        {
+            string label = $"Pont {bridge.First}–{bridge.Second}";
+            foreach (var point in bridge.Axis)
+                labels.Add(point.Y * grid.Width + point.X, label);
+        }
+        return new(NetworkPalette.Render(terrain, colors, token), terrain.Bridges.Count, labels);
     }
 
     private static string Describe(ConnectionPlan plan, int count)

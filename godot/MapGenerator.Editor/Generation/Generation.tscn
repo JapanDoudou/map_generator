@@ -80,6 +80,28 @@ text = "Continents"
 toggle_mode = true
 button_group = SubResource("Layers")
 
+[node name="Network" type="Button" parent="Stage/Layers/Row"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+custom_minimum_size = Vector2(83,34)
+text = "Réseau"
+toggle_mode = true
+disabled = true
+button_group = SubResource("Layers")
+
+[node name="NetworkKey" type="PanelContainer" parent="Stage"]
+unique_name_in_owner = true
+theme_type_variation = &"Overlay"
+visible = false
+offset_left = 22.0
+offset_top = 72.0
+mouse_filter = 2
+
+[node name="NetworkLegend" type="Label" parent="Stage/NetworkKey"]
+unique_name_in_owner = true
+theme_type_variation = &"Readout"
+mouse_filter = 2
+
 [node name="Readout" type="PanelContainer" parent="Stage"]
 theme_type_variation = &"Overlay"
 anchor_top = 1.0

@@ -20,6 +20,8 @@ internal sealed record MapLayers(MapFrame Frame, byte[] Altitude, byte[] Regions
             throw new ArgumentException("Dimensions incompatibles pour les courants.");
         if (frame.Climate != null && frame.Climate.Length != count)
             throw new ArgumentException("Dimensions incompatibles pour le climat.");
+        if (frame.Network != null && frame.Network.Colors.Length != frame.Colors.Length)
+            throw new ArgumentException("Dimensions incompatibles pour le réseau.");
         if (frame.Views is { } views)
         {
             int length = frame.Colors.Length;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 
 namespace MapGenerator.Editor.Generation;
@@ -39,14 +40,18 @@ public readonly record struct CurrentReading(float GradePercent, string? Label);
 
 public readonly record struct PairRequest(int First, int Second, int Rule);
 
+public sealed record BridgeRequest(int MaximumSpanTiles, int MaximumRiseMeters);
+
+public sealed record NetworkView(byte[] Colors, int BridgeCount, IReadOnlyDictionary<int, string> Labels);
+
 public sealed record ConnectionRequest(int Preset, PairRequest[] Pairs);
 
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
     double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null,
     double? MetersPerTile = null, ClimateRequest? Climate = null, BiomeRequest? Biomes = null,
-    ConnectionRequest? Connections = null)
+    ConnectionRequest? Connections = null, BridgeRequest? Bridges = null)
 {
-    internal bool SameTerrain(MapRequest other) => this == (other with { Climate = Climate, Biomes = Biomes, Connections = Connections });
+    internal bool SameTerrain(MapRequest other) => this == (other with { Climate = Climate, Biomes = Biomes, Connections = Connections, Bridges = Bridges });
 }
 
 // Row-major RGB8, signed meters and region identifiers. Region zero marks water.
@@ -63,6 +68,7 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
     public CurrentReading[]? Currents { get; init; }
     public ClimateViews? Views { get; init; }
     public ClimateReading[]? Climate { get; init; }
+    public NetworkView? Network { get; init; }
     public string? ConnectionSummary { get; init; }
     public bool[]? Sources { get; init; }
 
@@ -75,6 +81,8 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
         if (next == Lake)
             place = "Lac";
         string text = $"X {index % side}  Y {index / side}  ·  {place}  ·  {Heights[index]} m";
+        if (Network != null && Network.Labels.TryGetValue(index, out string? feature))
+            text += $"  ·  {feature}";
         if (next is >= 0)
             text += $"  ·  Aval {next % side}, {next / side}";
         if (Climate?[index] is { } climate)

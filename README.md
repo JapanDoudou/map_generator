@@ -13,7 +13,7 @@ Atlas démarre en fenêtre **QHD (2560 × 1440)**. Pour changer la résolution d
 Le démarrage génère la carte du [profil 1 024](profiles/terrain-1024.json). Choisir le format, la graine, le nombre de continents et la force du relief. **Hasard** tire une autre graine. **Générer la carte** applique les réglages. Une annulation ou un profil impossible conserve la dernière carte valide.
 
 - Dans **Continents**, ouvrir les paramètres avancés pour la découpe des côtes, le bras de mer et la surface minimale. Changer la taille ou le nombre de continents recalcule la surface minimale proportionnellement à la place disponible par continent. Ajuster ensuite sa valeur si nécessaire.
-- À partir de deux continents, choisir **Connexions entre continents**. **Isolés** interdit les liaisons par défaut. **Partiellement connectés** autorise les paires sauf celles du dernier continent, qui reste isolé. **Interconnectés** impose les liaisons 1–2, 2–3 et suivantes, et autorise les autres. Dans les paramètres avancés, préciser les exceptions par paire. Changer de préréglage les efface. Après **Générer la carte**, le bilan liste les liaisons imposées et autorisées. Les ponts physiques viendront avec MG-044.
+- À partir de deux continents, choisir **Connexions entre continents**. **Isolés** interdit les liaisons par défaut. **Partiellement connectés** autorise les paires sauf celles du dernier continent, qui reste isolé. **Interconnectés** impose les liaisons 1–2, 2–3 et suivantes, et autorise les autres. Dans les paramètres avancés, préciser les exceptions par paire. Changer de préréglage les efface. Après **Générer la carte**, le bilan liste les liaisons imposées et autorisées. Choisir **Réseau** en haut de la carte pour voir les ponts dorés et leurs deux accès blancs. Les paramètres avancés des connexions règlent la portée en tuiles et le dénivelé maximal des accès en mètres. En mode partiel, imposer 1–2 sur la graine 77 à trois continents pour tester une traversée.
 - Dans **Relief**, ouvrir les paramètres avancés pour les limites d’altitude et de profondeur. Le curseur principal renforce les chaînes de montagnes.
 - Passer de **Relief** à **Altitude** ou **Continents** sans recalcul. Survoler une tuile pour lire son altitude, utiliser la molette ou les boutons pour zoomer, glisser pour se déplacer et cliquer sur le pourcentage pour recentrer.
 
@@ -123,6 +123,7 @@ Depuis la racine, avec ImageMagick pour les deux conversions PNG, lancer
 dotnet run --project src/MapGenerator.Cli -- terrain profiles/terrain-1024.json terrain
 magick terrain.ppm -strip terrain.png
 magick terrain.pgm -strip -depth 16 altitude.png
+magick terrain.network.ppm -strip reseau.png
 ```
 
 La commande remplace les fichiers du préfixe indiqué. Le PGM encode les mètres signés décalés de 32 768 en entiers non signés sur 16 bits, octet fort en premier. Soustraire 32 768 à la valeur brute du PGM ou du PNG gris. La terre commence strictement au-dessus du niveau marin. Ces diagnostics sont distincts du format de livraison F13.

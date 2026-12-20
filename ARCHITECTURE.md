@@ -1,6 +1,6 @@
 # Naviguer dans le générateur
 
-État après [MG-096](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [MG-044](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 
@@ -20,6 +20,7 @@
 | Océan, lacs, cuvettes, directions, débits, sources, lits et courants | [Hydrologie](src/MapGenerator.Core/Hydrology/) | [Drainage](tests/CoreChecks/Hydrology/) |
 | Climat, humidité, potentiel forestier et [biomes](docs/adr/0021-biomes.md) | [Climat](src/MapGenerator.Core/Climate/) | [Climat](tests/CoreChecks/Climate/) |
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
+| Accès côtiers, ponts et vue Réseau | [Ponts](src/MapGenerator.Core/Roads/BridgePlanner.cs), [Palette](src/MapGenerator.Core/Terrain/NetworkPalette.cs) | [Traversées](tests/CoreChecks/Roads/BridgeChecks.cs), [Atlas](tests/bridges.gd) |
 | Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |
 | Coûts, accès, franchissements et largeur | [Routing](src/MapGenerator.Core/Roads/Routing/), [Geometry](src/MapGenerator.Core/Roads/Geometry/) | [Tracés](tests/CoreChecks/Roads/RouteChecks.cs) |
 | Paires, sélection, repli et usure | [Network](src/MapGenerator.Core/Roads/Network/), [RoadWear](src/MapGenerator.Core/Roads/RoadWear.cs) | [Réseau](tests/CoreChecks/Roads/NetworkChecks.cs) |

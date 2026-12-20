@@ -17,6 +17,18 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_044_bridges(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, prefix = Path(folder) / "in", Path(folder) / "tile"
+            data = json.loads(Path("profiles/terrain-1024.json").read_text())
+            data.update(grid={"width": 512, "height": 512}, connections={"preset": "Partial"})
+            data["terrain"]["minimumArea"] = 18750
+            source.write_text(json.dumps(data))
+            result = self.cli("terrain", source, prefix)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("bridges=1", result.stdout)
+            self.assertIn(bytes.fromhex("ffb64b"), prefix.with_suffix(".network.ppm").read_bytes())
+
     def test_MG_043_connections(self):
         with tempfile.TemporaryDirectory() as folder:
             source, saved = Path(folder) / "in", Path(folder) / "out"

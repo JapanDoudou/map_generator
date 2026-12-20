@@ -7,12 +7,12 @@ internal static class TerrainPreview
     internal static void Save(NaturalTerrain terrain, TerrainSettings settings, string prefix)
     {
         var climate = TerrainPalette.RenderClimate(terrain);
-        SaveClimate("temperature", climate.Temperature);
-        SaveClimate("humidity", climate.Humidity);
-        SaveClimate("forest", climate.Forest);
-        SaveClimate("biomes", TerrainPalette.RenderBiomes(terrain));
+        SaveLayer("temperature", climate.Temperature);
+        SaveLayer("humidity", climate.Humidity);
+        SaveLayer("forest", climate.Forest);
+        SaveLayer("biomes", TerrainPalette.RenderBiomes(terrain));
 
-        void SaveClimate(string layer, byte[] pixels)
+        void SaveLayer(string layer, byte[] pixels)
         {
             var size = terrain.Relief.Elevation.Grid;
             using var file = new BinaryWriter(File.Create($"{prefix}.{layer}.ppm"));
@@ -26,7 +26,9 @@ internal static class TerrainPreview
         using var altitude = new BinaryWriter(File.Create(prefix + ".pgm"));
         colors.Write(Encoding.ASCII.GetBytes($"P6\n{grid.Width} {grid.Height}\n255\n"));
         altitude.Write(Encoding.ASCII.GetBytes($"P5\n{grid.Width} {grid.Height}\n65535\n"));
-        colors.Write(TerrainPalette.RenderNatural(terrain, settings));
+        var natural = TerrainPalette.RenderNatural(terrain, settings);
+        colors.Write(natural);
+        SaveLayer("network", NetworkPalette.Render(terrain, natural));
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
             {

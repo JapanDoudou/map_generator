@@ -127,7 +127,8 @@ public partial class MapSettings : VBoxContainer
                 (int)GetNode<SpinBox>("%Rapids").Value, (int)GetNode<SpinBox>("%Waterfall").Value),
             GetNode<SpinBox>("%PhysicalScale").Value, ReadClimate(),
             new((int)GetNode<SpinBox>("%BiomeCount").Value, (int)GetNode<SpinBox>("%BiomeArea").Value,
-                (int)GetNode<SpinBox>("%BiomeRegions").Value, (int)GetNode<SpinBox>("%BiomeSmoothing").Value), ReadConnections());
+                (int)GetNode<SpinBox>("%BiomeRegions").Value, (int)GetNode<SpinBox>("%BiomeSmoothing").Value), ReadConnections(),
+            new((int)GetNode<SpinBox>("%BridgeSpan").Value, (int)GetNode<SpinBox>("%BridgeRise").Value));
     }
 
     private ClimateRequest ReadClimate() => new(

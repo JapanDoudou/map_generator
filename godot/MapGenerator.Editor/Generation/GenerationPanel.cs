@@ -16,6 +16,7 @@ public partial class GenerationPanel : HBoxContainer
     private Button generate = null!;
     private Button cancel = null!;
     private Button altitude = null!;
+    private Button network = null!;
     private Button regions = null!;
     private CancellationTokenSource? cancellation;
     private Task<MapLayers>? pending;
@@ -33,6 +34,8 @@ public partial class GenerationPanel : HBoxContainer
         generate = GetNode<Button>("%Generate");
         cancel = GetNode<Button>("%Cancel");
         altitude = GetNode<Button>("%Altitude");
+        network = GetNode<Button>("%Network");
+        network.Toggled += Switch;
         regions = GetNode<Button>("%Regions");
         display = settings.GetNode<OptionButton>("%ClimateView");
         compare = settings.GetNode<Button>("%PreviousClimate");
@@ -116,6 +119,9 @@ public partial class GenerationPanel : HBoxContainer
             previous = next.Frame with { Request = old.Request, Views = old.Views, Climate = old.Climate };
         }
         layers = next;
+        network.Disabled = next.Frame.Network == null;
+        if (network.Disabled && network.ButtonPressed)
+            GetNode<Button>("%Relief").ButtonPressed = true;
         settings.GetNode<Label>("%ConnectionSummary").Text = next.Frame.ConnectionSummary ?? string.Empty;
         compare.SetPressedNoSignal(false);
         display.Disabled = next.Frame.Views == null;
@@ -136,6 +142,7 @@ public partial class GenerationPanel : HBoxContainer
             GetNode<Button>("%Relief").ButtonPressed = true;
             return;
         }
+        GetNode<Control>("%NetworkKey").Visible = false;
         altitude.ButtonGroup.GetPressedButton()?.SetPressedNoSignal(false);
         compare.Disabled = previous == null;
         Compare(compare.ButtonPressed);
@@ -185,7 +192,21 @@ public partial class GenerationPanel : HBoxContainer
             colors = layers.Altitude;
         if (regions.ButtonPressed)
             colors = layers.Regions;
+        GetNode<Control>("%NetworkKey").Visible = network.ButtonPressed;
+        if (network.ButtonPressed && layers.Frame.Network is { } overlay)
+        {
+            colors = overlay.Colors;
+            GetNode<Label>("%NetworkLegend").Text = NetworkLegend(overlay);
+        }
         view.ShowMap(layers.Frame, colors);
+    }
+
+    private static string NetworkLegend(NetworkView overlay)
+    {
+        if (overlay.BridgeCount == 0)
+            return "Aucun pont · Vérifiez les connexions et la portée";
+        string count = overlay.BridgeCount == 1 ? "1 pont" : $"{overlay.BridgeCount} ponts";
+        return $"{count} · Or et blanc · Accès sur chaque rive";
     }
 
     private void ShowZoom(float zoom) => GetNode<Button>("%Reset").Text = $"{zoom * 100:0} %";
@@ -201,6 +222,7 @@ public partial class GenerationPanel : HBoxContainer
         view.ZoomChanged -= ShowZoom;
         altitude.Toggled -= Switch;
         regions.Toggled -= Switch;
+        network.Toggled -= Switch;
         GetNode<Button>("%Relief").Toggled -= Switch;
         if (pending == null)
             return;

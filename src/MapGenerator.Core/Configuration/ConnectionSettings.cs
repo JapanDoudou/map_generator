@@ -26,6 +26,8 @@ public sealed class ConnectionPlan
     private readonly Dictionary<(int, int), ConnectionRule> overrides = new();
     private readonly ConnectionPreset preset;
     private readonly int count;
+    internal int Count => count;
+    internal bool IsEmpty => preset == ConnectionPreset.Isolated && overrides.Count == 0;
 
     internal ConnectionPlan(ConnectionSettings connections, int count)
     {

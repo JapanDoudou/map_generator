@@ -175,7 +175,7 @@ tooltip_text = "Le mode partiel isole le dernier continent. Le mode interconnect
 unique_name_in_owner = true
 theme_type_variation = &"Caption"
 autowrap_mode = 3
-tooltip_text = "Règles de la dernière génération. Toutes les autres paires sont interdites. Les ponts physiques restent à tracer."
+tooltip_text = "Règles de la dernière génération. Toutes les autres paires sont interdites. La vue Réseau indique les ponts construits."
 
 [node name="ConnectionAdvanced" type="Button" parent="Connections"]
 unique_name_in_owner = true
@@ -188,6 +188,35 @@ toggle_mode = true
 [node name="ConnectionOptions" type="VBoxContainer" parent="Connections"]
 unique_name_in_owner = true
 visible = false
+
+[node name="Span" type="HBoxContainer" parent="Connections/ConnectionOptions"]
+
+[node name="Label" type="Label" parent="Connections/ConnectionOptions/Span"]
+size_flags_horizontal = 3
+text = "Portée maximale"
+
+[node name="BridgeSpan" type="SpinBox" parent="Connections/ConnectionOptions/Span"]
+custom_minimum_size = Vector2(148, 0)
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 4096.0
+value = 4096.0
+suffix = "tuiles"
+tooltip_text = "Distance directe entre les deux accès terrestres, bornes incluses."
+
+[node name="Rise" type="HBoxContainer" parent="Connections/ConnectionOptions"]
+
+[node name="Label" type="Label" parent="Connections/ConnectionOptions/Rise"]
+size_flags_horizontal = 3
+text = "Dénivelé d’accès"
+
+[node name="BridgeRise" type="SpinBox" parent="Connections/ConnectionOptions/Rise"]
+custom_minimum_size = Vector2(148, 0)
+unique_name_in_owner = true
+max_value = 65535.0
+value = 250.0
+suffix = "m"
+tooltip_text = "Écart maximal avec une tuile sèche voisine sur chaque rive."
 
 [node name="Help" type="Label" parent="Connections/ConnectionOptions"]
 theme_type_variation = &"Caption"

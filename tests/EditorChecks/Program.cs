@@ -138,6 +138,30 @@ foreach (ulong seed in new ulong[] { 77, 78 })
     if (shorter.Length >= standard.Length || standard.Length >= longer.Length)
         throw new InvalidOperationException("MG-092 mean river length");
 }
+var coastal = new TerrainGenerator().Generate(request with
+{
+    Side = 512,
+    MinimumArea = 18750,
+    Connections = new(1, [])
+}, CancellationToken.None);
+if (coastal.Network == null || alternate.Network != null || coastal.Network.BridgeCount != 1)
+    throw new InvalidOperationException("MG-044 optional bridge overlay");
+int bridgeIndex = -1;
+foreach (var entry in coastal.Network.Labels)
+    if (coastal.Regions[entry.Key] == 0 && coastal.Inspect(entry.Key).Contains("Pont 1–2"))
+        bridgeIndex = entry.Key;
+if (bridgeIndex < 0 || coastal.Network.Colors.AsSpan().SequenceEqual(coastal.Colors))
+    throw new InvalidOperationException("MG-044 sea under bridge");
+try
+{
+    MapLayers.Create(map with { Network = coastal.Network }, new uint[4], CancellationToken.None);
+    throw new InvalidOperationException("MG-044 truncated network");
+}
+catch (ArgumentException error) when (error.Message.Contains("réseau", StringComparison.Ordinal))
+{
+    // Reject a preview from a different grid.
+}
+File.WriteAllBytes(args[0] + ".network", coastal.Network.Colors);
 File.WriteAllBytes(args[0], map.Colors);
 
 static (int Count, double Length) Measure(MapRequest sample, int basin, int altitude)
