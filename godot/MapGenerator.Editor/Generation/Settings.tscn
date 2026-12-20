@@ -299,6 +299,51 @@ value = 70.0
 suffix = "%"
 tooltip_text = "À zéro, l’eau suit la plus forte pente. Augmenter pour varier les directions de descente."
 
+[node name="ScaleLabel" type="Label" parent="WaterOptions"]
+text = "Distance par tuile"
+
+[node name="PhysicalScale" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+min_value = 0.1
+max_value = 10000.0
+step = 0.1
+value = 1.0
+suffix = "m"
+tooltip_text = "Échelle horizontale du monde. À 100 m par tuile, une chute de 12 m sur un pas droit donne 12 %."
+
+[node name="GradeDistanceLabel" type="Label" parent="WaterOptions"]
+text = "Distance de mesure de la pente"
+
+[node name="GradeDistance" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 64.0
+value = 3.0
+suffix = "tuiles"
+tooltip_text = "Distance horizontale suivie le long du lit, diagonales comprises."
+
+[node name="RapidsLabel" type="Label" parent="WaterOptions"]
+text = "Seuil des rapides"
+
+[node name="Rapids" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+min_value = 0.0
+max_value = 10000000.0
+value = 1200.0
+suffix = "%"
+tooltip_text = "Au-delà de ce seuil, les rapides apparaissent en bleu clair. Une chute de 12 m sur 1 m donne 1 200 %."
+
+[node name="WaterfallLabel" type="Label" parent="WaterOptions"]
+text = "Seuil des cascades"
+
+[node name="Waterfall" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 10000000.0
+value = 3500.0
+suffix = "%"
+tooltip_text = "Au-delà de cette pente, les cascades apparaissent en blanc. Choisir un seuil supérieur à celui des rapides."
+
 [connection signal="toggled" from="WaterAdvanced" to="WaterOptions" method="set_visible"]
 [connection signal="toggled" from="CoastAdvanced" to="CoastOptions" method="set_visible"]
 [connection signal="toggled" from="ReliefAdvanced" to="ReliefOptions" method="set_visible"]

@@ -132,6 +132,10 @@ Le même volet règle les lits. Un ruisseau occupe une tuile. Au seuil de débit
 
 Dans Hydrologie, la **sinuosité** (`meanderPercent`, 70 % par défaut) module la descente et la traversée des plateaux avec du bruit de Perlin. À 0 %, retrouver les tracés antérieurs. Changer ce réglage peut déplacer les sources et les confluences.
 
+Au survol de l’axe, lire la pente du fond et le type de courant. Dans **Hydrologie**, la distance de mesure (`gradeDistanceTiles`, 3 par défaut, de 1 à 64) suit le cours, diagonales comprises. La pente utilise la distance par tuile (`grid.metersPerTile`). Elle s’arrête à la surface du lac ou de la mer. Les rives gardent leur propre indication.
+
+L’eau calme est bleue, les rapides bleu clair au-dessus de `rapidsPercent` et les cascades blanches au-dessus de `waterfallPercent`. Les marqueurs de source restent prioritaires. À égalité, la catégorie inférieure s’applique. Le relief de référence est très accentué avec 1 m par tuile. Les seuils de jeu par défaut sont de 1 200 % et 3 500 %, soit des chutes de 12 et 35 m par mètre horizontal. Pour conserver le même classement à **100 m par tuile**, régler les seuils à **12 % et 35 %**.
+
 Le PGM et la vue Altitude donnent le fond après creusement. La profondeur cible `bedDepthMeters` vaut 2 m par défaut (de 1 à 100). Le lit reste au-dessus de la mer sur terre et respecte le seuil d’altitude aux sources. Aux cols, il peut être beaucoup plus profond pour maintenir une pente descendante ou nulle. La surface d’écoulement tient compte de l’eau qui remplit le lit.
 
 Dans **Relief**, la graine 77 en 1 024² montre un lac bleu à l’ouest du grand continent de gauche. Les eaux au niveau de la mer ou en dessous qui ne rejoignent aucun bord par quatre voisins sont des lacs. La [surface de drainage](docs/adr/0013-drainage.md) remplit les autres cuvettes jusqu’au col le plus bas sans changer le PGM physique. Core accepte aussi des coordonnées de lacs à conserver en altitude. Ce choix reste interne à Core.

@@ -16,6 +16,8 @@ internal sealed record MapLayers(MapFrame Frame, byte[] Altitude, byte[] Regions
             throw new ArgumentException("Dimensions incompatibles pour les apports.");
         if (frame.ChannelWidths != null && frame.ChannelWidths.Length != count)
             throw new ArgumentException("Dimensions incompatibles pour les lits.");
+        if (frame.Currents != null && frame.Currents.Length != count)
+            throw new ArgumentException("Dimensions incompatibles pour les courants.");
         var altitude = new byte[frame.Colors.Length];
         var regions = new byte[frame.Colors.Length];
         int floor = frame.Request.MinimumMeters;

@@ -10,11 +10,14 @@ public sealed class TerrainGenerator : IMapGenerator
     {
         var profile = new WorldProfile
         {
-            Grid = new(request.Side, request.Side),
+            Grid = request.MetersPerTile is double scale
+                ? new(request.Side, request.Side, metersPerTile: scale)
+                : new(request.Side, request.Side),
             Seed = request.Seed,
             Hydrology = request.Water is { } water
                 ? new(water.MinimumBasinTiles, water.MinimumHeightMeters, water.Rainfall,
-                    water.RiverDischarge, water.MaximumWidthTiles, water.BedDepthMeters, water.MeanderPercent)
+                    water.RiverDischarge, water.MaximumWidthTiles, water.BedDepthMeters, water.MeanderPercent,
+                    water.GradeDistanceTiles, water.RapidsPercent, water.WaterfallPercent)
                 : new(),
             Continents = new(request.Continents, request.Continents),
             Terrain = new(request.MinimumArea, request.SeaGap, MinimumMeters: request.MinimumMeters,
@@ -25,6 +28,7 @@ public sealed class TerrainGenerator : IMapGenerator
         var downstream = new int[profile.Grid.Count];
         var discharge = new long[profile.Grid.Count];
         var widths = new sbyte[profile.Grid.Count];
+        var currents = new CurrentReading[profile.Grid.Count];
         var sources = new bool[profile.Grid.Count];
         var heights = new short[profile.Grid.Count];
         var regions = new int[profile.Grid.Count];
@@ -38,6 +42,16 @@ public sealed class TerrainGenerator : IMapGenerator
                 widths[i] = (sbyte)terrain.Rivers.Width[x, y];
                 if (widths[i] == 0)
                     widths[i] = (sbyte)-terrain.Rivers.Footprint[x, y];
+                if (widths[i] > 0)
+                {
+                    string label = terrain.Currents.Kind[x, y] switch
+                    {
+                        RiverCurrents.Rapids => "Rapides",
+                        RiverCurrents.Waterfall => "Cascade",
+                        _ => "Eau calme"
+                    };
+                    currents[i] = new((float)terrain.Currents.GradePercent[x, y], label);
+                }
                 sources[i] = terrain.Runoff.Sources[x, y] != 0;
                 heights[i] = map.Elevation[x, y];
                 regions[i] = map.Land.Regions[x, y];
@@ -50,6 +64,7 @@ public sealed class TerrainGenerator : IMapGenerator
             Downstream = downstream,
             Discharge = discharge,
             Sources = sources,
+            Currents = currents,
             ChannelWidths = widths
         };
     }

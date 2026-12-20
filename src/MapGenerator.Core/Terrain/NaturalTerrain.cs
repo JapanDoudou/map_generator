@@ -3,7 +3,8 @@ using System.Threading;
 
 namespace MapGenerator.Core;
 
-public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<int> Downstream, RunoffMap Runoff, RiverMap Rivers)
+public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<int> Downstream, RunoffMap Runoff, RiverMap Rivers,
+    RiverCurrents Currents)
 {
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
     {
@@ -18,7 +19,8 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
         if (LandComponents.Count(final.Elevation, profile.Terrain, token) != new LandCount(relief.Land.Count, 0))
             throw new InvalidOperationException("Rivers: incision changed the continental count.");
         VerifyDrainage(rivers, water, profile.Terrain.SeaLevelMeters, token);
-        return new(final, water, downstream, runoff, rivers);
+        var currents = RiverCurrents.Compute(rivers, downstream, water.Surface, settings, token);
+        return new(final, water, downstream, runoff, rivers, currents);
     }
 
     private static void VerifyDrainage(RiverMap rivers, DrainageMap water, short sea, CancellationToken token)

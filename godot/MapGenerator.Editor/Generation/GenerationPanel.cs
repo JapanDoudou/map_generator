@@ -80,9 +80,12 @@ public partial class GenerationPanel : HBoxContainer
         Busy(false);
         if (work.Exception?.GetBaseException() is Exception error)
         {
-            status.Text = error is ArgumentException
-                ? "Carte impossible. Réduisez la surface ou l’espacement."
-                : "Échec de la génération. Consultez le journal.";
+            status.Text = error switch
+            {
+                ArgumentException { ParamName: nameof(WaterRequest.WaterfallPercent) } => "Seuil des cascades trop bas pour les rapides.",
+                ArgumentException => "Carte impossible. Réduisez la surface ou l’espacement.",
+                _ => "Échec de la génération. Consultez le journal."
+            };
             if (error is not ArgumentException)
                 GD.PushError(error.ToString());
             return;

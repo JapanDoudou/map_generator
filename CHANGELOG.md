@@ -13,6 +13,8 @@
 
 ### Ajouts
 
+- MG-040 — Atlas et la CLI distinguent eau calme, rapides et cascades. Atlas affiche la pente et permet de régler les distances et les deux seuils.
+
 - MG-039 — Les ruisseaux rejoignent les rivières et les exutoires. Atlas règle leur seuil de débit, leur largeur et le creusement des lits.
 
 - MG-089 — Atlas et les profils permettent de régler la pluie, le bassin minimal et l’altitude des sources.

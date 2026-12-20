@@ -57,6 +57,24 @@ for (int i = 0; i < map.Downstream.Length; i++)
 if (received != contributing)
     throw new InvalidOperationException("MG-038 water balance");
 Console.WriteLine($"MG-038 {Array.FindAll(map.Sources, value => value).Length} sources, {received} units, {map.Inspect(spring)}");
+if (map.Currents?.Length != map.Regions.Length || alternate.Currents != null || !map.Inspect(spring).Contains("Pente"))
+    throw new InvalidOperationException("MG-040 optional currents");
+foreach (string label in new[] { "Eau calme", "Rapides", "Cascade" })
+{
+    int index = Array.FindIndex(map.Currents, cell => cell.Label == label);
+    if (index < 0 || !map.Inspect(index).Contains(label) || map.Downstream[index] < 0)
+        throw new InvalidOperationException($"MG-040 missing {label}");
+    Console.WriteLine(map.Inspect(index));
+}
+try
+{
+    MapLayers.Create(map with { Currents = [] }, new uint[4], CancellationToken.None);
+    throw new InvalidOperationException("MG-040 truncated currents");
+}
+catch (ArgumentException error) when (error.Message.Contains("courants", StringComparison.Ordinal))
+{
+    // Reject a truncated layer before display.
+}
 int straight = 0, longest = 0, axes = 0;
 for (int i = 0; i < map.Downstream.Length; i++)
 {

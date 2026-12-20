@@ -1,3 +1,4 @@
+CurrentChecks.Run();
 RiverChecks.Run();
 RunoffChecks.Run();
 FlowChecks.Run();

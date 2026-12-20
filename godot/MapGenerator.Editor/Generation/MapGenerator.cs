@@ -3,10 +3,14 @@ using System.Threading;
 namespace MapGenerator.Editor.Generation;
 
 public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters, int Rainfall,
-    int RiverDischarge, int MaximumWidthTiles, int BedDepthMeters, int MeanderPercent);
+    int RiverDischarge, int MaximumWidthTiles, int BedDepthMeters, int MeanderPercent,
+    int GradeDistanceTiles, int RapidsPercent, int WaterfallPercent);
+
+public readonly record struct CurrentReading(float GradePercent, string? Label);
 
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
-    double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null);
+    double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null,
+    double? MetersPerTile = null);
 
 // Row-major RGB8, signed meters and region identifiers. Region zero marks water.
 // Ownership passes to the caller when Generate returns.
@@ -19,6 +23,7 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
     public long[]? Discharge { get; init; }
     // Signed diameter in tiles. Negative values mark banks, zero is outside the channel.
     public sbyte[]? ChannelWidths { get; init; }
+    public CurrentReading[]? Currents { get; init; }
     public bool[]? Sources { get; init; }
 
     public string Inspect(int index)
@@ -42,6 +47,8 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
             if (width > 0)
                 text += width == 1 ? "  ·  Ruisseau" : $"  ·  Rivière {width} tuiles";
         }
+        if (Currents?[index] is { Label: not null } current)
+            text += $"  ·  {current.Label}  ·  Pente {current.GradePercent:0.#} %";
         return text;
     }
 }

@@ -17,7 +17,7 @@ public static class TerrainPalette
     {
         var colors = RenderDrained(terrain.Relief, settings, terrain.Water, token);
         var grid = terrain.Relief.Elevation.Grid;
-        PaintChannels(terrain.Rivers, colors, token);
+        PaintChannels(terrain.Rivers, terrain.Currents, colors, token);
         var sources = terrain.Runoff.Sources;
         for (int y = 0; y < grid.Height; y++)
         {
@@ -44,7 +44,7 @@ public static class TerrainPalette
         return colors;
     }
 
-    private static void PaintChannels(RiverMap rivers, byte[] colors, CancellationToken token)
+    private static void PaintChannels(RiverMap rivers, RiverCurrents currents, byte[] colors, CancellationToken token)
     {
         var grid = rivers.Width.Grid;
         for (int index = 0; index < grid.Count; index++)
@@ -54,6 +54,14 @@ public static class TerrainPalette
             byte width = rivers.Footprint[x, y];
             if (width == 0)
                 continue;
+            byte kind = currents.Kind[x, y];
+            if (kind is RiverCurrents.Rapids or RiverCurrents.Waterfall)
+            {
+                colors[3 * index] = kind == RiverCurrents.Waterfall ? (byte)255 : (byte)111;
+                colors[3 * index + 1] = 239;
+                colors[3 * index + 2] = 255;
+                continue;
+            }
             bool stream = width == 1;
             bool bank = rivers.Width[x, y] == 0;
             colors[3 * index] = bank ? (byte)71 : (byte)24;

@@ -49,9 +49,14 @@ func _initialize():
     assert(readout.text.contains("Source") and readout.text.contains("Débit relatif 137"))
     print("MG-038 OK ", readout.text)
     assert(readout.text.contains("Ruisseau"))
+    assert(readout.text.contains("Pente") and readout.text.contains("%"))
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
+    view.call("InspectAt", origin + Vector2(720.5, 62.5) * side / 1024)
+    assert(readout.text.contains("Rapides") and readout.text.contains("Aval 720, 61"))
+    view.call("InspectAt", origin + Vector2(785.5, 60.5) * side / 1024)
+    assert(readout.text.contains("Cascade") and readout.text.contains("5300 %") and readout.text.contains("Aval 785, 59"))
     var water := controls.find_child("WaterOptions") as Control
     assert(water != null and not water.visible)
     controls.find_child("WaterAdvanced").button_pressed = true
@@ -65,6 +70,20 @@ func _initialize():
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".water.png")
     assert(controls.find_child("RiverThreshold").value == 512)
     assert(controls.find_child("RiverWidth").value == 5 and controls.find_child("BedDepth").value == 2)
+    assert(controls.find_child("Waterfall").value == 3500)
+    controls.find_child("Waterfall").value = 1200
+    generate.pressed.emit()
+    while generate.disabled:
+        await process_frame
+    assert(status.text.contains("cascades") and pixels(view) == original)
+    controls.find_child("Waterfall").value = 3500
+    assert(controls.find_child("PhysicalScale") != null and controls.find_child("PhysicalScale").value == 1)
+    controls.find_child("PhysicalScale").value = 100
+    assert(controls.find_child("GradeDistance").value == 3)
+    assert(controls.find_child("Rapids").value == 1200)
+    controls.find_child("GradeDistance").value = 1
+    controls.find_child("Rapids").value = 0
+    controls.find_child("Waterfall").value = 1
     controls.find_child("Meander").value = 0
     controls.find_child("RiverThreshold").value = 1
     controls.find_child("RiverWidth").value = 3
@@ -119,6 +138,7 @@ func _initialize():
     print("MG-089 OK ", readout.text)
     assert(readout.text.contains("Rivière") and readout.text.contains("3 tuiles") and readout.text.contains("1757 m"))
     print("MG-039 OK ", readout.text)
+    assert(readout.text.contains("Cascade") and readout.text.contains("Pente 12 %") and readout.text.contains("Aval 256, 255"))
     controls.find_child("Area").value = 4000000
     generate.pressed.emit()
     while generate.disabled:
