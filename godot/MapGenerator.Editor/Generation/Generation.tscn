@@ -61,7 +61,6 @@ theme_type_variation = &"Tool"
 custom_minimum_size = Vector2(76,34)
 text = "Relief"
 toggle_mode = true
-button_pressed = true
 button_group = SubResource("Layers")
 
 [node name="Altitude" type="Button" parent="Stage/Layers/Row"]
@@ -86,6 +85,7 @@ theme_type_variation = &"Tool"
 custom_minimum_size = Vector2(83,34)
 text = "Réseau"
 toggle_mode = true
+button_pressed = true
 disabled = true
 button_group = SubResource("Layers")
 

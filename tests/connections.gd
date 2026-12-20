@@ -15,7 +15,11 @@ func _initialize():
     var view := editor.find_child("MapView") as TextureRect
     while generate.disabled:
         await process_frame
+    editor.find_child("Relief").button_pressed = true
+    editor.find_child("Settlements").button_pressed = false
     editor.find_child("Small").button_pressed = true
+    preset.select(0)
+    preset.item_selected.emit(0)
     generate.pressed.emit()
     while generate.disabled:
         await process_frame

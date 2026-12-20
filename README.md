@@ -8,22 +8,24 @@ Importer [project.godot](godot/MapGenerator.Editor/project.godot) dans Godot 4.8
 
 Atlas démarre en fenêtre **QHD (2560 × 1440)**. Pour changer la résolution dans Godot, ouvrir **Projet → Paramètres du projet → Affichage → Fenêtre → Taille**, modifier **Viewport Width** et **Viewport Height**, puis relancer avec **F5**. Les dimensions de la carte se règlent séparément dans Atlas.
 
-Pour reproduire le [réseau de démonstration](profiles/network-1024.json), garder les réglages initiaux, choisir **Interconnectés**, activer **Villes et routes** et générer. La graine 77 donne 6 villes, 3 villages et 3 ponts en 1024². La CLI produit le même aperçu dans `atlas.network.ppm` avec `dotnet run --project src/MapGenerator.Cli -- terrain profiles/network-1024.json atlas`.
+Au lancement, **Réseau** affiche 6 villes, 3 villages et 1 pont avec la graine 77. Le mode **Partiellement connectés** garde le continent 3 isolé. **Relief** retrouve la carte naturelle sans superposition. Si Atlas était déjà lancé avant une mise à jour, arrêter la partie avec **F8** puis relancer avec **F5**.
+
+Pour reproduire le [réseau de démonstration](profiles/network-1024.json), choisir **Interconnectés** à partir de ces réglages et générer. La graine 77 donne 6 villes, 3 villages et 3 ponts en 1024². La CLI produit le même aperçu dans `atlas.network.ppm` avec `dotnet run --project src/MapGenerator.Cli -- terrain profiles/network-1024.json atlas`.
 
 ![Éditeur Atlas, graine 77](docs/atlas-godot.png)
 
-Le démarrage génère la carte du [profil 1 024](profiles/terrain-1024.json). Choisir le format, la graine, le nombre de continents et la force du relief. **Hasard** tire une autre graine. **Générer la carte** applique les réglages. Une annulation ou un profil impossible conserve la dernière carte valide.
+Le relief initial reprend le [profil 1 024](profiles/terrain-1024.json). Choisir le format, la graine, le nombre de continents et la force du relief. **Hasard** tire une autre graine. **Générer la carte** applique les réglages. Une annulation ou un profil impossible conserve la dernière carte valide.
 
 - Dans **Continents**, ouvrir les paramètres avancés pour la découpe des côtes, le bras de mer et la surface minimale. Changer la taille ou le nombre de continents recalcule la surface minimale proportionnellement à la place disponible par continent. Ajuster ensuite sa valeur si nécessaire.
 - À partir de deux continents, choisir **Connexions entre continents**. **Isolés** interdit les liaisons par défaut. **Partiellement connectés** autorise les paires sauf celles du dernier continent, qui reste isolé. **Interconnectés** impose les liaisons 1–2, 2–3 et suivantes, et autorise les autres. Dans les paramètres avancés, préciser les exceptions par paire. Changer de préréglage les efface. Après **Générer la carte**, le bilan liste les liaisons imposées et autorisées. Choisir **Réseau** en haut de la carte pour voir les ponts dorés et leurs deux accès blancs. Les paramètres avancés des connexions règlent la portée en tuiles et le dénivelé maximal des accès en mètres. En mode partiel, imposer 1–2 sur la graine 77 à trois continents pour tester une traversée.
-- Activer **Villes et routes** et choisir les quantités par continent. Cliquer sur **Générer la carte**, puis sur **Réseau** en haut à gauche. Le corail indique les villes, le vert menthe les villages et le blanc les portes utilisées. Les routes principales sont crème et les chemins secondaires ocre. Survoler une tuile pour lire son affectation. Désactiver **Villes et routes** puis régénérer pour ne garder que les ponts.
+- Sous **Villes et routes**, choisir les quantités par continent. Cliquer sur **Générer la carte**, puis sur **Réseau** en haut à gauche. Le corail indique les villes, le vert menthe les villages et le blanc les portes utilisées. Les repères de localités sont agrandis pour la lecture et le survol indique l’emprise réelle. Les routes principales sont crème et les chemins secondaires ocre. Survoler une tuile pour lire son affectation. Désactiver **Villes et routes** puis régénérer pour ne garder que les ponts.
 - Dans **Relief**, ouvrir les paramètres avancés pour les limites d’altitude et de profondeur. Le curseur principal renforce les chaînes de montagnes.
 - Passer de **Relief** à **Altitude** ou **Continents** sans recalcul. Survoler une tuile pour lire son altitude, utiliser la molette ou les boutons pour zoomer, glisser pour se déplacer et cliquer sur le pourcentage pour recentrer.
 
 Pour reproduire le contrôle graphique depuis la racine, après compilation, lancer avec un environnement graphique et la commande Godot .NET dans le PATH
 
 ```sh
-EDITOR_CAPTURE="$PWD/atlas.png" godot --path godot/MapGenerator.Editor --script "$PWD/tests/generation.gd"
+EDITOR_CAPTURE="$PWD/atlas.png" godot --path godot/MapGenerator.Editor --script "$PWD/tests/network_startup.gd"
 ```
 
 ## Qualité C#

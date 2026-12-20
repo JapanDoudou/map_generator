@@ -47,30 +47,27 @@ public static class NetworkPalette
 
     private static void DrawRoads(byte[] colors, Grid grid, NaturalNetwork network, CancellationToken token)
     {
+        int scale = Math.Clamp(Math.Min(grid.Width, grid.Height) / 512, 1, 4);
         foreach (var point in network.Cells.Keys)
         {
             token.ThrowIfCancellationRequested();
-            Disk(colors, grid, point, 1, 0x221f23);
+            Disk(colors, grid, point, scale, 0x221f23);
         }
         foreach (var (point, kind) in network.Cells)
         {
             token.ThrowIfCancellationRequested();
-            Disk(colors, grid, point, 0, kind == RoadKind.Main ? 0xfff1c4 : 0xe7b27c);
+            Disk(colors, grid, point, scale - 1, kind == RoadKind.Main ? 0xfff1c4 : 0xe7b27c);
         }
         foreach (var site in network.Sites)
         {
             token.ThrowIfCancellationRequested();
             var area = site.Area;
-            int fill = site.Kind == SettlementKind.City ? 0xff745c : 0x5df4bc;
-            for (int y = area.Y - 1; y <= area.Bottom; y++)
-                for (int x = area.X - 1; x <= area.Right; x++)
-                {
-                    bool rim = x < area.X || x == area.Right || y < area.Y || y == area.Bottom;
-                    var point = new RoadPoint(x, y);
-                    if (rim && network.Cells.ContainsKey(point))
-                        continue;
-                    Disk(colors, grid, point, 0, rim ? 0x221f23 : fill);
-                }
+            var center = new RoadPoint(area.X + area.Width / 2, area.Y + area.Height / 2);
+            bool city = site.Kind == SettlementKind.City;
+            int radius = city ? 4 * scale : 3 * scale;
+            Disk(colors, grid, center, radius + 2 * scale, 0x162432);
+            Disk(colors, grid, center, radius + scale, 0xfff6df);
+            Disk(colors, grid, center, radius, city ? 0xff745c : 0x5df4bc);
         }
         foreach (var point in network.Gates)
             Disk(colors, grid, point, 0, 0xffffff);

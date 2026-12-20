@@ -4,6 +4,8 @@
 
 ### Corrections
 
+- MG-045 — Atlas affiche directement la vue Réseau avec les villes, villages, routes et un pont. Les symboles restent lisibles en fenêtre réduite.
+
 - MG-097 — Atlas retrouve les biomes secs compatibles lors du passage à sept types et signale quand une contrainte oblige à conserver la carte précédente.
 
 - MG-096 — Le biome dominant de chaque région de Voronoï influence les transitions. Atlas montre les limites et le numéro des régions.

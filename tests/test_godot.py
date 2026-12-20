@@ -32,6 +32,9 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_045_startup(self):
+        self.probe("network_startup.gd", "MG-045 startup OK")
+
     def test_MG_045_settlements(self):
         self.probe("settlements.gd", "MG-045 OK")
 

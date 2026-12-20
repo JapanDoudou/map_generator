@@ -162,7 +162,7 @@ text = "Connexions entre continents"
 [node name="ConnectionPreset" type="OptionButton" parent="Connections"]
 unique_name_in_owner = true
 item_count = 3
-selected = 0
+selected = 1
 popup/item_0/text = "Isolés"
 popup/item_0/id = 0
 popup/item_1/text = "Partiellement connectés"
@@ -440,10 +440,10 @@ popup/item_3/id = 3
 unique_name_in_owner = true
 text = "Villes et routes"
 toggle_mode = true
+button_pressed = true
 tooltip_text = "Activer la génération des localités et de leurs routes. Consulter ensuite la vue Réseau."
 
 [node name="SettlementOptions" type="VBoxContainer" parent="."]
-visible = false
 
 [node name="Head" type="Label" parent="SettlementOptions"]
 theme_type_variation = &"Caption"

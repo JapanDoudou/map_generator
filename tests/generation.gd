@@ -50,6 +50,9 @@ func _initialize():
     assert(view.scale.x > 1)
     editor.find_child("Reset").pressed.emit()
     assert(view.scale == Vector2.ONE)
+    # Exercise the natural layers, including a profile with no dry site.
+    editor.find_child("Relief").button_pressed = true
+    controls.find_child("Settlements").button_pressed = false
     var original := pixels(view)
     var readout := editor.find_child("Inspect") as Label
     var side := minf(view.size.x, view.size.y)

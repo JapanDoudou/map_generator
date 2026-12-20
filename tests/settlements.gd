@@ -17,6 +17,7 @@ func _initialize():
     var preset := editor.find_child("ConnectionPreset") as OptionButton
     while generate.disabled:
         await process_frame
+    enabled.button_pressed = false
     assert(not enabled.button_pressed and not cities.is_visible_in_tree())
     enabled.button_pressed = true
     assert(cities.is_visible_in_tree() and cities.value == 2 and villages.value == 1)

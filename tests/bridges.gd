@@ -20,6 +20,8 @@ func _initialize():
     assert(not span.is_visible_in_tree() and span.value == 4096)
     editor.find_child("ConnectionAdvanced").button_pressed = true
     assert(span.is_visible_in_tree() and editor.find_child("BridgeRise").value == 250)
+    editor.find_child("Relief").button_pressed = true
+    editor.find_child("Settlements").button_pressed = false
     editor.find_child("Small").button_pressed = true
     preset.select(1)
     preset.item_selected.emit(1)
