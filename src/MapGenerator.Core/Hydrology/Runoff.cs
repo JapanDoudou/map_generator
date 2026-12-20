@@ -9,8 +9,8 @@ public static class Runoff
 {
     // One topological pass, O(N) time and space. Each dry tile contributes once.
     public static RunoffMap Compute(Layer<int> downstream, Layer<short> elevation, short seaLevelMeters,
-        int minimumBasinTiles = 128, int minimumHeightMeters = 800, Layer<ushort>? rainfall = null,
-        CancellationToken token = default)
+        int minimumBasinTiles = HydrologySettings.DefaultBasin, int minimumHeightMeters = HydrologySettings.DefaultHeight,
+        Layer<ushort>? rainfall = null, ushort uniformRainfall = HydrologySettings.DefaultRain, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minimumBasinTiles);
@@ -41,7 +41,7 @@ public static class Runoff
             if (next == FlowDirections.Outlet)
                 continue;
             basin[index]++;
-            discharge[x, y] += rainfall?[x, y] ?? 1;
+            discharge[x, y] += rainfall?[x, y] ?? uniformRainfall;
             bool high = elevation[x, y] - seaLevelMeters >= minimumHeightMeters;
             if (!fed[index] && high && basin[index] >= minimumBasinTiles && discharge[x, y] > 0)
             {

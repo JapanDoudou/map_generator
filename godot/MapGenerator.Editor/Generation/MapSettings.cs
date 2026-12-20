@@ -26,6 +26,7 @@ public partial class MapSettings : VBoxContainer
         GetNode<Button>("%Randomize").Pressed += Randomize;
         BindFold("%CoastAdvanced");
         BindFold("%ReliefAdvanced");
+        BindFold("%WaterAdvanced");
     }
 
     private void BindFold(string name)
@@ -53,7 +54,9 @@ public partial class MapSettings : VBoxContainer
             throw new FormatException("La graine doit être un entier positif ou nul.");
         return new(Side, number, (int)continents.Value, (int)area.Value, (int)GetNode<SpinBox>("%Gap").Value,
             GetNode<HSlider>("%Roughness").Value, GetNode<HSlider>("%Strength").Value,
-            (short)-GetNode<SpinBox>("%Depth").Value, (short)GetNode<SpinBox>("%Summit").Value);
+            (short)-GetNode<SpinBox>("%Depth").Value, (short)GetNode<SpinBox>("%Summit").Value,
+            new((int)GetNode<SpinBox>("%Basin").Value, (int)GetNode<SpinBox>("%SourceHeight").Value,
+                (int)GetNode<SpinBox>("%Rain").Value));
     }
 
     public override void _ExitTree()

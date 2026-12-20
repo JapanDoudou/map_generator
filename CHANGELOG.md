@@ -11,6 +11,8 @@
 
 ### Ajouts
 
+- MG-089 — Atlas et les profils permettent de régler la pluie, le bassin minimal et l’altitude des sources.
+
 - MG-038 — La carte de relief indique les sources en altitude et le survol affiche le débit relatif cumulé.
 
 - MG-037 — Le survol indique la tuile aval, le lac ou l’océan. Les plateaux se drainent sans cycle.

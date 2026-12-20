@@ -5,6 +5,7 @@ internal static class RunoffChecks
 {
     internal static void Run()
     {
+        CheckSettings();
         var fork = new Layer<int>(new Grid(2, 2));
         fork[0, 0] = fork[1, 0] = 2;
         fork[0, 1] = 3;
@@ -48,5 +49,32 @@ internal static class RunoffChecks
         Reject<ArgumentException>(() => Runoff.Compute(flow, heights, 100), "MG-038 outside");
         flow[2, 2] = 7;
         Reject<ArgumentException>(() => Runoff.Compute(flow, heights, 100), "MG-038 cycle");
+    }
+
+    private static void CheckSettings()
+    {
+        var baseline = ProfileJson.Read("""{"version":1,"grid":{"width":97,"height":83},"seed":77}""");
+        Check(baseline.Hydrology == new HydrologySettings(128, 800, 1), "MG-089 defaults");
+        var wet = baseline with { Hydrology = new(1, 0, 3) };
+        Check(ProfileJson.Read(ProfileJson.Write(wet)).Hydrology == wet.Hydrology, "MG-089 round trip");
+        var map = NaturalTerrain.Generate(wet);
+        var high = NaturalTerrain.Generate(wet with { Hydrology = new(1, 10000, 3) });
+        var large = NaturalTerrain.Generate(wet with { Hydrology = new(100000, 0, 3) });
+        var dry = NaturalTerrain.Generate(wet with { Hydrology = new(1, 0, 0) });
+        int springs = 0;
+        for (int y = 0; y < 83; y++)
+            for (int x = 0; x < 97; x++)
+            {
+                if (map.Runoff.Sources[x, y] != 0)
+                {
+                    springs++;
+                    Check(map.Runoff.Discharge[x, y] == 3, "MG-089 rainfall");
+                }
+                Check(high.Runoff.Sources[x, y] == 0 && large.Runoff.Sources[x, y] == 0, "MG-089 thresholds");
+                Check(dry.Runoff.Discharge[x, y] == 0 && dry.Runoff.Sources[x, y] == 0, "MG-089 drought");
+            }
+        Check(springs > 0, "MG-089 springs");
+        foreach (var invalid in new HydrologySettings[] { new(0), new(1, -1), new(1, 0, -1), new(1, 0, 65536) })
+            Reject<ArgumentException>(() => (baseline with { Hydrology = invalid }).Validate(), "MG-089 invalid");
     }
 }

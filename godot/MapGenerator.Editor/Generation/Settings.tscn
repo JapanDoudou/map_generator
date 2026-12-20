@@ -206,5 +206,55 @@ step = 100.0
 value = 2400.0
 suffix = "m"
 
+[node name="Rule3" type="HSeparator" parent="."]
+
+[node name="WaterTitle" type="Label" parent="."]
+theme_type_variation = &"Section"
+text = "Hydrologie"
+
+[node name="WaterAdvanced" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"Link"
+custom_minimum_size = Vector2(0,26)
+text = "+   Paramètres avancés de l’eau"
+alignment = 0
+toggle_mode = true
+
+[node name="WaterOptions" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="BasinLabel" type="Label" parent="WaterOptions"]
+text = "Bassin minimal par source"
+
+[node name="Basin" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 4194304.0
+value = 128.0
+suffix = "tuiles"
+tooltip_text = "Augmenter pour espacer les sources."
+
+[node name="SourceLabel" type="Label" parent="WaterOptions"]
+text = "Altitude minimale des sources"
+
+[node name="SourceHeight" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+max_value = 10000.0
+value = 800.0
+suffix = "m"
+tooltip_text = "Hauteur au-dessus du niveau de la mer."
+
+[node name="RainLabel" type="Label" parent="WaterOptions"]
+text = "Pluie par tuile terrestre"
+
+[node name="Rain" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+max_value = 65535.0
+value = 1.0
+suffix = "u."
+tooltip_text = "Apport uniforme au débit relatif. Zéro assèche les cours d’eau."
+
+[connection signal="toggled" from="WaterAdvanced" to="WaterOptions" method="set_visible"]
 [connection signal="toggled" from="CoastAdvanced" to="CoastOptions" method="set_visible"]
 [connection signal="toggled" from="ReliefAdvanced" to="ReliefOptions" method="set_visible"]

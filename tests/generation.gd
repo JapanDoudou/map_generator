@@ -49,6 +49,20 @@ func _initialize():
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
+    var water := controls.find_child("WaterOptions") as Control
+    assert(water != null and not water.visible)
+    controls.find_child("WaterAdvanced").button_pressed = true
+    assert(water.visible and controls.find_child("Basin").value == 128)
+    assert(controls.find_child("SourceHeight").value == 800 and controls.find_child("Rain").value == 1)
+    if DisplayServer.get_name() != "headless":
+        await process_frame
+        editor.find_child("Scroll").scroll_vertical = 10000
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".water.png")
+    controls.find_child("Basin").value = 5000
+    controls.find_child("SourceHeight").value = 9000
+    controls.find_child("Rain").value = 2
+    controls.find_child("WaterAdvanced").button_pressed = false
     controls.find_child("CoastAdvanced").button_pressed = true
     assert(advanced.visible)
     if DisplayServer.get_name() != "headless":
@@ -83,6 +97,16 @@ func _initialize():
         await process_frame
     assert(view.texture.get_width() == 512)
     assert(status.text.contains("2 continents"))
+    view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
+    assert(readout.text.contains("Débit relatif 2") and not readout.text.contains("Source"))
+    controls.find_child("Basin").value = 1
+    controls.find_child("SourceHeight").value = 0
+    generate.pressed.emit()
+    while generate.disabled:
+        await process_frame
+    view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
+    assert(readout.text.contains("Source"))
+    print("MG-089 OK ", readout.text)
     controls.find_child("Area").value = 4000000
     generate.pressed.emit()
     while generate.disabled:

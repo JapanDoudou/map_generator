@@ -2,8 +2,10 @@ using System.Threading;
 
 namespace MapGenerator.Editor.Generation;
 
+public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters, int Rainfall);
+
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
-    double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters);
+    double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null);
 
 // Row-major RGB8, signed meters and region identifiers. Region zero marks water.
 // Ownership passes to the caller when Generate returns.
