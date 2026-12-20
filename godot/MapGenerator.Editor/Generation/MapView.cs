@@ -12,7 +12,7 @@ public partial class MapView : TextureRect
 
     public void ShowMap(MapFrame frame, byte[] colors)
     {
-        if (map != frame)
+        if (map == null || !map.Request.SameTerrain(frame.Request))
             ResetView();
         map = frame;
         int side = frame.Request.Side;

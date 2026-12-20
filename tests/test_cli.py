@@ -66,6 +66,10 @@ class CliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("continents=3", result.stdout)
             preview = base.with_suffix(".ppm").read_bytes()
+            for name in ("temperature", "humidity", "forest"):
+                climate = base.with_suffix(f".{name}.ppm").read_bytes()
+                self.assertEqual(len(climate), len(preview))
+                self.assertNotEqual(climate, preview)
             heights = base.with_suffix(".pgm").read_bytes()
             self.assertTrue(preview.startswith(b"P6\n1024 1024\n255\n"))
             self.assertEqual(len(preview.split(b"\n", 3)[3]), 3 * 1024**2)

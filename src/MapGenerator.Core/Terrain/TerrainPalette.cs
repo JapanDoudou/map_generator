@@ -104,20 +104,62 @@ public static class TerrainPalette
                 double slope = heights[Math.Min(x + 1, grid.Width - 1), y] - heights[Math.Max(0, x - 1), y]
                     + heights[x, Math.Min(y + 1, grid.Height - 1)] - heights[x, Math.Max(0, y - 1)];
                 double shade = relative > 0 ? 1 + 0.38 * Math.Tanh(slope / 240) : 1;
-                WriteColor(colors.AsSpan(index, 3), level, shade);
+                WriteColor(colors.AsSpan(index, 3), level, shade, Stops);
                 index += 3;
             }
         }
         return colors;
     }
 
-    private static void WriteColor(Span<byte> output, double level, double shade)
+    private static readonly (double Height, int Color)[] Thermal =
+    [
+        (-25,0x44387f),(-10,0x427ec2),(0,0x9fe0ed),(10,0xfff0a8),(20,0xffac54),(30,0xe85536),(40,0x902849)
+    ];
+    private static readonly (double Height, int Color)[] Moisture =
+    [
+        (0,0x9c492c),(25,0xe49954),(50,0xffe6a3),(75,0x64cec6),(100,0x2868b8)
+    ];
+    private static readonly (double Height, int Color)[] Vegetation =
+    [
+        (0,0xe8d7af),(25,0xc0cf85),(50,0x72b775),(75,0x268868),(100,0x094637)
+    ];
+
+    public static (byte[] Temperature, byte[] Humidity, byte[] Forest) RenderClimate(
+        NaturalTerrain terrain, CancellationToken token = default)
+    {
+        var grid = terrain.Relief.Elevation.Grid;
+        var heat = new byte[checked(3 * grid.Count)];
+        var humidity = new byte[heat.Length];
+        var forest = new byte[heat.Length];
+        var map = terrain.Climate;
+        for (int y = 0; y < grid.Height; y++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (int x = 0; x < grid.Width; x++)
+            {
+                int i = 3 * grid.Index(x, y);
+                if (terrain.Water.IsOcean(x, y) || terrain.Water.IsLake(x, y) || terrain.Rivers.Footprint[x, y] > 0)
+                {
+                    heat[i] = humidity[i] = forest[i] = 18;
+                    heat[i + 1] = humidity[i + 1] = forest[i + 1] = 47;
+                    heat[i + 2] = humidity[i + 2] = forest[i + 2] = 67;
+                    continue;
+                }
+                WriteColor(heat.AsSpan(i, 3), Math.Clamp((int)map.TemperatureC[x, y], -25, 40), 1, Thermal);
+                WriteColor(humidity.AsSpan(i, 3), map.Humidity[x, y], 1, Moisture);
+                WriteColor(forest.AsSpan(i, 3), map.Forest[x, y], 1, Vegetation);
+            }
+        }
+        return (heat, humidity, forest);
+    }
+
+    private static void WriteColor(Span<byte> output, double level, double shade, (double Height, int Color)[] stops)
     {
         int upper = 1;
-        while (Stops[upper].Height < level)
+        while (stops[upper].Height < level)
             upper++;
-        var low = Stops[upper - 1];
-        var high = Stops[upper];
+        var low = stops[upper - 1];
+        var high = stops[upper];
         double t = (level - low.Height) / (high.Height - low.Height);
         for (int shift = 16; shift >= 0; shift -= 8)
         {

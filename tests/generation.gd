@@ -112,6 +112,24 @@ func _initialize():
     assert(controls.find_child("AtmosphereOptions").is_visible_in_tree())
     assert(controls.find_child("LatitudeOptions").is_visible_in_tree())
     controls.find_child("ClimateAdvanced").button_pressed = false
+    var display := controls.find_child("ClimateView") as OptionButton
+    assert(display != null and display.item_count == 4, "MG-095 climate views")
+    var compare := controls.find_child("PreviousClimate") as Button
+    assert(compare.disabled)
+    var layers := [original]
+    for layer in [1, 2, 3]:
+        display.select(layer)
+        display.item_selected.emit(layer)
+        var data := pixels(view)
+        assert(not layers.has(data))
+        layers.append(data)
+        if DisplayServer.get_name() != "headless":
+            await process_frame
+            editor.find_child("Scroll").scroll_vertical = 10000
+            await RenderingServer.frame_post_draw
+            root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".layer%d.png" % layer)
+    editor.find_child("Relief").button_pressed = true
+    assert(display.selected == 0 and pixels(view) == original)
     var water := controls.find_child("WaterOptions") as Control
     assert(water != null and not water.visible)
     check_presets(controls, "Basin", ["Few", "NormalCount", "ManySources"], [512, 128, 32])
@@ -186,6 +204,29 @@ func _initialize():
     assert(status.text.contains("2 continents"))
     view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
     assert(readout.text.contains("Débit relatif 2") and not readout.text.contains("Source"))
+    assert(compare.disabled)
+    display.select(1)
+    display.item_selected.emit(1)
+    var first := pixels(view)
+    view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
+    var reading := readout.text
+    editor.find_child("More").pressed.emit()
+    model.select(1)
+    model.item_selected.emit(1)
+    generate.pressed.emit()
+    while generate.disabled:
+        await process_frame
+    assert(not compare.disabled and view.scale.x > 1)
+    var second := pixels(view)
+    assert(first != second)
+    compare.button_pressed = true
+    assert(pixels(view) == first and view.scale.x > 1)
+    view.call("InspectAt", origin + Vector2(256.5, 256.5) * side / 512)
+    assert(readout.text == reading)
+    compare.button_pressed = false
+    assert(pixels(view) == second)
+    editor.find_child("Relief").button_pressed = true
+    editor.find_child("Reset").pressed.emit()
     controls.find_child("Basin").value = 1
     controls.find_child("SourceHeight").value = 0
     generate.pressed.emit()
@@ -197,6 +238,7 @@ func _initialize():
     assert(readout.text.contains("Rivière") and readout.text.contains("3 tuiles") and readout.text.contains("1757 m"))
     print("MG-039 OK ", readout.text)
     assert(readout.text.contains("Cascade") and readout.text.contains("Pente 12 %") and readout.text.contains("Aval 256, 255"))
+    assert(compare.disabled)
     controls.find_child("Area").value = 4000000
     generate.pressed.emit()
     while generate.disabled:

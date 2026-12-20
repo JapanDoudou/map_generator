@@ -26,6 +26,17 @@ catch (ArgumentException error) when (error.Message.Contains("climat", StringCom
 {
     // Reject partial readings.
 }
+if (map.Views == null || alternate.Views != null)
+    throw new InvalidOperationException("MG-095 optional climate views");
+try
+{
+    MapLayers.Create(map with { Views = map.Views with { Forest = [] } }, new uint[4], CancellationToken.None);
+    throw new InvalidOperationException("MG-095 truncated views");
+}
+catch (ArgumentException error) when (error.Message.Contains("vues", StringComparison.Ordinal))
+{
+    // Reject malformed RGB data before uploading it.
+}
 int lake = Array.IndexOf(map.Downstream, MapFrame.Lake);
 int land = Array.FindIndex(map.Regions, id => id > 0);
 int next = map.Downstream[land];

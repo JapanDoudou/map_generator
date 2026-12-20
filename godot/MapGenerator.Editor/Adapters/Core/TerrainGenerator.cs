@@ -82,11 +82,13 @@ public sealed class TerrainGenerator : IMapGenerator
             }
         }
         var colors = TerrainPalette.RenderNatural(terrain, profile.Terrain, token);
+        var views = TerrainPalette.RenderClimate(terrain, token);
         return new(request, colors, heights, regions)
         {
             Downstream = downstream,
             Discharge = discharge,
             Sources = sources,
+            Views = new(views.Temperature, views.Humidity, views.Forest),
             Climate = readings,
             Currents = currents,
             ChannelWidths = widths

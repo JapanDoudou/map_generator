@@ -163,3 +163,11 @@ Le profil v1 accepte un groupe facultatif `climate`. Par exemple `{"model":"Lati
 Le modèle **Régional · Voronoï** (`"model":"Voronoi"`) place de 2 à 64 noyaux sur le monde entier. Un noyau peut tomber en mer. Augmenter leur nombre réduit la surface moyenne. Le poids de chaque noyau fait varier son aire. Deux bruits déforment les frontières. Une transition à zéro conserve la région la plus proche après pondération. Une valeur élevée mélange les influences voisines. Le contraste rapproche ou éloigne leurs températures et humidités.
 
 Le modèle **Atmosphérique**, actif par défaut, combine latitude et transport d’humidité. Par exemple `{"model":"Atmospheric","wind":"West"}` transporte l’humidité vers l’est. Choisir West, East, North ou South selon la provenance du vent. La mer et les lacs rechargent l’air. En montant, il perd une partie de son humidité sur le versant exposé. L’autre versant est plus sec. Le modèle simplifie la circulation à un seul vent dominant, avec diffusion latérale. La portée correspond à la distance sur terrain plat à laquelle il reste environ 37 % de l’apport initial. Avec une intensité nulle, seul le climat de fond et les corrections locales subsistent.
+
+### Comparer deux climats
+
+1. Dans **Climat**, remplacer **Vue du terrain** par Température, Humidité ou Potentiel forestier. Les trois vues sont disponibles dès la première génération. Le bleu nuit représente les surfaces en eau. Le survol donne les valeurs numériques même au-delà de la plage de couleurs.
+2. Modifier le modèle ou ses paramètres, puis cliquer sur **Générer la carte**. Le modèle affiché dans la légende correspond au résultat généré. Le zoom et le cadrage restent identiques.
+3. Alterner entre **Voir le climat précédent** et **Revenir au climat actuel**. Atlas conserve une génération précédente tant que les réglages hors climat restent identiques. Changer la graine, le terrain ou l’hydrologie réinitialise la comparaison. Les boutons Relief, Altitude et Continents rétablissent les vues du terrain.
+
+La commande `dotnet run --project src/MapGenerator.Cli -- terrain profiles/terrain-1024.json /tmp/atlas` produit aussi les images `/tmp/atlas.temperature.ppm`, `/tmp/atlas.humidity.ppm` et `/tmp/atlas.forest.ppm`.

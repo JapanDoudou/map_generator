@@ -20,6 +20,10 @@ public partial class GenerationPanel : HBoxContainer
     private CancellationTokenSource? cancellation;
     private Task<MapLayers>? pending;
     private MapLayers? layers;
+    private OptionButton display = null!;
+    private Button compare = null!;
+    private Label legend = null!;
+    private MapFrame? previous;
 
     public override void _Ready()
     {
@@ -30,6 +34,11 @@ public partial class GenerationPanel : HBoxContainer
         cancel = GetNode<Button>("%Cancel");
         altitude = GetNode<Button>("%Altitude");
         regions = GetNode<Button>("%Regions");
+        display = settings.GetNode<OptionButton>("%ClimateView");
+        compare = settings.GetNode<Button>("%PreviousClimate");
+        legend = settings.GetNode<Label>("%ClimateLegend");
+        display.ItemSelected += SelectClimate;
+        compare.Toggled += Compare;
         generate.Pressed += Start;
         cancel.Pressed += Cancel;
         view.Inspected += Inspect;
@@ -95,18 +104,68 @@ public partial class GenerationPanel : HBoxContainer
             status.Text = "Génération annulée";
             return;
         }
-        layers = work.GetAwaiter().GetResult();
+        var next = work.GetAwaiter().GetResult();
+        previous = null;
+        if (layers?.Frame is { Views: not null } old && old.Request.SameTerrain(next.Frame.Request))
+        {
+            // Share the new terrain arrays. Keep only the previous climate for comparison.
+            previous = next.Frame with { Request = old.Request, Views = old.Views, Climate = old.Climate };
+        }
+        layers = next;
+        compare.SetPressedNoSignal(false);
+        display.Disabled = next.Frame.Views == null;
         var request = layers.Frame.Request;
         string places = request.Continents == 1 ? "1 continent" : $"{request.Continents} continents";
         status.Text = $"{places}   ·   {request.Side} × {request.Side}   ·   Graine {request.Seed}";
         Inspect("Survolez la carte pour explorer le terrain");
-        Switch(true);
+        if (display.Selected > 0 && !display.Disabled)
+            SelectClimate(display.Selected);
+        else
+            Switch(true);
+    }
+
+    private void SelectClimate(long index)
+    {
+        if (layers?.Frame.Views == null || index == 0)
+        {
+            GetNode<Button>("%Relief").ButtonPressed = true;
+            return;
+        }
+        altitude.ButtonGroup.GetPressedButton()?.SetPressedNoSignal(false);
+        compare.Disabled = previous == null;
+        Compare(compare.ButtonPressed);
+    }
+
+    private void Compare(bool active)
+    {
+        var frame = active ? previous : layers?.Frame;
+        if (frame?.Views is not { } views || display.Selected == 0)
+            return;
+        var (colors, scale) = display.Selected switch
+        {
+            1 => (views.Temperature, "Bleu  −25 °C    ·    Rouge  40 °C"),
+            2 => (views.Humidity, "Ocre  0 %    ·    Bleu  100 %"),
+            _ => (views.Forest, "Sable  0 %    ·    Vert  100 %")
+        };
+        var models = settings.GetNode<OptionButton>("%Model");
+        string model = models.GetItemText(frame.Request.Climate?.Model ?? models.Selected);
+        legend.Text = $"{model}\n{scale}";
+        legend.Visible = true;
+        compare.Text = active ? "Revenir au climat actuel" : "Voir le climat précédent";
+        Inspect($"Climat · {model}  ·  Survolez la carte pour lire les valeurs");
+        view.ShowMap(frame, colors);
     }
 
     private void Switch(bool active)
     {
         if (!active || layers == null)
             return;
+        display.Select(0);
+        legend.Visible = false;
+        compare.SetPressedNoSignal(false);
+        compare.Disabled = true;
+        compare.Text = "Voir le climat précédent";
+        Inspect("Survolez la carte pour explorer le terrain");
         var colors = layers.Frame.Colors;
         if (altitude.ButtonPressed)
             colors = layers.Altitude;
@@ -120,6 +179,8 @@ public partial class GenerationPanel : HBoxContainer
 
     public override void _ExitTree()
     {
+        display.ItemSelected -= SelectClimate;
+        compare.Toggled -= Compare;
         generate.Pressed -= Start;
         cancel.Pressed -= Cancel;
         view.Inspected -= Inspect;

@@ -453,6 +453,33 @@ tooltip_text = "Au-delà de cette pente, les cascades apparaissent en blanc. Cho
 theme_type_variation = &"Section"
 text = "Climat"
 
+[node name="ClimateView" type="OptionButton" parent="."]
+unique_name_in_owner = true
+item_count = 4
+selected = 0
+popup/item_0/text = "Vue du terrain"
+popup/item_0/id = 0
+popup/item_1/text = "Vue · Température"
+popup/item_1/id = 1
+popup/item_2/text = "Vue · Humidité"
+popup/item_2/id = 2
+popup/item_3/text = "Vue · Potentiel forestier"
+popup/item_3/id = 3
+
+[node name="ClimateLegend" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="PreviousClimate" type="Button" parent="."]
+unique_name_in_owner = true
+disabled = true
+toggle_mode = true
+text = "Voir le climat précédent"
+tooltip_text = "Générez deux climats sur le même terrain et sélectionnez une vue climatique."
+
+[node name="ModelLabel" type="Label" parent="."]
+text = "Modèle climatique"
+
 [node name="Model" type="OptionButton" parent="."]
 unique_name_in_owner = true
 item_count = 3

@@ -6,6 +6,19 @@ internal static class TerrainPreview
 {
     internal static void Save(NaturalTerrain terrain, TerrainSettings settings, string prefix)
     {
+        var climate = TerrainPalette.RenderClimate(terrain);
+        SaveClimate("temperature", climate.Temperature);
+        SaveClimate("humidity", climate.Humidity);
+        SaveClimate("forest", climate.Forest);
+
+        void SaveClimate(string layer, byte[] pixels)
+        {
+            var size = terrain.Relief.Elevation.Grid;
+            using var file = new BinaryWriter(File.Create($"{prefix}.{layer}.ppm"));
+            file.Write(Encoding.ASCII.GetBytes($"P6\n{size.Width} {size.Height}\n255\n"));
+            file.Write(pixels);
+        }
+
         var heights = terrain.Relief.Elevation;
         var grid = heights.Grid;
         using var colors = new BinaryWriter(File.Create(prefix + ".ppm"));

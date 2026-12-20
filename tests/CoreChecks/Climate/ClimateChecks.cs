@@ -34,6 +34,31 @@ internal static class ClimateChecks
         }
     }
 
+    private static void CompareModels()
+    {
+        var world = new WorldProfile { Grid = new(97, 83), Seed = 77 };
+        var baseline = NaturalTerrain.Generate(world, 1, 17);
+        var original = TerrainPalette.RenderNatural(baseline, world.Terrain);
+        var temperatures = new List<byte[]>();
+        foreach (var model in Enum.GetValues<ClimateModel>())
+        {
+            var profile = world with { Climate = new(Model: model) };
+            var reference = TerrainPalette.RenderClimate(NaturalTerrain.Generate(profile, 1, 17));
+            Check(temperatures.All(previous => !previous.SequenceEqual(reference.Temperature)), "MG-095 distinct models");
+            temperatures.Add(reference.Temperature);
+            foreach (int threads in new[] { 2, 4, 0 })
+            {
+                var terrain = NaturalTerrain.Generate(profile, threads, 13);
+                Check(original.SequenceEqual(TerrainPalette.RenderNatural(terrain, profile.Terrain)), "MG-095 fixed terrain");
+                var replay = TerrainPalette.RenderClimate(terrain);
+                Check(reference.Temperature.SequenceEqual(replay.Temperature), "MG-095 temperature");
+                Check(reference.Humidity.SequenceEqual(replay.Humidity), "MG-095 moisture");
+                Check(reference.Forest.SequenceEqual(replay.Forest), "MG-095 forest");
+            }
+        }
+        Reject<OperationCanceledException>(() => TerrainPalette.RenderClimate(baseline, new(true)), "MG-095 cancel");
+    }
+
     internal static void Run()
     {
         var profile = ProfileJson.Read("""{"version":1,"climate":{"model":"Latitudinal"}}""");
@@ -71,6 +96,7 @@ internal static class ClimateChecks
             }
         Check(values.Count is > 2 and <= 12 && changed > 100 && displaced > 10, "MG-093 regions and transitions");
         Reject<ArgumentException>(() => Compute(regional with { Regions = 0 }), "MG-093 region limit");
+        CompareModels();
         WindChecks();
         var map = Compute(settings);
         Check(map.TemperatureC[18, 15] - map.TemperatureC[19, 15] == 12, "MG-041 summit");

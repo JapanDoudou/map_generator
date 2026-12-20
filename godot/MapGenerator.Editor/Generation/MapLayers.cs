@@ -20,6 +20,12 @@ internal sealed record MapLayers(MapFrame Frame, byte[] Altitude, byte[] Regions
             throw new ArgumentException("Dimensions incompatibles pour les courants.");
         if (frame.Climate != null && frame.Climate.Length != count)
             throw new ArgumentException("Dimensions incompatibles pour le climat.");
+        if (frame.Views is { } views)
+        {
+            int length = frame.Colors.Length;
+            if (frame.Climate == null || views.Temperature.Length != length || views.Humidity.Length != length || views.Forest.Length != length)
+                throw new ArgumentException("Dimensions incompatibles pour les vues du climat.");
+        }
         var altitude = new byte[frame.Colors.Length];
         var regions = new byte[frame.Colors.Length];
         int floor = frame.Request.MinimumMeters;
