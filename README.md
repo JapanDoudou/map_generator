@@ -6,6 +6,8 @@
 
 Importer [project.godot](godot/MapGenerator.Editor/project.godot) dans Godot 4.8 .NET. Compiler puis appuyer sur **F5**. Après migration, rouvrir le projet depuis ce nouveau dossier dans le gestionnaire Godot.
 
+Atlas démarre en fenêtre **Full HD (1920 × 1080)**. Pour changer la résolution dans Godot, ouvrir **Projet → Paramètres du projet → Affichage → Fenêtre → Taille**, modifier **Viewport Width** et **Viewport Height**, puis relancer avec **F5**. Les dimensions de la carte se règlent séparément dans Atlas.
+
 ![Éditeur Atlas, graine 77](docs/atlas-godot.png)
 
 Le démarrage génère la carte du [profil 1 024](profiles/terrain-1024.json). Choisir le format, la graine, le nombre de continents et la force du relief. **Hasard** tire une autre graine. **Générer la carte** applique les réglages. Une annulation ou un profil impossible conserve la dernière carte valide.

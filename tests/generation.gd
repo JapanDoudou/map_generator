@@ -11,6 +11,10 @@ func pixels(view: TextureRect) -> PackedByteArray:
 func _initialize():
     change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
     await scene_changed
+    if root.content_scale_size != Vector2i(1920, 1080):
+        push_error("MG-091 unexpected viewport %s" % root.content_scale_size)
+        quit(1)
+        return
     var scene := current_scene
     if not scene.has_node("Generation"):
         push_error("MG-087 missing generator")

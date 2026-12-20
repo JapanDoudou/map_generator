@@ -13,6 +13,8 @@
 
 ### Ajouts
 
+- MG-091 — Atlas démarre en fenêtre Full HD (1920 × 1080) et conserve la grille initiale de 1024 × 1024 tuiles.
+
 - MG-040 — Atlas et la CLI distinguent eau calme, rapides et cascades. Atlas affiche la pente et permet de régler les distances et les deux seuils.
 
 - MG-039 — Les ruisseaux rejoignent les rivières et les exutoires. Atlas règle leur seuil de débit, leur largeur et le creusement des lits.
