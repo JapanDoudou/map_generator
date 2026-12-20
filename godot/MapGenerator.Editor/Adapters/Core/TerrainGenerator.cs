@@ -16,7 +16,9 @@ public sealed class TerrainGenerator : IMapGenerator
             Terrain = new(request.MinimumArea, request.SeaGap, MinimumMeters: request.MinimumMeters,
                 MaximumMeters: request.MaximumMeters, CoastRoughness: request.CoastRoughness, MountainStrength: request.MountainStrength)
         };
-        var map = HeightmapGenerator.Generate(profile, token: token);
+        var terrain = NaturalTerrain.Generate(profile, token: token);
+        var map = terrain.Relief;
+        var downstream = new int[profile.Grid.Count];
         var heights = new short[profile.Grid.Count];
         var regions = new int[profile.Grid.Count];
         for (int y = 0; y < request.Side; y++)
@@ -27,8 +29,10 @@ public sealed class TerrainGenerator : IMapGenerator
                 int i = y * request.Side + x;
                 heights[i] = map.Elevation[x, y];
                 regions[i] = map.Land.Regions[x, y];
+                downstream[i] = terrain.Water.IsLake(x, y) ? MapFrame.Lake : terrain.Downstream[x, y];
             }
         }
-        return new(request, TerrainPalette.Render(map, profile.Terrain, token), heights, regions);
+        var colors = TerrainPalette.RenderDrained(map, profile.Terrain, terrain.Water, token);
+        return new(request, colors, heights, regions) { Downstream = downstream };
     }
 }

@@ -5,9 +5,28 @@ namespace MapGenerator.Editor.Generation;
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
     double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters);
 
-// Row-major RGB8, signed meters and region identifiers. Zero marks ocean.
+// Row-major RGB8, signed meters and region identifiers. Region zero marks water.
 // Ownership passes to the caller when Generate returns.
-public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights, int[] Regions);
+public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights, int[] Regions)
+{
+    // Optional row-major neighbor indices, -1 for ocean and -2 for lake.
+    public const int Lake = -2;
+    public int[]? Downstream { get; init; }
+
+    public string Inspect(int index)
+    {
+        int side = Request.Side;
+        int region = Regions[index];
+        string place = region == 0 ? "Océan" : $"Continent {region}";
+        int? next = Downstream?[index];
+        if (next == Lake)
+            place = "Lac";
+        string text = $"X {index % side}  Y {index / side}  ·  {place}  ·  {Heights[index]} m";
+        if (next is >= 0)
+            text += $"  ·  Aval {next % side}, {next / side}";
+        return text;
+    }
+}
 
 public interface IMapGenerator
 {

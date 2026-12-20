@@ -33,6 +33,16 @@ func _initialize():
     editor.find_child("Reset").pressed.emit()
     assert(view.scale == Vector2.ONE)
     var original := pixels(view)
+    var readout := editor.find_child("Inspect") as Label
+    var side := minf(view.size.x, view.size.y)
+    var origin := (view.size - Vector2.ONE * side) / 2
+    view.call("InspectAt", origin + Vector2(20.5, 20.5) * side / 1024)
+    assert(readout.text.contains("Océan") and not readout.text.contains("Aval"))
+    view.call("InspectAt", origin + Vector2(160.5, 380.5) * side / 1024)
+    assert(readout.text.contains("Lac") and not readout.text.contains("Aval"))
+    view.call("InspectAt", origin + Vector2(300.5, 300.5) * side / 1024)
+    assert(readout.text.contains("Aval 299, 299"))
+    print("MG-037 OK ", readout.text)
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))

@@ -35,14 +35,19 @@ public partial class MapView : TextureRect
             return;
         if (motion.ButtonMask.HasFlag(MouseButtonMask.Left))
             Pan(Position + motion.Relative * Scale);
+        InspectAt(motion.Position);
+    }
+
+    public void InspectAt(Vector2 position)
+    {
+        if (map == null)
+            return;
         float side = Math.Min(Size.X, Size.Y);
-        var tile = (motion.Position - (Size - Vector2.One * side) / 2) * map.Request.Side / side;
+        var tile = (position - (Size - Vector2.One * side) / 2) * map.Request.Side / side;
         if (tile.X < 0 || tile.Y < 0 || tile.X >= map.Request.Side || tile.Y >= map.Request.Side)
             return;
         int index = (int)tile.Y * map.Request.Side + (int)tile.X;
-        int region = map.Regions[index];
-        string place = region == 0 ? "Océan" : $"Continent {region}";
-        Inspected?.Invoke($"X {(int)tile.X}    Y {(int)tile.Y}     ·     {place}     ·     {map.Heights[index]} m");
+        Inspected?.Invoke(map.Inspect(index));
     }
 
     public void ZoomIn() => Zoom((Size / 2 - Position) / Scale, 1.25f);

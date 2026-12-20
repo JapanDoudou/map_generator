@@ -10,6 +10,8 @@ internal sealed record MapLayers(MapFrame Frame, byte[] Altitude, byte[] Regions
         int count = checked(frame.Request.Side * frame.Request.Side);
         if (frame.Heights.Length != count || frame.Regions.Length != count || frame.Colors.Length != checked(count * 3))
             throw new ArgumentException("Dimensions incompatibles pour les couches de la carte.");
+        if (frame.Downstream != null && frame.Downstream.Length != count)
+            throw new ArgumentException("Dimensions incompatibles pour les directions aval.");
         var altitude = new byte[frame.Colors.Length];
         var regions = new byte[frame.Colors.Length];
         int floor = frame.Request.MinimumMeters;

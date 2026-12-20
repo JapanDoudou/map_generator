@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/MapGenerator.Core/MapGenerator.Core.csproj" />
     <Compile Include="../../godot/MapGenerator.Editor/Generation/MapGenerator.cs" />
+    <Compile Include="../../godot/MapGenerator.Editor/Generation/MapLayers.cs" />
     <Compile Include="../../godot/MapGenerator.Editor/Adapters/Core/TerrainGenerator.cs" />
   </ItemGroup>
 </Project>

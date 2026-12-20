@@ -16,9 +16,9 @@ try
             return 0;
         case ["terrain", var input, var prefix]:
             var settings = ProfileJson.Read(File.ReadAllText(input));
-            var relief = HeightmapGenerator.Generate(settings);
-            TerrainPreview.Save(relief, settings.Terrain, prefix);
-            Console.WriteLine($"continents={relief.Land.Count}");
+            var terrain = NaturalTerrain.Generate(settings);
+            TerrainPreview.Save(terrain, settings.Terrain, prefix);
+            Console.WriteLine($"continents={terrain.Relief.Land.Count}");
             return 0;
         case ["network"]:
             Console.WriteLine(SampleNetwork.Build(SampleMap.Create()).GraphJson);
