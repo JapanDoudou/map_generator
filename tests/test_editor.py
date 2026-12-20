@@ -25,3 +25,9 @@ class EditorTests(unittest.TestCase):
                             "src/MapGenerator.Cli", "--", "terrain", source, prefix], check=True)
             self.assertEqual(pixels.with_suffix(".network").read_bytes(),
                              prefix.with_suffix(".network.ppm").read_bytes().split(b"\n", 3)[3])
+            data["citiesPerContinent"] = 2
+            source.write_text(json.dumps(data))
+            subprocess.run(["dotnet", "run", "--disable-build-servers", "--project",
+                            "src/MapGenerator.Cli", "--", "terrain", source, prefix], check=True)
+            self.assertEqual(pixels.with_suffix(".populated").read_bytes(),
+                             prefix.with_suffix(".network.ppm").read_bytes().split(b"\n", 3)[3])

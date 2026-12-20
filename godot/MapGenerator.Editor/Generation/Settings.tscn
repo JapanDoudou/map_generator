@@ -436,6 +436,42 @@ popup/item_2/id = 2
 popup/item_3/text = "5–6   ·   Imposée"
 popup/item_3/id = 3
 
+[node name="Settlements" type="Button" parent="."]
+unique_name_in_owner = true
+text = "Villes et routes"
+toggle_mode = true
+tooltip_text = "Activer la génération des localités et de leurs routes. Consulter ensuite la vue Réseau."
+
+[node name="SettlementOptions" type="VBoxContainer" parent="."]
+visible = false
+
+[node name="Head" type="Label" parent="SettlementOptions"]
+theme_type_variation = &"Caption"
+text = "Par continent · Vue Réseau"
+
+[node name="CityRow" type="HBoxContainer" parent="SettlementOptions"]
+
+[node name="Label" type="Label" parent="SettlementOptions/CityRow"]
+size_flags_horizontal = 3
+text = "Villes"
+
+[node name="Cities" type="SpinBox" parent="SettlementOptions/CityRow"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 12.0
+value = 2.0
+
+[node name="VillageRow" type="HBoxContainer" parent="SettlementOptions"]
+
+[node name="Label" type="Label" parent="SettlementOptions/VillageRow"]
+size_flags_horizontal = 3
+text = "Villages"
+
+[node name="Villages" type="SpinBox" parent="SettlementOptions/VillageRow"]
+unique_name_in_owner = true
+max_value = 12.0
+value = 1.0
+
 [node name="Rule2" type="HSeparator" parent="."]
 custom_minimum_size = Vector2(0, 15)
 
@@ -1160,6 +1196,7 @@ max_value = 5.0
 value = 2.0
 tooltip_text = "À zéro, conserver les détails isolés."
 
+[connection signal="toggled" from="Settlements" to="SettlementOptions" method="set_visible"]
 [connection signal="toggled" from="BiomeAdvanced" to="BiomeOptions" method="set_visible"]
 [connection signal="toggled" from="ClimateAdvanced" to="ClimateOptions" method="set_visible"]
 [connection signal="toggled" from="WaterAdvanced" to="WaterOptions" method="set_visible"]

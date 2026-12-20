@@ -31,6 +31,7 @@ public sealed record WorldProfile
     public CountRange Caves { get; init; } = new(0, 0);
     // Without caves all dungeons are outdoors.
     public CountRange Dungeons { get; init; } = new(1, 1);
+    public int CitiesPerContinent { get; init; }
     public CountRange Villages { get; init; } = new(1, 1);
     public Dictionary<int, CountRange> VillageOverrides { get; init; } = new();
 
@@ -64,6 +65,8 @@ public sealed record WorldProfile
         BiomeSettings.Validate(Biomes.Max);
         Caves.Validate(nameof(Caves), 0);
         Dungeons.Validate(nameof(Dungeons), 1);
+        if (CitiesPerContinent is < 0 or > 12)
+            throw new ArgumentOutOfRangeException(nameof(CitiesPerContinent));
         Villages.Validate(nameof(Villages), 0);
         foreach (int id in VillageOverrides.Keys)
             VillagesFor(id).Validate($"VillageOverrides[{id}]", 0);

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "seed": 77,
+  "grid": { "width": 1024, "height": 1024 },
+  "continents": { "min": 3, "max": 3 },
+  "terrain": { "minimumArea": 75000, "seaGap": 12 },
+  "connections": { "preset": "Connected" },
+  "bridges": { "maximumSpanTiles": 4096, "maximumRiseMeters": 250 },
+  "citiesPerContinent": 2,
+  "villages": { "min": 1, "max": 1 },
+  "biomes": { "min": 5, "max": 5 }
+}

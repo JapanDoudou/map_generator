@@ -17,6 +17,25 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_045_settlements(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, prefix = Path(folder) / "in", Path(folder) / "tile"
+            data = json.loads(Path("profiles/terrain-1024.json").read_text())
+            data.update(grid={"width": 512, "height": 512}, citiesPerContinent=2,
+                        connections={"preset": "Connected"})
+            data["terrain"]["minimumArea"] = 18750
+            source.write_text(json.dumps(data))
+            result = self.cli("terrain", source, prefix)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("cities=6 villages=3", result.stdout)
+            self.assertIn(bytes.fromhex("ff745c"), prefix.with_suffix(".network.ppm").read_bytes())
+            for count in [-1, 13]:
+                data["citiesPerContinent"] = count
+                source.write_text(json.dumps(data))
+                bad = self.cli("profile", source, prefix)
+                self.assertNotEqual(bad.returncode, 0)
+                self.assertIn("CitiesPerContinent", bad.stderr)
+
     def test_MG_044_bridges(self):
         with tempfile.TemporaryDirectory() as folder:
             source, prefix = Path(folder) / "in", Path(folder) / "tile"

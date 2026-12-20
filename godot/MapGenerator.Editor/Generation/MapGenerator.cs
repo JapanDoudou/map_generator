@@ -42,16 +42,25 @@ public readonly record struct PairRequest(int First, int Second, int Rule);
 
 public sealed record BridgeRequest(int MaximumSpanTiles, int MaximumRiseMeters);
 
-public sealed record NetworkView(byte[] Colors, int BridgeCount, IReadOnlyDictionary<int, string> Labels);
+public sealed record SettlementRequest(int Cities, int Villages);
+
+public sealed record NetworkView(byte[] Colors, int BridgeCount, int CityCount, int VillageCount, IReadOnlyDictionary<int, string> Labels);
 
 public sealed record ConnectionRequest(int Preset, PairRequest[] Pairs);
 
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
     double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null,
     double? MetersPerTile = null, ClimateRequest? Climate = null, BiomeRequest? Biomes = null,
-    ConnectionRequest? Connections = null, BridgeRequest? Bridges = null)
+    ConnectionRequest? Connections = null, BridgeRequest? Bridges = null, SettlementRequest? Settlements = null)
 {
-    internal bool SameTerrain(MapRequest other) => this == (other with { Climate = Climate, Biomes = Biomes, Connections = Connections, Bridges = Bridges });
+    internal bool SameTerrain(MapRequest other) => this == (other with
+    {
+        Climate = Climate,
+        Biomes = Biomes,
+        Connections = Connections,
+        Bridges = Bridges,
+        Settlements = Settlements
+    });
 }
 
 // Row-major RGB8, signed meters and region identifiers. Region zero marks water.

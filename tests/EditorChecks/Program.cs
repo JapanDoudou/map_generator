@@ -162,6 +162,12 @@ catch (ArgumentException error) when (error.Message.Contains("réseau", StringCo
     // Reject a preview from a different grid.
 }
 File.WriteAllBytes(args[0] + ".network", coastal.Network.Colors);
+var populated = new TerrainGenerator().Generate(coastal.Request with { Settlements = new(2, 1) }, CancellationToken.None);
+if (populated.Network is not { CityCount: 6, VillageCount: 3 } populatedView ||
+    !populated.Colors.AsSpan().SequenceEqual(coastal.Colors) ||
+    populatedView.Colors.AsSpan().SequenceEqual(coastal.Network.Colors))
+    throw new InvalidOperationException("MG-045 settlement overlay");
+File.WriteAllBytes(args[0] + ".populated", populatedView.Colors);
 File.WriteAllBytes(args[0], map.Colors);
 
 static (int Count, double Length) Measure(MapRequest sample, int basin, int altitude)

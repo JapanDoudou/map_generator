@@ -23,3 +23,4 @@ ProgressChecks.Run();
 PlacementChecks.Run();
 RouteChecks.Run();
 NetworkChecks.Run();
+NaturalNetworkChecks.Run();

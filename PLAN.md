@@ -65,6 +65,8 @@ Le [relief](docs/adr/0010-terrain.md) conserve la bordure océanique et le group
 - Chaque ville ou village fournit un polygone, des zones constructibles et plusieurs portes candidates avec orientation, largeur et possibilité de rejoindre un centre interne. Vérifier aussi le dégagement extérieur. Conserver des sites de repli.
 - Réserver les grands donjons extérieurs, les entrées de grottes et les camps imposés avant les routes. Définir quels lieux exigent une liaison, un sentier discret ou un isolement. Les petits camps opportunistes peuvent ensuite être choisis selon la distance au réseau.
 
+Dans le [réseau du terrain naturel](docs/adr/0025-reseau-naturel.md), `citiesPerContinent` vaut zéro par défaut pour préserver les profils naturels. De 1 à 12, les localités et leurs routes sont générées après réservation des ponts. Les contingents de villages proviennent de `villages` et de `villageOverrides`. Les routes restent sur la plus grande zone sèche de chaque continent et relient les accès des ponts. Les emprises de villes et villages réservent les futurs quartiers.
+
 ### Grottes et donjons
 
 Une grotte est un volume souterrain. Un donjon est une zone de jeu qui peut occuper une grotte ou une emprise de surface. Compter séparément les deux. Avec zéro grotte, tous les donjons doivent être extérieurs. Refuser une configuration qui impose simultanément une grotte absente et un donjon en grotte.

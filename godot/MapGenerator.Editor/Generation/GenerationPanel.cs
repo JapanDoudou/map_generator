@@ -95,7 +95,7 @@ public partial class GenerationPanel : HBoxContainer
             status.Text = error switch
             {
                 ArgumentException { ParamName: nameof(WaterRequest.WaterfallPercent) } => "Seuil des cascades trop bas pour les rapides.",
-                ArgumentException { ParamName: "connections" } => error.Message.Split(" (", 2)[0],
+                ArgumentException { ParamName: "connections" or "settlements" } => error.Message.Split(" (", 2)[0],
                 ArgumentException { ParamName: "biomes" } =>
                     layers == null ? "Biomes impossibles. Réduisez le nombre ou la surface."
                         : "Biomes impossibles. Carte précédente conservée. Réduisez le nombre ou la surface.",
@@ -203,10 +203,16 @@ public partial class GenerationPanel : HBoxContainer
 
     private static string NetworkLegend(NetworkView overlay)
     {
+        string bridges = overlay.BridgeCount == 1 ? "1 pont" : $"{overlay.BridgeCount} ponts";
+        if (overlay.CityCount > 0)
+        {
+            string cities = overlay.CityCount == 1 ? "1 ville" : $"{overlay.CityCount} villes";
+            string villages = overlay.VillageCount == 1 ? "1 village" : $"{overlay.VillageCount} villages";
+            return $"{cities} · {villages} · {bridges}\nCorail · Villes     Menthe · Villages     Or · Ponts";
+        }
         if (overlay.BridgeCount == 0)
-            return "Aucun pont · Vérifiez les connexions et la portée";
-        string count = overlay.BridgeCount == 1 ? "1 pont" : $"{overlay.BridgeCount} ponts";
-        return $"{count} · Or et blanc · Accès sur chaque rive";
+            return "Aucun pont · Activez les connexions ou les villes";
+        return $"{bridges} · Or et blanc · Accès sur chaque rive";
     }
 
     private void ShowZoom(float zoom) => GetNode<Button>("%Reset").Text = $"{zoom * 100:0} %";

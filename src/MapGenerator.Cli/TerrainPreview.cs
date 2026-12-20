@@ -4,7 +4,7 @@ using MapGenerator.Core;
 
 internal static class TerrainPreview
 {
-    internal static void Save(NaturalTerrain terrain, TerrainSettings settings, string prefix)
+    internal static void Save(NaturalTerrain terrain, TerrainSettings settings, NaturalNetwork network, string prefix)
     {
         var climate = TerrainPalette.RenderClimate(terrain);
         SaveLayer("temperature", climate.Temperature);
@@ -28,7 +28,7 @@ internal static class TerrainPreview
         altitude.Write(Encoding.ASCII.GetBytes($"P5\n{grid.Width} {grid.Height}\n65535\n"));
         var natural = TerrainPalette.RenderNatural(terrain, settings);
         colors.Write(natural);
-        SaveLayer("network", NetworkPalette.Render(terrain, natural));
+        SaveLayer("network", NetworkPalette.Render(terrain, natural, network));
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
             {

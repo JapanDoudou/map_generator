@@ -17,6 +17,8 @@
 
 ### Ajouts
 
+- MG-045 — Atlas place les villes et villages sur les continents générés, relie leurs portes aux routes et raccorde les accès des ponts. La CLI exporte la vue Réseau.
+
 - MG-044 — La vue Réseau et la CLI montrent les ponts entre continents. Atlas règle leur portée et le dénivelé des accès.
 
 - MG-043 — Atlas et les profils proposent trois modes de connexion et des exceptions par paire de continents. Atlas affiche les règles après génération.

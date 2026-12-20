@@ -6,7 +6,8 @@ namespace MapGenerator.Core;
 public static class NetworkPalette
 {
     // Cartographic outlines and landing markers do not enlarge the physical footprint.
-    public static byte[] Render(NaturalTerrain terrain, ReadOnlySpan<byte> natural, CancellationToken token = default)
+    public static byte[] Render(NaturalTerrain terrain, ReadOnlySpan<byte> natural, NaturalNetwork network,
+        CancellationToken token = default)
     {
         var grid = terrain.Relief.Elevation.Grid;
         if (natural.Length != checked(3 * grid.Count))
@@ -23,6 +24,7 @@ public static class NetworkPalette
                 colors[i + 2] = (byte)(natural[i + 2] / 2 + 29);
             }
         }
+        DrawRoads(colors, grid, network, token);
         foreach (var bridge in terrain.Bridges)
         {
             token.ThrowIfCancellationRequested();
@@ -41,6 +43,37 @@ public static class NetworkPalette
             Disk(colors, grid, point, 4, 0xffb64b);
             Disk(colors, grid, point, 2, 0xffffff);
         }
+    }
+
+    private static void DrawRoads(byte[] colors, Grid grid, NaturalNetwork network, CancellationToken token)
+    {
+        foreach (var point in network.Cells.Keys)
+        {
+            token.ThrowIfCancellationRequested();
+            Disk(colors, grid, point, 1, 0x221f23);
+        }
+        foreach (var (point, kind) in network.Cells)
+        {
+            token.ThrowIfCancellationRequested();
+            Disk(colors, grid, point, 0, kind == RoadKind.Main ? 0xfff1c4 : 0xe7b27c);
+        }
+        foreach (var site in network.Sites)
+        {
+            token.ThrowIfCancellationRequested();
+            var area = site.Area;
+            int fill = site.Kind == SettlementKind.City ? 0xff745c : 0x5df4bc;
+            for (int y = area.Y - 1; y <= area.Bottom; y++)
+                for (int x = area.X - 1; x <= area.Right; x++)
+                {
+                    bool rim = x < area.X || x == area.Right || y < area.Y || y == area.Bottom;
+                    var point = new RoadPoint(x, y);
+                    if (rim && network.Cells.ContainsKey(point))
+                        continue;
+                    Disk(colors, grid, point, 0, rim ? 0x221f23 : fill);
+                }
+        }
+        foreach (var point in network.Gates)
+            Disk(colors, grid, point, 0, 0xffffff);
     }
 
     private static void Disk(byte[] colors, Grid grid, RoadPoint point, int radius, int rgb)

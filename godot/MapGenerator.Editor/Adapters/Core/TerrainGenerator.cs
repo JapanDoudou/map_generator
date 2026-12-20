@@ -62,7 +62,14 @@ public sealed class TerrainGenerator : IMapGenerator
                     Pairs = connections.Pairs.Select(p => new ConnectionPair(p.First, p.Second, (ConnectionRule)p.Rule)).ToArray()
                 }
             };
+        if (request.Settlements is { } settlements)
+            profile = profile with
+            {
+                CitiesPerContinent = settlements.Cities,
+                Villages = new(settlements.Villages, settlements.Villages)
+            };
         var terrain = NaturalTerrain.Generate(profile, token: token);
+        var network = NaturalNetwork.Build(profile, terrain, token);
         var map = terrain.Relief;
         var downstream = new int[profile.Grid.Count];
         var discharge = new long[profile.Grid.Count];
@@ -105,7 +112,7 @@ public sealed class TerrainGenerator : IMapGenerator
         var views = TerrainPalette.RenderClimate(terrain, token);
         return new(request, colors, heights, regions)
         {
-            Network = RenderNetwork(terrain, colors, token),
+            Network = RenderNetwork(terrain, network, colors, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
             Discharge = discharge,
@@ -117,7 +124,7 @@ public sealed class TerrainGenerator : IMapGenerator
         };
     }
 
-    private static NetworkView RenderNetwork(NaturalTerrain terrain, byte[] colors, CancellationToken token)
+    private static NetworkView RenderNetwork(NaturalTerrain terrain, NaturalNetwork network, byte[] colors, CancellationToken token)
     {
         var labels = new Dictionary<int, string>();
         var grid = terrain.Relief.Elevation.Grid;
@@ -127,7 +134,24 @@ public sealed class TerrainGenerator : IMapGenerator
             foreach (var point in bridge.Axis)
                 labels.Add(point.Y * grid.Width + point.X, label);
         }
-        return new(NetworkPalette.Render(terrain, colors, token), terrain.Bridges.Count, labels);
+        foreach (var (point, kind) in network.Cells)
+        {
+            token.ThrowIfCancellationRequested();
+            labels.TryAdd(point.Y * grid.Width + point.X, kind == RoadKind.Main ? "Route" : "Chemin");
+        }
+        int cities = 0;
+        foreach (var site in network.Sites)
+        {
+            token.ThrowIfCancellationRequested();
+            if (site.Kind == SettlementKind.City)
+                cities++;
+            string name = site.Kind == SettlementKind.City ? $"Ville {site.Number}" : $"Village {site.Number}";
+            for (int y = site.Area.Y; y < site.Area.Bottom; y++)
+                for (int x = site.Area.X; x < site.Area.Right; x++)
+                    labels[y * grid.Width + x] = network.Gates.Contains(new(x, y)) ? $"{name} · Porte" : name;
+        }
+        var pixels = NetworkPalette.Render(terrain, colors, network, token);
+        return new(pixels, terrain.Bridges.Count, cities, network.Sites.Count - cities, labels);
     }
 
     private static string Describe(ConnectionPlan plan, int count)

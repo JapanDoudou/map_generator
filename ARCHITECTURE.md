@@ -1,6 +1,6 @@
 # Naviguer dans le générateur
 
-État après [MG-044](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [MG-045](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 
@@ -21,6 +21,7 @@
 | Climat, humidité, potentiel forestier et [biomes](docs/adr/0021-biomes.md) | [Climat](src/MapGenerator.Core/Climate/) | [Climat](tests/CoreChecks/Climate/) |
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
 | Accès côtiers, ponts et vue Réseau | [Ponts](src/MapGenerator.Core/Roads/BridgePlanner.cs), [Palette](src/MapGenerator.Core/Terrain/NetworkPalette.cs) | [Traversées](tests/CoreChecks/Roads/BridgeChecks.cs), [Atlas](tests/bridges.gd) |
+| Localités et réseau du terrain naturel | [Placement](src/MapGenerator.Core/Placement/NaturalSites.cs), [Réseau](src/MapGenerator.Core/Roads/Network/NaturalNetwork.cs) | [Rejeu et accès](tests/CoreChecks/Placement/NaturalNetworkChecks.cs), [Atlas](tests/settlements.gd) |
 | Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |
 | Coûts, accès, franchissements et largeur | [Routing](src/MapGenerator.Core/Roads/Routing/), [Geometry](src/MapGenerator.Core/Roads/Geometry/) | [Tracés](tests/CoreChecks/Roads/RouteChecks.cs) |
 | Paires, sélection, repli et usure | [Network](src/MapGenerator.Core/Roads/Network/), [RoadWear](src/MapGenerator.Core/Roads/RoadWear.cs) | [Réseau](tests/CoreChecks/Roads/NetworkChecks.cs) |
@@ -29,6 +30,8 @@
 Pour un nouveau contrôle Core, ajouter sa classe au domaine et appeler son point d’entrée depuis [Program.cs](tests/CoreChecks/Program.cs).
 
 ## Écarts du prototype par rapport au monde cible
+
+Le [réseau naturel](docs/adr/0025-reseau-naturel.md) réserve des villes de 8 × 8 et des villages de 4 × 4 tuiles. Il réutilise les portes, la recherche de chemins et la sélection du réseau. Les routes ont une tuile de large et ne traversent pas les cours d’eau. Les appels à la recherche de paires utilisent un seul thread pour borner les recherches simultanées. La commande `terrain` et Atlas calculent les mêmes données, avec une couche graphique distincte de l’occupation réelle.
 
 La carte fixe sert à reproduire les régressions routières. Ces choix restent locaux à [Samples](src/MapGenerator.Core/Samples/).
 
