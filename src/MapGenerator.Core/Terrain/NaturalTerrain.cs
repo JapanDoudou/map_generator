@@ -4,7 +4,7 @@ using System.Threading;
 namespace MapGenerator.Core;
 
 public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<int> Downstream, RunoffMap Runoff, RiverMap Rivers,
-    RiverCurrents Currents)
+    RiverCurrents Currents, ClimateMap Climate)
 {
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
     {
@@ -20,7 +20,8 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
             throw new InvalidOperationException("Rivers: incision changed the continental count.");
         VerifyDrainage(rivers, water, profile.Terrain.SeaLevelMeters, token);
         var currents = RiverCurrents.Compute(rivers, downstream, water.Surface, settings, token);
-        return new(final, water, downstream, runoff, rivers, currents);
+        var climate = ClimateGenerator.Compute(profile, final.Elevation, water, rivers.Footprint, token);
+        return new(final, water, downstream, runoff, rivers, currents, climate);
     }
 
     private static void VerifyDrainage(RiverMap rivers, DrainageMap water, short sea, CancellationToken token)

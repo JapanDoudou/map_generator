@@ -27,6 +27,10 @@ public partial class MapSettings : VBoxContainer
         BindFold("%CoastAdvanced");
         BindFold("%ReliefAdvanced");
         BindFold("%WaterAdvanced");
+        BindFold("%ClimateAdvanced");
+        BindPresets("%Thermal", "%Heat");
+        BindPresets("%Wetness", "%Moisture");
+        BindPresets("%Trees", "%Forest");
         BindPresets("%Frequency", "%Basin");
         BindPresets("%Length", "%SourceHeight");
         BindPresets("%Bends", "%Meander");
@@ -78,8 +82,20 @@ public partial class MapSettings : VBoxContainer
                 (int)GetNode<SpinBox>("%RiverWidth").Value, (int)GetNode<SpinBox>("%BedDepth").Value,
                 (int)GetNode<SpinBox>("%Meander").Value, (int)GetNode<SpinBox>("%GradeDistance").Value,
                 (int)GetNode<SpinBox>("%Rapids").Value, (int)GetNode<SpinBox>("%Waterfall").Value),
-            GetNode<SpinBox>("%PhysicalScale").Value);
+            GetNode<SpinBox>("%PhysicalScale").Value, ReadClimate());
     }
+
+    private ClimateRequest ReadClimate() => new(
+        (int)GetNode<SpinBox>("%Heat").Value,
+        (int)GetNode<SpinBox>("%Moisture").Value,
+        (int)GetNode<SpinBox>("%Forest").Value,
+        (int)GetNode<SpinBox>("%WaterReachTiles").Value,
+        (int)GetNode<SpinBox>("%LapseRate").Value,
+        (int)GetNode<SpinBox>("%WarpPercent").Value,
+        (int)GetNode<SpinBox>("%EquatorPercent").Value,
+        (int)GetNode<SpinBox>("%BeltPercent").Value,
+        (int)GetNode<SpinBox>("%PolarC").Value,
+        (int)GetNode<SpinBox>("%EquatorAridity").Value);
 
     public override void _ExitTree()
     {

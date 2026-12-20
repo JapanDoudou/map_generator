@@ -21,6 +21,7 @@ public sealed record WorldProfile
     public ulong Seed { get; init; }
     public long MemoryBudgetBytes { get; init; } = 512L * 1024 * 1024;
     public TerrainSettings Terrain { get; init; } = new();
+    public ClimateSettings Climate { get; init; } = new();
     public HydrologySettings Hydrology { get; init; } = new();
     public CountRange Continents { get; init; } = new(1, 1);
     public CountRange Biomes { get; init; } = new(2, 2);
@@ -48,6 +49,8 @@ public sealed record WorldProfile
         Terrain.Validate();
         ArgumentNullException.ThrowIfNull(Hydrology);
         Hydrology.Validate();
+        ArgumentNullException.ThrowIfNull(Climate);
+        Climate.Validate();
         Continents.Validate(nameof(Continents), 1);
         Biomes.Validate(nameof(Biomes), 2);
         Caves.Validate(nameof(Caves), 0);

@@ -2,6 +2,20 @@ using System.Threading;
 
 namespace MapGenerator.Editor.Generation;
 
+public sealed record ClimateRequest(
+    int Heat,
+    int Moisture,
+    int Forest,
+    int WaterReachTiles,
+    int LapseRate,
+    int WarpPercent,
+    int EquatorPercent,
+    int BeltPercent,
+    int PolarC,
+    int EquatorAridity);
+
+public readonly record struct ClimateReading(short TemperatureC, byte Humidity, byte Forest);
+
 public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters, int Rainfall,
     int RiverDischarge, int MaximumWidthTiles, int BedDepthMeters, int MeanderPercent,
     int GradeDistanceTiles, int RapidsPercent, int WaterfallPercent);
@@ -10,7 +24,7 @@ public readonly record struct CurrentReading(float GradePercent, string? Label);
 
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
     double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null,
-    double? MetersPerTile = null);
+    double? MetersPerTile = null, ClimateRequest? Climate = null);
 
 // Row-major RGB8, signed meters and region identifiers. Region zero marks water.
 // Ownership passes to the caller when Generate returns.
@@ -24,6 +38,7 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
     // Signed diameter in tiles. Negative values mark banks, zero is outside the channel.
     public sbyte[]? ChannelWidths { get; init; }
     public CurrentReading[]? Currents { get; init; }
+    public ClimateReading[]? Climate { get; init; }
     public bool[]? Sources { get; init; }
 
     public string Inspect(int index)
@@ -37,6 +52,8 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
         string text = $"X {index % side}  Y {index / side}  ·  {place}  ·  {Heights[index]} m";
         if (next is >= 0)
             text += $"  ·  Aval {next % side}, {next / side}";
+        if (Climate?[index] is { } climate)
+            text += $"  ·  {climate.TemperatureC} °C  ·  Humidité {climate.Humidity} %  ·  Forêt {climate.Forest} %";
         if (Discharge != null)
         {
             string label = Sources?[index] == true ? "Source  ·  " : "";

@@ -14,6 +14,17 @@ public sealed class TerrainGenerator : IMapGenerator
                 ? new(request.Side, request.Side, metersPerTile: scale)
                 : new(request.Side, request.Side),
             Seed = request.Seed,
+            Climate = request.Climate is { } climate ? new(ClimateModel.Latitudinal,
+                climate.Heat,
+                climate.Moisture,
+                climate.Forest,
+                climate.WaterReachTiles,
+                climate.LapseRate,
+                climate.WarpPercent,
+                climate.EquatorPercent,
+                climate.BeltPercent,
+                climate.PolarC,
+                climate.EquatorAridity) : new(),
             Hydrology = request.Water is { } water
                 ? new(water.MinimumBasinTiles, water.MinimumHeightMeters, water.Rainfall,
                     water.RiverDischarge, water.MaximumWidthTiles, water.BedDepthMeters, water.MeanderPercent,
@@ -30,6 +41,7 @@ public sealed class TerrainGenerator : IMapGenerator
         var widths = new sbyte[profile.Grid.Count];
         var currents = new CurrentReading[profile.Grid.Count];
         var sources = new bool[profile.Grid.Count];
+        var readings = new ClimateReading[profile.Grid.Count];
         var heights = new short[profile.Grid.Count];
         var regions = new int[profile.Grid.Count];
         for (int y = 0; y < request.Side; y++)
@@ -38,6 +50,7 @@ public sealed class TerrainGenerator : IMapGenerator
             for (int x = 0; x < request.Side; x++)
             {
                 int i = y * request.Side + x;
+                readings[i] = new(terrain.Climate.TemperatureC[x, y], terrain.Climate.Humidity[x, y], terrain.Climate.Forest[x, y]);
                 discharge[i] = terrain.Runoff.Discharge[x, y];
                 widths[i] = (sbyte)terrain.Rivers.Width[x, y];
                 if (widths[i] == 0)
@@ -64,6 +77,7 @@ public sealed class TerrainGenerator : IMapGenerator
             Downstream = downstream,
             Discharge = discharge,
             Sources = sources,
+            Climate = readings,
             Currents = currents,
             ChannelWidths = widths
         };

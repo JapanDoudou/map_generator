@@ -15,6 +15,17 @@ if (map.Downstream?.Length != 1024 * 1024 || alternate.Downstream != null)
     throw new InvalidOperationException("MG-037 optional directions");
 if (!map.Inspect(0).Contains("Océan") || !alternate.Inspect(0).Contains("123 m"))
     throw new InvalidOperationException("MG-037 ocean and fallback");
+if (map.Climate?.Length != map.Regions.Length || alternate.Climate != null || !map.Inspect(0).Contains("°C"))
+    throw new InvalidOperationException("MG-041 optional climate");
+try
+{
+    MapLayers.Create(map with { Climate = [] }, new uint[4], CancellationToken.None);
+    throw new InvalidOperationException("MG-041 truncated climate");
+}
+catch (ArgumentException error) when (error.Message.Contains("climat", StringComparison.Ordinal))
+{
+    // Reject partial readings.
+}
 int lake = Array.IndexOf(map.Downstream, MapFrame.Lake);
 int land = Array.FindIndex(map.Regions, id => id > 0);
 int next = map.Downstream[land];

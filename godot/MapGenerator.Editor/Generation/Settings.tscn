@@ -11,6 +11,12 @@
 
 [sub_resource type="ButtonGroup" id="Bends"]
 
+[sub_resource type="ButtonGroup" id="Thermal"]
+
+[sub_resource type="ButtonGroup" id="Wetness"]
+
+[sub_resource type="ButtonGroup" id="Trees"]
+
 [node name="Settings" type="VBoxContainer"]
 size_flags_horizontal = 3
 theme = ExtResource("2")
@@ -443,6 +449,217 @@ value = 3500.0
 suffix = "%"
 tooltip_text = "Au-delà de cette pente, les cascades apparaissent en blanc. Choisir un seuil supérieur à celui des rapides."
 
+[node name="ClimateTitle" type="Label" parent="."]
+theme_type_variation = &"Section"
+text = "Climat"
+
+[node name="Model" type="OptionButton" parent="."]
+unique_name_in_owner = true
+item_count = 1
+selected = 0
+popup/item_0/text = "Latitudinal"
+popup/item_0/id = 0
+
+[node name="ThermalLabel" type="Label" parent="."]
+text = "Température globale"
+
+[node name="Thermal" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+
+[node name="Cold" type="Button" parent="Thermal"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Thermal")
+text = "Froide"
+metadata/preset = -8
+
+[node name="Temperate" type="Button" parent="Thermal"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Thermal")
+text = "Tempérée"
+metadata/preset = 0
+
+[node name="Hot" type="Button" parent="Thermal"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Thermal")
+text = "Chaude"
+metadata/preset = 8
+
+[node name="WetnessLabel" type="Label" parent="."]
+text = "Humidité globale"
+
+[node name="Wetness" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+
+[node name="Arid" type="Button" parent="Wetness"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Wetness")
+text = "Aride"
+metadata/preset = -25
+
+[node name="Balanced" type="Button" parent="Wetness"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Wetness")
+text = "Normale"
+metadata/preset = 0
+
+[node name="Wet" type="Button" parent="Wetness"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Wetness")
+text = "Humide"
+metadata/preset = 25
+
+[node name="TreesLabel" type="Label" parent="."]
+text = "Couverture forestière"
+
+[node name="Trees" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+
+[node name="Sparse" type="Button" parent="Trees"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Trees")
+text = "Faible"
+metadata/preset = 50
+
+[node name="MediumForest" type="Button" parent="Trees"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Trees")
+text = "Moyenne"
+metadata/preset = 100
+
+[node name="Dense" type="Button" parent="Trees"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Trees")
+text = "Dense"
+metadata/preset = 150
+
+[node name="ClimateAdvanced" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"Link"
+custom_minimum_size = Vector2(0,26)
+text = "+   Paramètres avancés du climat"
+alignment = 0
+toggle_mode = true
+
+[node name="ClimateOptions" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="HeatLabel" type="Label" parent="ClimateOptions"]
+text = "Décalage thermique"
+
+[node name="Heat" type="SpinBox" parent="ClimateOptions"]
+unique_name_in_owner = true
+min_value = -20.0
+max_value = 20.0
+value = 0.0
+suffix = "°C"
+
+[node name="MoistureLabel" type="Label" parent="ClimateOptions"]
+text = "Décalage d’humidité"
+
+[node name="Moisture" type="SpinBox" parent="ClimateOptions"]
+unique_name_in_owner = true
+min_value = -60.0
+max_value = 60.0
+value = 0.0
+suffix = "points"
+
+[node name="ForestLabel" type="Label" parent="ClimateOptions"]
+text = "Densité potentielle"
+
+[node name="Forest" type="SpinBox" parent="ClimateOptions"]
+unique_name_in_owner = true
+min_value = 0.0
+max_value = 200.0
+value = 100.0
+suffix = "%"
+
+[node name="WaterReachTilesLabel" type="Label" parent="ClimateOptions"]
+text = "Influence de l’eau"
+
+[node name="WaterReachTiles" type="SpinBox" parent="ClimateOptions"]
+unique_name_in_owner = true
+min_value = 1.0
+max_value = 256.0
+value = 12.0
+suffix = "tuiles"
+
+[node name="LapseRateLabel" type="Label" parent="ClimateOptions"]
+text = "Refroidissement par km"
+
+[node name="LapseRate" type="SpinBox" parent="ClimateOptions"]
+unique_name_in_owner = true
+min_value = 0.0
+max_value = 12.0
+value = 6.0
+suffix = "°C"
+
+[node name="WarpPercentLabel" type="Label" parent="ClimateOptions"]
+text = "Déformation par bruit"
+
+[node name="WarpPercent" type="SpinBox" parent="ClimateOptions"]
+unique_name_in_owner = true
+min_value = 0.0
+max_value = 100.0
+value = 50.0
+suffix = "%"
+
+[node name="LatitudeOptions" type="VBoxContainer" parent="ClimateOptions"]
+unique_name_in_owner = true
+
+[node name="EquatorPercentLabel" type="Label" parent="ClimateOptions/LatitudeOptions"]
+text = "Équateur depuis le nord"
+
+[node name="EquatorPercent" type="SpinBox" parent="ClimateOptions/LatitudeOptions"]
+unique_name_in_owner = true
+min_value = 10.0
+max_value = 90.0
+value = 50.0
+suffix = "%"
+
+[node name="BeltPercentLabel" type="Label" parent="ClimateOptions/LatitudeOptions"]
+text = "Largeur des tropiques"
+
+[node name="BeltPercent" type="SpinBox" parent="ClimateOptions/LatitudeOptions"]
+unique_name_in_owner = true
+min_value = 50.0
+max_value = 150.0
+value = 100.0
+suffix = "%"
+
+[node name="PolarCLabel" type="Label" parent="ClimateOptions/LatitudeOptions"]
+text = "Température polaire"
+
+[node name="PolarC" type="SpinBox" parent="ClimateOptions/LatitudeOptions"]
+unique_name_in_owner = true
+min_value = -60.0
+max_value = 0.0
+value = -23.0
+suffix = "°C"
+
+[node name="EquatorAridityLabel" type="Label" parent="ClimateOptions/LatitudeOptions"]
+text = "Aridité équatoriale"
+
+[node name="EquatorAridity" type="SpinBox" parent="ClimateOptions/LatitudeOptions"]
+unique_name_in_owner = true
+min_value = 0.0
+max_value = 100.0
+value = 0.0
+suffix = "%"
+
+[connection signal="toggled" from="ClimateAdvanced" to="ClimateOptions" method="set_visible"]
 [connection signal="toggled" from="WaterAdvanced" to="WaterOptions" method="set_visible"]
 [connection signal="toggled" from="CoastAdvanced" to="CoastOptions" method="set_visible"]
 [connection signal="toggled" from="ReliefAdvanced" to="ReliefOptions" method="set_visible"]

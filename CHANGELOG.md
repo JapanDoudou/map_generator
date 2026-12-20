@@ -13,6 +13,8 @@
 
 ### Ajouts
 
+- MG-041 — Atlas calcule le climat latitudinal et affiche les mesures au survol.
+
 - MG-092 — Atlas propose trois préréglages par ligne pour le nombre, la longueur moyenne et la sinuosité des cours d’eau.
 
 - MG-091 — Atlas démarre en fenêtre Full HD (1920 × 1080) et conserve la grille initiale de 1024 × 1024 tuiles.

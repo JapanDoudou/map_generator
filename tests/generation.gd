@@ -75,6 +75,20 @@ func _initialize():
     assert(readout.text.contains("Rapides") and readout.text.contains("Aval 720, 61"))
     view.call("InspectAt", origin + Vector2(785.5, 60.5) * side / 1024)
     assert(readout.text.contains("Cascade") and readout.text.contains("5300 %") and readout.text.contains("Aval 785, 59"))
+    assert(controls.find_child("ClimateAdvanced") != null, "MG-041 climate")
+    assert(not controls.find_child("ClimateOptions").visible)
+    check_presets(controls, "Heat", ["Cold", "Temperate", "Hot"], [-8, 0, 8])
+    check_presets(controls, "Moisture", ["Arid", "Balanced", "Wet"], [-25, 0, 25])
+    check_presets(controls, "Forest", ["Sparse", "MediumForest", "Dense"], [50, 100, 150])
+    assert(readout.text.contains("°C") and readout.text.contains("Humidité"))
+    controls.find_child("ClimateAdvanced").button_pressed = true
+    assert(controls.find_child("LatitudeOptions").is_visible_in_tree())
+    controls.find_child("ClimateAdvanced").button_pressed = false
+    if DisplayServer.get_name() != "headless":
+        await process_frame
+        editor.find_child("Scroll").scroll_vertical = 10000
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".climate.png")
     var water := controls.find_child("WaterOptions") as Control
     assert(water != null and not water.visible)
     check_presets(controls, "Basin", ["Few", "NormalCount", "ManySources"], [512, 128, 32])
