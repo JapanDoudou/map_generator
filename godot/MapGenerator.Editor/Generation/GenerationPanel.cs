@@ -92,7 +92,9 @@ public partial class GenerationPanel : HBoxContainer
             status.Text = error switch
             {
                 ArgumentException { ParamName: nameof(WaterRequest.WaterfallPercent) } => "Seuil des cascades trop bas pour les rapides.",
-                ArgumentException { ParamName: "biomes" } => "Biomes impossibles. Réduisez le nombre ou la surface.",
+                ArgumentException { ParamName: "biomes" } =>
+                    layers == null ? "Biomes impossibles. Réduisez le nombre ou la surface."
+                        : "Biomes impossibles. Carte précédente conservée. Réduisez le nombre ou la surface.",
                 ArgumentException => "Carte impossible. Réduisez la surface ou l’espacement.",
                 _ => "Échec de la génération. Consultez le journal."
             };

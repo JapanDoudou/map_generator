@@ -3,6 +3,35 @@ using static Assertions;
 
 internal static class BiomeChecks
 {
+    private static void ChangeCount(ClimateModel model, int side)
+    {
+        var world = new WorldProfile
+        {
+            Grid = new(side, side),
+            Seed = 77,
+            Continents = new(3, 3),
+            Terrain = new((int)(75000L * side * side / 1024 / 1024), 12),
+            Climate = new(Model: model)
+        };
+        var terrain = NaturalTerrain.Generate(world);
+        byte[] Generate(int count)
+        {
+            var profile = world with { Biomes = new(count, count) };
+            var map = BiomeGenerator.Compute(profile, terrain.Climate, terrain.Water);
+            var pixels = TerrainPalette.RenderBiomes(terrain with { Biomes = map });
+            var colors = new HashSet<int>();
+            for (int i = 0; i < pixels.Length; i += 3)
+                colors.Add(pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2]);
+            colors.Remove(0x122f43);
+            colors.Remove(0x493c42);
+            Check(colors.Count == count, $"MG-097 visible {colors.Count}/{count}");
+            return pixels;
+        }
+        var seven = Generate(7);
+        Check(!seven.SequenceEqual(Generate(4)), "MG-097 change");
+        Check(seven.SequenceEqual(Generate(7)), "MG-097 replay");
+    }
+
     private static void RegionalVote()
     {
         var grid = new Grid(25, 13);
@@ -29,6 +58,9 @@ internal static class BiomeChecks
 
     internal static void Run()
     {
+        ChangeCount(ClimateModel.Voronoi, 512);
+        ChangeCount(ClimateModel.Latitudinal, 512);
+        ChangeCount(ClimateModel.Atmospheric, 1024);
         RegionalVote();
         var grid = new Grid(31, 17);
         var bed = new Layer<short>(grid);

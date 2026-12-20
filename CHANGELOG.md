@@ -4,6 +4,8 @@
 
 ### Corrections
 
+- MG-097 — Atlas retrouve les biomes secs compatibles lors du passage à sept types et signale quand une contrainte oblige à conserver la carte précédente.
+
 - MG-096 — Le biome dominant de chaque région de Voronoï influence les transitions. Atlas montre les limites et le numéro des régions.
 
 - MG-090 — Atlas permet de réduire les longs alignements des fleuves sur la grille en réglant leur sinuosité.

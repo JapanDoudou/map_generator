@@ -15,6 +15,9 @@ public static class BiomeGenerator
         (15, 75, 75), (27, 45, 28), (28, 90, 93)
     ];
 
+    private const byte Desert = 4;
+    private const byte Savanna = 6;
+
     internal static int TypeCount => Anchors.Length - 1;
 
     // O(land * regions + grid * passes). Vote once per region before synchronous smoothing.
@@ -51,8 +54,7 @@ public static class BiomeGenerator
             }
         }
         candidates = candidates.OrderByDescending(id => areas[id]).Take(target).ToArray();
-        if (areas[candidates[^1]] == 0)
-            throw new ArgumentException($"Biomes: climate supports fewer than {target} types.", nameof(biomes));
+
         var votes = new int[settings.Regions + 1, Anchors.Length];
         for (int y = 0; y < grid.Height; y++)
         {
@@ -67,6 +69,7 @@ public static class BiomeGenerator
             }
         }
         ApplyRegionalVote(types, owners, votes, climate, token);
+        RestoreDryBiomes(types, candidates, climate, token);
         for (int pass = 0; pass < settings.SmoothingPasses; pass++)
             types = Smooth(types, token);
         Array.Clear(areas);
@@ -97,6 +100,42 @@ public static class BiomeGenerator
                 }
             }
             return winner;
+        }
+    }
+
+    // A type can be compatible without winning a nearest-anchor vote, e.g. a cold desert.
+    private static void RestoreDryBiomes(Layer<byte> types, int[] candidates, ClimateMap climate, CancellationToken token)
+    {
+        bool needsDesert = candidates.Contains(Desert);
+        bool needsSavanna = candidates.Contains(Savanna);
+        var grid = types.Grid;
+        for (int y = 0; y < grid.Height && (needsDesert || needsSavanna); y++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (int x = 0; x < grid.Width; x++)
+            {
+                if (types[x, y] == Desert)
+                    needsDesert = false;
+                if (types[x, y] == Savanna)
+                    needsSavanna = false;
+            }
+        }
+        if (!needsDesert && !needsSavanna)
+            return;
+
+        for (int y = 0; y < grid.Height; y++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (int x = 0; x < grid.Width; x++)
+            {
+                if (types[x, y] == 0)
+                    continue;
+                int moisture = climate.Humidity[x, y];
+                if (needsDesert && moisture <= 30 && climate.Forest[x, y] <= 16)
+                    types[x, y] = Desert;
+                else if (needsSavanna && climate.TemperatureC[x, y] >= 15 && moisture is >= 35 and <= 55)
+                    types[x, y] = Savanna;
+            }
         }
     }
 

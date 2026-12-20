@@ -32,6 +32,9 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_097_biomes(self):
+        self.probe("biomes.gd", "MG-097 OK")
+
     def test_MG_087_generation(self):
         self.probe("generation.gd", "MG-087 OK")
 

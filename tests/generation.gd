@@ -140,6 +140,7 @@ func _initialize():
     while generate.disabled:
         await process_frame
     assert(status.text.contains("Biomes") and pixels(view) == original)
+    assert(status.text.contains("conservée"), "MG-097 retained map")
     controls.find_child("BiomeArea").value = 1
     controls.find_child("BiomeCount").value = 3
     var water := controls.find_child("WaterOptions") as Control
