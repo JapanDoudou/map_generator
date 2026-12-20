@@ -25,7 +25,7 @@ Le prototype routier utilise une carte fixe avant la génération naturelle. En 
 | [F05 — Tracé des routes](tickets/F05.md) | Une route entre deux portes, avec son coût, sa largeur et ses franchissements. | MG-020 à MG-024 |
 | [F06 — Réseau et usure](tickets/F06.md) | Les villes et villages du prototype sont reliés par un réseau inspectable, avec usure exacte. | MG-025 à MG-030 et MG-084 à MG-085 |
 | [F07 — Bruits, continents et altitude](tickets/F07.md) | Une heightmap reproductible avec le nombre demandé de masses terrestres. | MG-031 à MG-035 et MG-088 |
-| [F08 — Hydrologie](tickets/F08.md) | Des cours d’eau continus avec sources, débit, lacs, direction et rapides. | MG-036 à MG-040 et MG-089 (après MG-038) et MG-090 (après MG-039) |
+| [F08 — Hydrologie](tickets/F08.md) | Des cours d’eau continus avec sources, débit, lacs, direction et rapides. | MG-036 à MG-040 et MG-089 (après MG-038) et MG-090 (après MG-039) et MG-092 (après MG-091) |
 | [F09 — Climat, biomes et connexions](tickets/F09.md) | Un monde naturel avec biomes cohérents et réseau adapté à chaque continent. | MG-041 à MG-045 |
 | [F10 — Entités et urbanisme](tickets/F10.md) | Une ville et un village traversables sans chargement, de la route aux bâtiments. | MG-046 à MG-051 |
 | [F11 — Camps, grottes et donjons](tickets/F11.md) | Des lieux d’exploration accessibles avec sous-sol à l’échelle de la surface. | MG-052 à MG-056 |

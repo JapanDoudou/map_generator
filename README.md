@@ -128,6 +128,16 @@ La commande remplace les fichiers du préfixe indiqué. Le PGM encode les mètre
 
 Dans Atlas, survoler une tuile terrestre pour lire **Aval** suivi des coordonnées X et Y du voisin vers lequel l’eau s’écoule. Le calcul suit la surface de drainage, qui peut dépasser le sol dans une cuvette. Les lacs et l’océan terminent les trajets.
 
+Dans **Hydrologie**, choisir un bouton par ligne puis **Générer la carte**. Le bouton central reprend le réglage initial. Une saisie avancée hors préréglage désélectionne les trois boutons de la ligne.
+
+| Réglage rapide | Premier choix | Choix initial | Dernier choix |
+|---|---|---|---|
+| Nombre de cours d’eau (bassin minimal par source) | Peu · 512 tuiles | Modéré · 128 tuiles | Beaucoup · 32 tuiles |
+| Longueur moyenne (altitude minimale des sources) | Courte · 0 m | Moyenne · 800 m | Longue · 1 600 m |
+| Sinuosité | Faible · 0 % | Naturelle · 70 % | Forte · 100 % |
+
+La longueur suit le cours d’eau jusqu’au lac ou à la mer. Les valeurs en mètres indiquent une altitude. Les sources hautes ont généralement un trajet plus long et sont plus rares. Le relief peut même empêcher toute source si les sommets restent sous le seuil. Plusieurs sources peuvent rejoindre le même fleuve.
+
 Dans **Relief**, les points cyan marquent les sources. Zoomer puis survoler leur centre pour lire « Source » et le débit relatif. Une tuile terrestre apporte une unité de pluie. Les lacs et l’océan reçoivent uniquement le cumul entrant. Déplier **Hydrologie → Paramètres avancés de l’eau**, puis générer à nouveau. Le bassin minimal (`minimumBasinTiles`, 128 tuiles) et l’altitude minimale (`minimumHeightMeters`, 800 m au-dessus de la mer) filtrent les sources. La pluie uniforme (`rainfall`, 1 par défaut) multiplie le débit. Zéro supprime les sources. En CLI, ajouter le groupe optionnel `"hydrology": {"minimumBasinTiles": 128, "minimumHeightMeters": 800, "rainfall": 1}` au profil v1.
 
 Le même volet règle les lits. Un ruisseau occupe une tuile. Au seuil de débit (`riverDischarge`, 512 par défaut), il devient une rivière de trois tuiles. La largeur augmente par paliers impairs jusqu’à `maximumWidthTiles` (5 par défaut, de 3 à 15). Le survol distingue le débit de l’axe et l’apport local d’une rive. La largeur affichée est nominale, les rives s’arrêtent au littoral.

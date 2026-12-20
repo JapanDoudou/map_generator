@@ -8,6 +8,20 @@ func pixels(view: TextureRect) -> PackedByteArray:
         assert(view.texture.get_image().get_data() == data)
     return data
 
+func check_presets(controls: Node, field: String, names: Array, values: Array):
+    var spin := controls.find_child(field) as SpinBox
+    var standard := controls.find_child(names[1]) as Button
+    assert(standard != null and standard.is_visible_in_tree() and standard.button_pressed, field)
+    for i in [0, 2, 1]:
+        var option := controls.find_child(names[i]) as Button
+        assert(option.is_visible_in_tree())
+        option.button_pressed = true
+        assert(spin.value == values[i])
+    spin.value = values[1] + 1
+    assert(standard.button_group.get_pressed_button() == null)
+    spin.value = values[1]
+    assert(standard.button_pressed)
+
 func _initialize():
     change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
     await scene_changed
@@ -63,6 +77,9 @@ func _initialize():
     assert(readout.text.contains("Cascade") and readout.text.contains("5300 %") and readout.text.contains("Aval 785, 59"))
     var water := controls.find_child("WaterOptions") as Control
     assert(water != null and not water.visible)
+    check_presets(controls, "Basin", ["Few", "NormalCount", "ManySources"], [512, 128, 32])
+    check_presets(controls, "SourceHeight", ["Short", "NormalLength", "Long"], [0, 800, 1600])
+    check_presets(controls, "Meander", ["LowBend", "NormalBend", "HighBend"], [0, 70, 100])
     controls.find_child("WaterAdvanced").button_pressed = true
     assert(water.visible and controls.find_child("Basin").value == 128)
     assert(controls.find_child("SourceHeight").value == 800 and controls.find_child("Rain").value == 1)

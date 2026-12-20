@@ -92,7 +92,43 @@ for (int i = 0; i < map.Downstream.Length; i++)
 Console.WriteLine($"MG-090 {straight} straight windows, longest {longest}, {axes} axes");
 if (axes < 8000 || straight > 100)
     throw new InvalidOperationException("MG-090 excessive straight reaches");
+foreach (ulong seed in new ulong[] { 77, 78 })
+{
+    var sample = request with { Seed = seed, Side = 512, MinimumArea = 18750 };
+    var standard = Measure(sample, 128, 800);
+    var few = Measure(sample, 512, 800);
+    var many = Measure(sample, 32, 800);
+    var shorter = Measure(sample, 128, 0);
+    var longer = Measure(sample, 128, 1600);
+    if (few.Count >= standard.Count || standard.Count >= many.Count)
+        throw new InvalidOperationException("MG-092 source count");
+    if (shorter.Length >= standard.Length || standard.Length >= longer.Length)
+        throw new InvalidOperationException("MG-092 mean river length");
+}
 File.WriteAllBytes(args[0], map.Colors);
+
+static (int Count, double Length) Measure(MapRequest sample, int basin, int altitude)
+{
+    var water = new WaterRequest(basin, altitude, 1, 512, 5, 2, 70, 3, 1200, 3500);
+    var frame = new TerrainGenerator().Generate(sample with { Water = water }, CancellationToken.None);
+    int count = 0;
+    double total = 0;
+    for (int i = 0; i < frame.Sources!.Length; i++)
+    {
+        if (!frame.Sources[i])
+            continue;
+        count++;
+        for (int j = i; frame.Downstream![j] >= 0; j = frame.Downstream[j])
+        {
+            int step = Math.Abs(frame.Downstream[j] - j);
+            total += step == 1 || step == sample.Side ? 1 : Math.Sqrt(2);
+        }
+    }
+    if (count == 0)
+        throw new InvalidOperationException("MG-092 missing sources");
+    Console.WriteLine($"MG-092 {sample.Seed} {basin}/{altitude}: {count} sources, {total / count:F1} tiles");
+    return (count, total / count);
+}
 
 MapFrame Generate(IMapGenerator generator) => generator.Generate(request, CancellationToken.None);
 

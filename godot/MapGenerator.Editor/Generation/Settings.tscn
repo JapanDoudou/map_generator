@@ -5,6 +5,12 @@
 
 [sub_resource type="ButtonGroup" id="Sizes"]
 
+[sub_resource type="ButtonGroup" id="Frequency"]
+
+[sub_resource type="ButtonGroup" id="Length"]
+
+[sub_resource type="ButtonGroup" id="Bends"]
+
 [node name="Settings" type="VBoxContainer"]
 size_flags_horizontal = 3
 theme = ExtResource("2")
@@ -211,6 +217,99 @@ suffix = "m"
 [node name="WaterTitle" type="Label" parent="."]
 theme_type_variation = &"Section"
 text = "Hydrologie"
+
+[node name="FrequencyLabel" type="Label" parent="."]
+text = "Nombre de cours d’eau"
+
+[node name="Frequency" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+
+[node name="Few" type="Button" parent="Frequency"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Frequency")
+text = "Peu"
+tooltip_text = "Bassin minimal de 512 tuiles par source. Le nombre dépend du relief et de l’altitude des sources."
+metadata/preset = 512
+
+[node name="NormalCount" type="Button" parent="Frequency"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Frequency")
+text = "Modéré"
+tooltip_text = "Bassin minimal de 128 tuiles par source. Le nombre dépend du relief et de l’altitude des sources."
+metadata/preset = 128
+
+[node name="ManySources" type="Button" parent="Frequency"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Frequency")
+text = "Beaucoup"
+tooltip_text = "Bassin minimal de 32 tuiles par source. Le nombre dépend du relief et de l’altitude des sources."
+metadata/preset = 32
+
+[node name="LengthLabel" type="Label" parent="."]
+text = "Longueur moyenne"
+
+[node name="Length" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+
+[node name="Short" type="Button" parent="Length"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Length")
+text = "Courte"
+tooltip_text = "Sources à partir de 0 m. Les sources hautes sont plus rares et généralement plus éloignées de la mer ou d’un lac."
+metadata/preset = 0
+
+[node name="NormalLength" type="Button" parent="Length"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Length")
+text = "Moyenne"
+tooltip_text = "Sources à partir de 800 m. Les sources hautes sont plus rares et généralement plus éloignées de la mer ou d’un lac."
+metadata/preset = 800
+
+[node name="Long" type="Button" parent="Length"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Length")
+text = "Longue"
+tooltip_text = "Sources à partir de 1600 m. Les sources hautes sont plus rares et généralement plus éloignées de la mer ou d’un lac."
+metadata/preset = 1600
+
+[node name="BendsLabel" type="Label" parent="."]
+text = "Sinuosité"
+
+[node name="Bends" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+
+[node name="LowBend" type="Button" parent="Bends"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Bends")
+text = "Faible"
+tooltip_text = "Sinuosité à 0 %. Le relief guide toujours le tracé."
+metadata/preset = 0
+
+[node name="NormalBend" type="Button" parent="Bends"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Bends")
+text = "Naturelle"
+tooltip_text = "Sinuosité à 70 %. Le relief guide toujours le tracé."
+metadata/preset = 70
+
+[node name="HighBend" type="Button" parent="Bends"]
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("Bends")
+text = "Forte"
+tooltip_text = "Sinuosité à 100 %. Le relief guide toujours le tracé."
+metadata/preset = 100
 
 [node name="WaterAdvanced" type="Button" parent="."]
 unique_name_in_owner = true

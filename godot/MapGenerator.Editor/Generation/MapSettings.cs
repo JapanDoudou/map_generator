@@ -27,6 +27,24 @@ public partial class MapSettings : VBoxContainer
         BindFold("%CoastAdvanced");
         BindFold("%ReliefAdvanced");
         BindFold("%WaterAdvanced");
+        BindPresets("%Frequency", "%Basin");
+        BindPresets("%Length", "%SourceHeight");
+        BindPresets("%Bends", "%Meander");
+    }
+
+    private void BindPresets(string row, string field)
+    {
+        var input = GetNode<SpinBox>(field);
+        foreach (Button button in GetNode<HBoxContainer>(row).GetChildren())
+        {
+            int preset = button.GetMeta("preset").AsInt32();
+            button.Toggled += selected =>
+            {
+                if (selected)
+                    input.Value = preset;
+            };
+            input.ValueChanged += value => button.SetPressedNoSignal(value == preset);
+        }
     }
 
     private void BindFold(string name)
