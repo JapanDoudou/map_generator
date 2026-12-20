@@ -3,7 +3,7 @@ using System.Threading;
 namespace MapGenerator.Editor.Generation;
 
 public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters, int Rainfall,
-    int RiverDischarge, int MaximumWidthTiles, int BedDepthMeters);
+    int RiverDischarge, int MaximumWidthTiles, int BedDepthMeters, int MeanderPercent);
 
 public sealed record MapRequest(int Side, ulong Seed, int Continents, int MinimumArea, int SeaGap,
     double CoastRoughness, double MountainStrength, short MinimumMeters, short MaximumMeters, WaterRequest? Water = null);

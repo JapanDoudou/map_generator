@@ -130,6 +130,8 @@ Dans **Relief**, les points cyan marquent les sources. Zoomer puis survoler leur
 
 Le même volet règle les lits. Un ruisseau occupe une tuile. Au seuil de débit (`riverDischarge`, 512 par défaut), il devient une rivière de trois tuiles. La largeur augmente par paliers impairs jusqu’à `maximumWidthTiles` (5 par défaut, de 3 à 15). Le survol distingue le débit de l’axe et l’apport local d’une rive. La largeur affichée est nominale, les rives s’arrêtent au littoral.
 
+Dans Hydrologie, la **sinuosité** (`meanderPercent`, 70 % par défaut) module la descente et la traversée des plateaux avec du bruit de Perlin. À 0 %, retrouver les tracés antérieurs. Changer ce réglage peut déplacer les sources et les confluences.
+
 Le PGM et la vue Altitude donnent le fond après creusement. La profondeur cible `bedDepthMeters` vaut 2 m par défaut (de 1 à 100). Le lit reste au-dessus de la mer sur terre et respecte le seuil d’altitude aux sources. Aux cols, il peut être beaucoup plus profond pour maintenir une pente descendante ou nulle. La surface d’écoulement tient compte de l’eau qui remplit le lit.
 
 Dans **Relief**, la graine 77 en 1 024² montre un lac bleu à l’ouest du grand continent de gauche. Les eaux au niveau de la mer ou en dessous qui ne rejoignent aucun bord par quatre voisins sont des lacs. La [surface de drainage](docs/adr/0013-drainage.md) remplit les autres cuvettes jusqu’au col le plus bas sans changer le PGM physique. Core accepte aussi des coordonnées de lacs à conserver en altitude. Ce choix reste interne à Core.

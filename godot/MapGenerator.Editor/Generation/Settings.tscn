@@ -289,6 +289,16 @@ value = 2.0
 suffix = "m"
 tooltip_text = "Profondeur cible. Le générateur ajuste le fond aux cols et au littoral."
 
+[node name="MeanderLabel" type="Label" parent="WaterOptions"]
+text = "Sinuosité des cours d’eau"
+
+[node name="Meander" type="SpinBox" parent="WaterOptions"]
+unique_name_in_owner = true
+max_value = 100.0
+value = 70.0
+suffix = "%"
+tooltip_text = "À zéro, l’eau suit la plus forte pente. Augmenter pour varier les directions de descente."
+
 [connection signal="toggled" from="WaterAdvanced" to="WaterOptions" method="set_visible"]
 [connection signal="toggled" from="CoastAdvanced" to="CoastOptions" method="set_visible"]
 [connection signal="toggled" from="ReliefAdvanced" to="ReliefOptions" method="set_visible"]

@@ -41,6 +41,13 @@ internal static class FlowChecks
     {
         var profile = new WorldProfile { Grid = new(97, 83), Seed = 77, Continents = new(3, 3) };
         var baseline = NaturalTerrain.Generate(profile, 1, 23);
+        var classic = NaturalTerrain.Generate(profile with { Hydrology = new(MeanderPercent: 0) });
+        var expected = FlowDirections.Compute(classic.Water);
+        for (int y = 0; y < 83; y++)
+            for (int x = 0; x < 97; x++)
+                Check(classic.Downstream[x, y] == expected[x, y], "MG-090 classic");
+        foreach (int value in new[] { -1, 101 })
+            Reject<ArgumentException>(() => new WorldProfile { Hydrology = new(MeanderPercent: value) }.Validate(), "MG-090 range");
         CheckPaths(baseline.Water, baseline.Downstream);
         foreach (int threads in new[] { 2, 4, 0 })
         {

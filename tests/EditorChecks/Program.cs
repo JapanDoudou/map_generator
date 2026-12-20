@@ -57,6 +57,23 @@ for (int i = 0; i < map.Downstream.Length; i++)
 if (received != contributing)
     throw new InvalidOperationException("MG-038 water balance");
 Console.WriteLine($"MG-038 {Array.FindAll(map.Sources, value => value).Length} sources, {received} units, {map.Inspect(spring)}");
+int straight = 0, longest = 0, axes = 0;
+for (int i = 0; i < map.Downstream.Length; i++)
+{
+    if (map.ChannelWidths![i] <= 0)
+        continue;
+    axes++;
+    int delta = map.Downstream[i] - i;
+    int length = 0;
+    for (int j = i; map.Downstream[j] >= 0 && map.Downstream[j] - j == delta; j += delta)
+        length++;
+    longest = Math.Max(longest, length);
+    if (length >= 20)
+        straight++;
+}
+Console.WriteLine($"MG-090 {straight} straight windows, longest {longest}, {axes} axes");
+if (axes < 8000 || straight > 100)
+    throw new InvalidOperationException("MG-090 excessive straight reaches");
 File.WriteAllBytes(args[0], map.Colors);
 
 MapFrame Generate(IMapGenerator generator) => generator.Generate(request, CancellationToken.None);

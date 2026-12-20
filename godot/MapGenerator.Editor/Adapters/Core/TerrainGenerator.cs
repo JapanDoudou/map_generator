@@ -14,7 +14,7 @@ public sealed class TerrainGenerator : IMapGenerator
             Seed = request.Seed,
             Hydrology = request.Water is { } water
                 ? new(water.MinimumBasinTiles, water.MinimumHeightMeters, water.Rainfall,
-                    water.RiverDischarge, water.MaximumWidthTiles, water.BedDepthMeters)
+                    water.RiverDischarge, water.MaximumWidthTiles, water.BedDepthMeters, water.MeanderPercent)
                 : new(),
             Continents = new(request.Continents, request.Continents),
             Terrain = new(request.MinimumArea, request.SeaGap, MinimumMeters: request.MinimumMeters,

@@ -57,7 +57,8 @@ public partial class MapSettings : VBoxContainer
             (short)-GetNode<SpinBox>("%Depth").Value, (short)GetNode<SpinBox>("%Summit").Value,
             new((int)GetNode<SpinBox>("%Basin").Value, (int)GetNode<SpinBox>("%SourceHeight").Value,
                 (int)GetNode<SpinBox>("%Rain").Value, (int)GetNode<SpinBox>("%RiverThreshold").Value,
-                (int)GetNode<SpinBox>("%RiverWidth").Value, (int)GetNode<SpinBox>("%BedDepth").Value));
+                (int)GetNode<SpinBox>("%RiverWidth").Value, (int)GetNode<SpinBox>("%BedDepth").Value,
+                (int)GetNode<SpinBox>("%Meander").Value));
     }
 
     public override void _ExitTree()

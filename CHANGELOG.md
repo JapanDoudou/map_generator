@@ -4,6 +4,8 @@
 
 ### Corrections
 
+- MG-090 — Atlas permet de réduire les longs alignements des fleuves sur la grille en réglant leur sinuosité.
+
 - MG-088 — Les continents suivent un bruit mondial et forment des détroits irréguliers avec des surfaces variées.
 
 - MG-085 — Placement et Vue d’ensemble affichent le même réseau relié aux localités calculées.

@@ -42,10 +42,11 @@ func _initialize():
     assert(readout.text.contains("Lac") and not readout.text.contains("Aval"))
     view.call("InspectAt", origin + Vector2(300.5, 300.5) * side / 1024)
     assert(readout.text.contains("Aval 299, 299"))
+    view.call("InspectAt", origin + Vector2(747.5, 74.5) * side / 1024)
     assert(readout.text.contains("Rive") and readout.text.contains("Apport local"))
     print("MG-037 OK ", readout.text)
-    view.call("InspectAt", origin + Vector2(812.5, 97.5) * side / 1024)
-    assert(readout.text.contains("Source") and readout.text.contains("Débit relatif 136"))
+    view.call("InspectAt", origin + Vector2(721.5, 92.5) * side / 1024)
+    assert(readout.text.contains("Source") and readout.text.contains("Débit relatif 137"))
     print("MG-038 OK ", readout.text)
     assert(readout.text.contains("Ruisseau"))
     if DisplayServer.get_name() != "headless":
@@ -56,6 +57,7 @@ func _initialize():
     controls.find_child("WaterAdvanced").button_pressed = true
     assert(water.visible and controls.find_child("Basin").value == 128)
     assert(controls.find_child("SourceHeight").value == 800 and controls.find_child("Rain").value == 1)
+    assert(controls.find_child("Meander") != null and controls.find_child("Meander").value == 70)
     if DisplayServer.get_name() != "headless":
         await process_frame
         editor.find_child("Scroll").scroll_vertical = 10000
@@ -63,6 +65,7 @@ func _initialize():
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".water.png")
     assert(controls.find_child("RiverThreshold").value == 512)
     assert(controls.find_child("RiverWidth").value == 5 and controls.find_child("BedDepth").value == 2)
+    controls.find_child("Meander").value = 0
     controls.find_child("RiverThreshold").value = 1
     controls.find_child("RiverWidth").value = 3
     controls.find_child("BedDepth").value = 6
