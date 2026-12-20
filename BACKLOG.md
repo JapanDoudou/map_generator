@@ -31,7 +31,7 @@ Le prototype routier utilise une carte fixe avant la génération naturelle. En 
 | [F11 — Camps, grottes et donjons](tickets/F11.md) | Des lieux d’exploration accessibles avec sous-sol à l’échelle de la surface. | MG-052 à MG-056 |
 | [F12 — Forêts et végétation](tickets/F12.md) | Des arbres individuels destructibles, des bosquets et des hautes herbes compatibles avec les accès. | MG-057 à MG-061 |
 | [F13 — Validation et exports](tickets/F13.md) | Un dossier autonome contenant le monde complet, relisible sans relancer le générateur. | MG-062 à MG-066 |
-| [F14 — Éditeur de profils et cache](tickets/F14.md) | Une application Godot autonome pour configurer, régénérer et exporter le monde. | MG-067 à MG-070 et MG-087 (après F07) et MG-091 (après MG-040) |
+| [F14 — Éditeur de profils et cache](tickets/F14.md) | Une application Godot autonome pour configurer, régénérer et exporter le monde. | MG-067 à MG-070 et MG-087 (après F07) et MG-091 (après MG-040), MG-098 après MG-097 |
 | [F15 — Trois rendus Godot](tickets/F15.md) | Le même monde explorable en 2D, en 3D low poly et en 3D détaillée. | MG-071 à MG-074 |
 | [F16 — Import dans les moteurs](tickets/F16.md) | Un monde témoin commun et trois importateurs vérifiés. | MG-075 à MG-078 |
 | [F17 — Performance et livraison](tickets/F17.md) | Une application distribuable avec rapport de performances et suite complète de régression. | MG-079 à MG-083 |

@@ -6,7 +6,7 @@
 
 Importer [project.godot](godot/MapGenerator.Editor/project.godot) dans Godot 4.8 .NET. Compiler puis appuyer sur **F5**. Après migration, rouvrir le projet depuis ce nouveau dossier dans le gestionnaire Godot.
 
-Atlas démarre en fenêtre **Full HD (1920 × 1080)**. Pour changer la résolution dans Godot, ouvrir **Projet → Paramètres du projet → Affichage → Fenêtre → Taille**, modifier **Viewport Width** et **Viewport Height**, puis relancer avec **F5**. Les dimensions de la carte se règlent séparément dans Atlas.
+Atlas démarre en fenêtre **QHD (2560 × 1440)**. Pour changer la résolution dans Godot, ouvrir **Projet → Paramètres du projet → Affichage → Fenêtre → Taille**, modifier **Viewport Width** et **Viewport Height**, puis relancer avec **F5**. Les dimensions de la carte se règlent séparément dans Atlas.
 
 ![Éditeur Atlas, graine 77](docs/atlas-godot.png)
 

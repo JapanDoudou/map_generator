@@ -17,6 +17,8 @@
 
 ### Ajouts
 
+- MG-098 — Atlas démarre en QHD (2560 × 1440) avec la même grille de départ.
+
 - MG-042 — Atlas affiche de deux à sept biomes selon le climat, avec surfaces minimales et lissage réglables. La CLI exporte une vue biomes.
 
 - MG-095 — Atlas compare deux climats au même zoom. La CLI exporte les trois vues climatiques.
