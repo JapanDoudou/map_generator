@@ -12,7 +12,7 @@ internal static class TerrainPreview
         using var altitude = new BinaryWriter(File.Create(prefix + ".pgm"));
         colors.Write(Encoding.ASCII.GetBytes($"P6\n{grid.Width} {grid.Height}\n255\n"));
         altitude.Write(Encoding.ASCII.GetBytes($"P5\n{grid.Width} {grid.Height}\n65535\n"));
-        colors.Write(TerrainPalette.RenderDrained(terrain.Relief, settings, terrain.Water));
+        colors.Write(TerrainPalette.RenderNatural(terrain, settings));
         for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
             {

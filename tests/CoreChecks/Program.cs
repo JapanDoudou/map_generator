@@ -1,3 +1,4 @@
+RunoffChecks.Run();
 FlowChecks.Run();
 DrainageChecks.Run();
 EditorTerrainChecks.Run();

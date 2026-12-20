@@ -29,6 +29,34 @@ catch (ArgumentException error) when (error.Message.Contains("directions aval", 
 {
     // A malformed layer must fail before display.
 }
+if (map.Discharge == null || map.Sources == null || alternate.Discharge != null)
+    throw new InvalidOperationException("MG-038 optional runoff");
+int spring = Array.IndexOf(map.Sources, true);
+if (spring < 0 || !map.Inspect(spring).Contains("Source") || !map.Inspect(spring).Contains($"Débit relatif {map.Discharge[spring]}"))
+    throw new InvalidOperationException("MG-038 inspect spring");
+try
+{
+    MapLayers.Create(map with { Discharge = [] }, new uint[4], CancellationToken.None);
+    throw new InvalidOperationException("MG-038 truncated runoff");
+}
+catch (ArgumentException error) when (error.Message.Contains("apports", StringComparison.Ordinal))
+{
+    // Reject incomplete optional hydrology layers.
+}
+long received = 0;
+int contributing = 0;
+for (int i = 0; i < map.Downstream.Length; i++)
+{
+    if (map.Downstream[i] < 0)
+        received += map.Discharge[i];
+    else
+        contributing++;
+    if (map.Sources[i] && (map.Heights[i] < 800 || map.Discharge[i] < 128 || map.Colors[i * 3 + 2] != 255))
+        throw new InvalidOperationException("MG-038 source thresholds and marker");
+}
+if (received != contributing)
+    throw new InvalidOperationException("MG-038 water balance");
+Console.WriteLine($"MG-038 {Array.FindAll(map.Sources, value => value).Length} sources, {received} units, {map.Inspect(spring)}");
 File.WriteAllBytes(args[0], map.Colors);
 
 MapFrame Generate(IMapGenerator generator) => generator.Generate(request, CancellationToken.None);

@@ -11,6 +11,8 @@
 
 ### Ajouts
 
+- MG-038 — La carte de relief indique les sources en altitude et le survol affiche le débit relatif cumulé.
+
 - MG-037 — Le survol indique la tuile aval, le lac ou l’océan. Les plateaux se drainent sans cycle.
 
 - MG-036 — Atlas et la CLI distinguent les lacs de l’océan et calculent la surface de drainage sans modifier le relief.

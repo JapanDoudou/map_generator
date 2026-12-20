@@ -19,6 +19,8 @@ public sealed class TerrainGenerator : IMapGenerator
         var terrain = NaturalTerrain.Generate(profile, token: token);
         var map = terrain.Relief;
         var downstream = new int[profile.Grid.Count];
+        var discharge = new long[profile.Grid.Count];
+        var sources = new bool[profile.Grid.Count];
         var heights = new short[profile.Grid.Count];
         var regions = new int[profile.Grid.Count];
         for (int y = 0; y < request.Side; y++)
@@ -27,12 +29,14 @@ public sealed class TerrainGenerator : IMapGenerator
             for (int x = 0; x < request.Side; x++)
             {
                 int i = y * request.Side + x;
+                discharge[i] = terrain.Runoff.Discharge[x, y];
+                sources[i] = terrain.Runoff.Sources[x, y] != 0;
                 heights[i] = map.Elevation[x, y];
                 regions[i] = map.Land.Regions[x, y];
                 downstream[i] = terrain.Water.IsLake(x, y) ? MapFrame.Lake : terrain.Downstream[x, y];
             }
         }
-        var colors = TerrainPalette.RenderDrained(map, profile.Terrain, terrain.Water, token);
-        return new(request, colors, heights, regions) { Downstream = downstream };
+        var colors = TerrainPalette.RenderNatural(terrain, profile.Terrain, token);
+        return new(request, colors, heights, regions) { Downstream = downstream, Discharge = discharge, Sources = sources };
     }
 }

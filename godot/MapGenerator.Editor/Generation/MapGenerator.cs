@@ -13,6 +13,9 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
     public const int Lake = -2;
     public int[]? Downstream { get; init; }
 
+    public long[]? Discharge { get; init; }
+    public bool[]? Sources { get; init; }
+
     public string Inspect(int index)
     {
         int side = Request.Side;
@@ -24,6 +27,11 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
         string text = $"X {index % side}  Y {index / side}  ·  {place}  ·  {Heights[index]} m";
         if (next is >= 0)
             text += $"  ·  Aval {next % side}, {next / side}";
+        if (Discharge != null)
+        {
+            string label = Sources?[index] == true ? "Source  ·  " : "";
+            text += $"\n{label}Débit relatif {Discharge[index]}";
+        }
         return text;
     }
 }

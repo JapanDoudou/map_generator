@@ -47,7 +47,11 @@ internal static class FlowChecks
             var other = NaturalTerrain.Generate(profile, threads, 17);
             for (int y = 0; y < 83; y++)
                 for (int x = 0; x < 97; x++)
+                {
                     Check(baseline.Downstream[x, y] == other.Downstream[x, y], "MG-037 replay");
+                    Check(baseline.Runoff.Discharge[x, y] == other.Runoff.Discharge[x, y], "MG-038 discharge replay");
+                    Check(baseline.Runoff.Sources[x, y] == other.Runoff.Sources[x, y], "MG-038 sources replay");
+                }
         }
     }
 

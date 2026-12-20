@@ -43,6 +43,9 @@ func _initialize():
     view.call("InspectAt", origin + Vector2(300.5, 300.5) * side / 1024)
     assert(readout.text.contains("Aval 299, 299"))
     print("MG-037 OK ", readout.text)
+    view.call("InspectAt", origin + Vector2(812.5, 97.5) * side / 1024)
+    assert(readout.text.contains("Source") and readout.text.contains("Débit relatif 136"))
+    print("MG-038 OK ", readout.text)
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))

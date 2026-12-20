@@ -13,6 +13,36 @@ public static class TerrainPalette
         (0.87,0xd3cfc5),(1,0xffffff)
     ];
 
+    public static byte[] RenderNatural(NaturalTerrain terrain, TerrainSettings settings, CancellationToken token = default)
+    {
+        var colors = RenderDrained(terrain.Relief, settings, terrain.Water, token);
+        var grid = terrain.Relief.Elevation.Grid;
+        var sources = terrain.Runoff.Sources;
+        for (int y = 0; y < grid.Height; y++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (int x = 0; x < grid.Width; x++)
+            {
+                if (sources[x, y] == 0)
+                    continue;
+                // A dark rim keeps the cyan point visible against snow and grass.
+                for (int j = Math.Max(0, y - 2); j <= Math.Min(y + 2, grid.Height - 1); j++)
+                    for (int i = Math.Max(0, x - 2); i <= Math.Min(x + 2, grid.Width - 1); i++)
+                    {
+                        int distance = (x - i) * (x - i) + (y - j) * (y - j);
+                        if (distance > 4 || terrain.Downstream[i, j] == FlowDirections.Outlet)
+                            continue;
+                        bool center = distance <= 1 || sources[i, j] != 0;
+                        int index = 3 * grid.Index(i, j);
+                        colors[index] = 10;
+                        colors[index + 1] = center ? (byte)230 : (byte)61;
+                        colors[index + 2] = center ? (byte)255 : (byte)118;
+                    }
+            }
+        }
+        return colors;
+    }
+
     public static byte[] Render(Heightmap map, TerrainSettings settings, CancellationToken token = default)
     {
         var water = PriorityFlood.Compute(map.Elevation, settings.SeaLevelMeters, token: token);
