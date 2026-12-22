@@ -54,20 +54,26 @@ public static class TerrainPalette
             byte width = rivers.Footprint[x, y];
             if (width == 0)
                 continue;
-            byte kind = currents.Kind[x, y];
-            if (kind is RiverCurrents.Rapids or RiverCurrents.Waterfall)
-            {
-                colors[3 * index] = kind == RiverCurrents.Waterfall ? (byte)255 : (byte)111;
-                colors[3 * index + 1] = 239;
-                colors[3 * index + 2] = 255;
-                continue;
-            }
-            bool stream = width == 1;
-            bool bank = rivers.Width[x, y] == 0;
-            colors[3 * index] = bank ? (byte)71 : (byte)24;
-            colors[3 * index + 1] = stream || bank ? (byte)177 : (byte)130;
-            colors[3 * index + 2] = stream || bank ? (byte)207 : (byte)186;
+            ChannelColor(colors.AsSpan(3 * index, 3), rivers, currents, x, y);
         }
+    }
+
+    internal static void ChannelColor(Span<byte> colors, RiverMap rivers, RiverCurrents currents, int x, int y)
+    {
+        byte width = rivers.Footprint[x, y];
+        byte kind = currents.Kind[x, y];
+        if (kind is RiverCurrents.Rapids or RiverCurrents.Waterfall)
+        {
+            colors[0] = kind == RiverCurrents.Waterfall ? (byte)255 : (byte)111;
+            colors[1] = 239;
+            colors[2] = 255;
+            return;
+        }
+        bool stream = width == 1;
+        bool bank = rivers.Width[x, y] == 0;
+        colors[0] = bank ? (byte)71 : (byte)24;
+        colors[1] = stream || bank ? (byte)177 : (byte)130;
+        colors[2] = stream || bank ? (byte)207 : (byte)186;
     }
 
     public static byte[] Render(Heightmap map, TerrainSettings settings, CancellationToken token = default)
@@ -98,18 +104,27 @@ public static class TerrainPalette
                     colors[index++] = (byte)(155 + 65 * shallow);
                     continue;
                 }
-                int relative = heights[x, y] - settings.SeaLevelMeters;
-                int range = relative > 0 ? settings.MaximumMeters - settings.SeaLevelMeters : settings.SeaLevelMeters - settings.MinimumMeters;
-                double level = (double)relative / range;
-                double slope = heights[Math.Min(x + 1, grid.Width - 1), y] - heights[Math.Max(0, x - 1), y]
-                    + heights[x, Math.Min(y + 1, grid.Height - 1)] - heights[x, Math.Max(0, y - 1)];
-                double shade = relative > 0 ? 1 + 0.38 * Math.Tanh(slope / 240) : 1;
-                WriteColor(colors.AsSpan(index, 3), level, shade, Stops);
+                HeightColor(colors.AsSpan(index, 3), heights, settings, x, y);
                 index += 3;
             }
         }
         return colors;
     }
+
+    internal static void HeightColor(Span<byte> colors, Layer<short> heights, TerrainSettings settings, int x, int y)
+    {
+        var grid = heights.Grid;
+        int relative = heights[x, y] - settings.SeaLevelMeters;
+        int range = relative > 0 ? settings.MaximumMeters - settings.SeaLevelMeters : settings.SeaLevelMeters - settings.MinimumMeters;
+        double level = (double)relative / range;
+        double slope = heights[Math.Min(x + 1, grid.Width - 1), y] - heights[Math.Max(0, x - 1), y]
+            + heights[x, Math.Min(y + 1, grid.Height - 1)] - heights[x, Math.Max(0, y - 1)];
+        double shade = relative > 0 ? 1 + 0.38 * Math.Tanh(slope / 240) : 1;
+        WriteColor(colors, level, shade, Stops);
+    }
+
+    internal static void HeatColor(Span<byte> colors, short temperature) =>
+        WriteColor(colors, Math.Clamp((int)temperature, -25, 40), 1, Thermal);
 
     private static readonly (double Height, int Color)[] Thermal =
     [
@@ -145,7 +160,7 @@ public static class TerrainPalette
                     heat[i + 2] = humidity[i + 2] = forest[i + 2] = 67;
                     continue;
                 }
-                WriteColor(heat.AsSpan(i, 3), Math.Clamp((int)map.TemperatureC[x, y], -25, 40), 1, Thermal);
+                HeatColor(heat.AsSpan(i, 3), map.TemperatureC[x, y]);
                 WriteColor(humidity.AsSpan(i, 3), map.Humidity[x, y], 1, Moisture);
                 WriteColor(forest.AsSpan(i, 3), map.Forest[x, y], 1, Vegetation);
             }
@@ -154,6 +169,8 @@ public static class TerrainPalette
     }
 
     private static readonly int[] BiomeColors = [0x122f43, 0xdbe8ed, 0x387070, 0xb5ca71, 0xf3cb84, 0x509552, 0xd89a47, 0x0b543b];
+
+    internal static int BiomeColor(byte type) => BiomeColors[type];
 
     public static byte[] RenderBiomes(NaturalTerrain terrain, CancellationToken token = default)
     {

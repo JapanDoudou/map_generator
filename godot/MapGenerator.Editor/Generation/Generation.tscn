@@ -15,6 +15,12 @@ resource_local_to_scene = true
 [sub_resource type="ImageTexture" id="Surface"]
 resource_local_to_scene = true
 
+[sub_resource type="Image" id="PreviewPixels"]
+resource_local_to_scene = true
+
+[sub_resource type="ImageTexture" id="PreviewSurface"]
+resource_local_to_scene = true
+
 [sub_resource type="ButtonGroup" id="Layers"]
 resource_local_to_scene = true
 
@@ -28,6 +34,7 @@ theme = ExtResource("2")
 theme_override_constants/separation = 0
 script = ExtResource("1")
 RegionColors = SubResource("Regions")
+PreviewSeconds = 0.15
 
 [node name="Stage" type="ColorRect" parent="."]
 size_flags_horizontal = 3
@@ -47,6 +54,20 @@ expand_mode = 1
 stretch_mode = 5
 script = ExtResource("4")
 Pixels = SubResource("Pixels")
+PreviewPixels = SubResource("PreviewPixels")
+
+[node name="Preview" type="TextureRect" parent="Stage/MapView"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("PreviewSurface")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Layers" type="PanelContainer" parent="Stage"]
 theme_type_variation = &"Overlay"
@@ -148,6 +169,69 @@ text = "+"
 custom_minimum_size = Vector2(32,34)
 tooltip_text = "Zoomer"
 
+[node name="Debugger" type="PanelContainer" parent="Stage"]
+unique_name_in_owner = true
+theme_type_variation = &"Overlay"
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = 22.0
+offset_right = -22.0
+grow_horizontal = 0
+
+[node name="Column" type="VBoxContainer" parent="Stage/Debugger"]
+custom_minimum_size = Vector2(280, 0)
+theme_override_constants/separation = 7
+
+[node name="Controls" type="HBoxContainer" parent="Stage/Debugger/Column"]
+
+[node name="Live" type="Button" parent="Stage/Debugger/Column/Controls"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+custom_minimum_size = Vector2(54, 34)
+size_flags_horizontal = 3
+text = "Direct"
+tooltip_text = "Désactiver pour générer sans aperçu"
+toggle_mode = true
+button_pressed = true
+
+[node name="Play" type="Button" parent="Stage/Debugger/Column/Controls"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+custom_minimum_size = Vector2(54, 34)
+size_flags_horizontal = 3
+text = "Lecture"
+tooltip_text = "Enchaîner les phases"
+
+[node name="Pause" type="Button" parent="Stage/Debugger/Column/Controls"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+custom_minimum_size = Vector2(54, 34)
+size_flags_horizontal = 3
+text = "Pause"
+tooltip_text = "Arrêter après la phase en cours"
+
+[node name="Step" type="Button" parent="Stage/Debugger/Column/Controls"]
+unique_name_in_owner = true
+theme_type_variation = &"Tool"
+custom_minimum_size = Vector2(54, 34)
+size_flags_horizontal = 3
+text = "Pas"
+tooltip_text = "Avancer d’une phase"
+
+[node name="Phase" type="Label" parent="Stage/Debugger/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"Readout"
+
+[node name="Progress" type="ProgressBar" parent="Stage/Debugger/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 7)
+show_percentage = false
+
+[node name="History" type="Label" parent="Stage/Debugger/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"Readout"
+modulate = Color(0.82, 0.92, 0.88, 1)
+
 [node name="Sidebar" type="PanelContainer" parent="."]
 custom_minimum_size = Vector2(380,0)
 
@@ -205,7 +289,7 @@ text = "Génération en cours…"
 unique_name_in_owner = true
 theme_type_variation = &"Action"
 custom_minimum_size = Vector2(0,52)
-text = "Générer la carte"
+text = "Régénérer la carte"
 
 [node name="Cancel" type="Button" parent="Sidebar/Stack"]
 unique_name_in_owner = true

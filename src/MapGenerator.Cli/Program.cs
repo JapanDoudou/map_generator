@@ -17,8 +17,7 @@ try
             return 0;
         case ["terrain", var input, var prefix]:
             var settings = ProfileJson.Read(File.ReadAllText(input));
-            var terrain = NaturalTerrain.Generate(settings);
-            var network = NaturalNetwork.Build(settings, terrain);
+            var (terrain, network) = GenerationPipeline.Run(settings);
             TerrainPreview.Save(terrain, settings.Terrain, network, prefix);
             int cities = network.Sites.Count(s => s.Kind == SettlementKind.City);
             Console.WriteLine($"continents={terrain.Relief.Land.Count} biomes={terrain.Biomes.Count} bridges={terrain.Bridges.Count} " +

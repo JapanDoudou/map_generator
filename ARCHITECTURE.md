@@ -1,6 +1,6 @@
 # Naviguer dans le générateur
 
-État après [MG-045](tickets/F09.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [MG-099](tickets/F03.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 
@@ -8,6 +8,12 @@
 - [Godot](godot/MapGenerator.Editor/Main.tscn) — [Bootstrap](godot/MapGenerator.Editor/Bootstrap.cs) injecte [TerrainGenerator](godot/MapGenerator.Editor/Adapters/Core/TerrainGenerator.cs) dans la [scène réutilisable](godot/MapGenerator.Editor/Generation/Generation.tscn). Pour changer de générateur, implémenter [IMapGenerator](godot/MapGenerator.Editor/Generation/MapGenerator.cs) et remplacer ce branchement. Le contrat transporte les pixels RVB, les mètres signés, les régions et les couches facultatives par ligne (indices aval, débits, sources, largeurs des lits, pentes et catégories de courant). [NaturalTerrain](src/MapGenerator.Core/Terrain/NaturalTerrain.cs) assemble le relief et l’hydrologie pour Atlas et la CLI. Le travail de fond reste en .NET. Le thread principal actualise les ressources déclarées dans la scène.
 - [Réglages](godot/MapGenerator.Editor/Generation/Settings.tscn) et [thème](godot/MapGenerator.Editor/Theme/Atlas.tres) sont éditables dans Godot. Le [témoin routier](godot/MapGenerator.Editor/Regression/Main.tscn) est isolé des vues naturelles. Voir [ADR 0011](docs/adr/0011-editeur.md).
 - [Core](src/MapGenerator.Core/) — la CLI et Godot utilisent les mêmes algorithmes .NET. Le groupe facultatif [HydrologySettings](src/MapGenerator.Core/Configuration/HydrologySettings.cs) est partagé par la CLI et l’adaptateur Atlas. Le groupe [ClimateSettings](src/MapGenerator.Core/Configuration/ClimateSettings.cs) sélectionne un des trois modèles de [climat](docs/adr/0020-climat.md). Les dossiers regroupent les responsabilités dans le même espace de noms. Les [contrôles MSBuild](src/Directory.Build.targets) protègent l’indépendance vis-à-vis du moteur.
+
+## Brancher le suivi de génération
+
+[GenerationPipeline.Run](src/MapGenerator.Core/Execution/GenerationPipeline.cs) orchestre les phases de NaturalTerrain puis NaturalNetwork. Sans observateur, la CLI et Atlas exécutent le même mode batch. En direct, [StagePreview](src/MapGenerator.Core/Execution/StagePreview.cs) compose une image RVB cumulative. Les durées excluent dessin, attente et préparation des couches finales. Un observateur .NET reçoit les métadonnées et un ReadOnlySpan valable pendant le rappel. Utiliser ToArray uniquement pour archiver une image.
+
+Dans Main.tscn, Bootstrap fournit déjà un ILiveMapGenerator. Pour réutiliser Generation.tscn, renseigner Generator avant _Ready. Un générateur limité à IMapGenerator fonctionne en batch avec le panneau masqué. [LiveSession](godot/MapGenerator.Editor/Generation/LiveSession.cs) copie les pixels dans un tampon réutilisé et attend sur un sémaphore annulable. GenerationPanel lit une seule image dans _Process. MapView actualise la texture Preview sur le thread principal. L’image complète est transférée à chaque phase, même si seuls les ponts ou les routes sont ajoutés au tampon. Les deux tampons .NET occupent ensemble au plus 6 Mio, hors ressources Godot, copies de transfert et couches du monde. Voir [ADR 0026](docs/adr/0026-apercu.md).
 
 ## Où intervenir dans Core
 

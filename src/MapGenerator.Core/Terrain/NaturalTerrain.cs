@@ -8,23 +8,32 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
     RiverCurrents Currents, ClimateMap Climate, BiomeMap Biomes, ConnectionPlan Connections, IReadOnlyList<CoastalBridge> Bridges)
 {
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
+        => Generate(profile, threads, blockSize, null, token);
+
+    internal static NaturalTerrain Generate(WorldProfile profile, int threads, int blockSize, StagePreview? preview, CancellationToken token)
     {
         var relief = HeightmapGenerator.Generate(profile, threads, blockSize, token);
+        preview?.Relief(relief, profile.Terrain);
         var connections = profile.Connections.Resolve(relief.Land.Count);
         var water = PriorityFlood.Compute(relief.Elevation, profile.Terrain.SeaLevelMeters, token: token);
         var downstream = FlowDirections.Compute(water, profile.Seed, profile.Hydrology.MeanderPercent, token);
         var settings = profile.Hydrology;
         var runoff = Core.Runoff.Compute(downstream, relief.Elevation, profile.Terrain.SeaLevelMeters,
             settings.MinimumBasinTiles, settings.MinimumHeightMeters, uniformRainfall: (ushort)settings.Rainfall, token: token);
+        preview?.Sources(water, runoff);
         var rivers = RiverCarver.Carve(relief, downstream, runoff, settings, profile.Terrain.SeaLevelMeters, token);
         var final = relief with { Elevation = rivers.Bed };
         if (LandComponents.Count(final.Elevation, profile.Terrain, token) != new LandCount(relief.Land.Count, 0))
             throw new InvalidOperationException("Rivers: incision changed the continental count.");
         VerifyDrainage(rivers, water, profile.Terrain.SeaLevelMeters, token);
         var currents = RiverCurrents.Compute(rivers, downstream, water.Surface, settings, token);
+        preview?.Rivers(rivers, currents);
         var climate = ClimateGenerator.Compute(profile, final.Elevation, water, rivers.Footprint, token);
+        preview?.Climate(climate, water, rivers);
         var biomes = BiomeGenerator.Compute(profile, climate, water, token);
+        preview?.Biomes(biomes, rivers);
         var bridges = BridgePlanner.Reserve(final, water, rivers.Footprint, connections, profile.Bridges, token);
+        preview?.Bridges(bridges);
         return new(final, water, downstream, runoff, rivers, currents, climate, biomes, connections, bridges);
     }
 

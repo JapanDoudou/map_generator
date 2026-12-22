@@ -6,9 +6,17 @@ using MapGenerator.Editor.Generation;
 
 namespace MapGenerator.Editor.Adapters.Core;
 
-public sealed class TerrainGenerator : IMapGenerator
+public sealed class TerrainGenerator : ILiveMapGenerator
 {
-    public MapFrame Generate(MapRequest request, CancellationToken token)
+    public string FirstStage => GenerationPipeline.FirstStage;
+
+    public MapFrame Generate(MapRequest request, CancellationToken token) => GenerateFrame(request, null, token);
+
+    public MapFrame GenerateLive(MapRequest request, PreviewObserver observer, CancellationToken token) =>
+        GenerateFrame(request, (stage, pixels) => observer(new(stage.Index, stage.Total, stage.Name, stage.NextName,
+            stage.Percent, stage.Duration, stage.Elapsed, stage.Width, stage.Height), pixels), token);
+
+    private static MapFrame GenerateFrame(MapRequest request, StageObserver? observer, CancellationToken token)
     {
         var profile = new WorldProfile
         {
@@ -68,8 +76,7 @@ public sealed class TerrainGenerator : IMapGenerator
                 CitiesPerContinent = settlements.Cities,
                 Villages = new(settlements.Villages, settlements.Villages)
             };
-        var terrain = NaturalTerrain.Generate(profile, token: token);
-        var network = NaturalNetwork.Build(profile, terrain, token);
+        var (terrain, network) = GenerationPipeline.Run(profile, observer, token: token);
         var map = terrain.Relief;
         var downstream = new int[profile.Grid.Count];
         var discharge = new long[profile.Grid.Count];

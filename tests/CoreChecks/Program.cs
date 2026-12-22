@@ -1,3 +1,4 @@
+StageChecks.Run();
 BridgeChecks.Run();
 ConnectionChecks.Run();
 BiomeChecks.Run();

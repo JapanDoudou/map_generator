@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-099 — Atlas affiche sept phases de génération en direct avec historique, pause, pas unique, reprise, annulation et mode batch.
+
 - MG-045 — Atlas place les villes et villages sur les continents générés, relie leurs portes aux routes et raccorde les accès des ponts. La CLI exporte la vue Réseau.
 
 - MG-044 — La vue Réseau et la CLI montrent les ponts entre continents. Atlas règle leur portée et le dénivelé des accès.

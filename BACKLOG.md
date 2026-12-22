@@ -20,7 +20,7 @@ Le prototype routier utilise une carte fixe avant la génération naturelle. En 
 |---|---|---|
 | [F01 — Socle et tests automatisés](tickets/F01.md) | Une commande compile les trois projets et exécute les tests Core, CLI et Godot. | MG-001 à MG-004 et MG-086 (avant F07) |
 | [F02 — Configuration et grille du monde](tickets/F02.md) | Un profil versionné produit une grille typée reproductible depuis la CLI. | MG-005 à MG-009 |
-| [F03 — Calcul multithread et aperçu Godot](tickets/F03.md) | Une carte témoin de 512 × 512 inspectable pendant les calculs, avec progression et annulation. | MG-010 à MG-014 |
+| [F03 — Calcul multithread et aperçu Godot](tickets/F03.md) | Une carte témoin de 512 × 512 inspectable pendant les calculs, avec progression et annulation. | MG-010 à MG-014, MG-099 |
 | [F04 — Placement des villes et villages](tickets/F04.md) | Des emprises entièrement constructibles avec accès candidats et motifs de rejet visibles. | MG-015 à MG-019 |
 | [F05 — Tracé des routes](tickets/F05.md) | Une route entre deux portes, avec son coût, sa largeur et ses franchissements. | MG-020 à MG-024 |
 | [F06 — Réseau et usure](tickets/F06.md) | Les villes et villages du prototype sont reliés par un réseau inspectable, avec usure exacte. | MG-025 à MG-030 et MG-084 à MG-085 |

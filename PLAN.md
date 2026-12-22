@@ -130,7 +130,7 @@ La [scène principale Atlas](docs/adr/0011-editeur.md) expose le générateur co
 | MapGenerator.Godot | Interface en C#, inspection des couches, vues 2D et 3D | Godot .NET et Core |
 | MapGenerator.Cli | Génération sans interface, reproduction d’une graine et mesures de performances | Core |
 
-L’interface envoie une copie de la configuration au cœur. Les threads de calcul produisent des données et publient leur progression dans une file. Le thread principal de Godot lit cette file, traite les demandes d’annulation et met à jour les scènes et les ressources graphiques. Une génération annulée conserve le dernier monde validé à l’écran.
+L’interface envoie une copie de la configuration au cœur. Les threads de calcul produisent des données et publient leur progression dans une file. Le thread principal de Godot lit cette file, traite les demandes d’annulation et met à jour les scènes et les ressources graphiques. Une génération annulée conserve le dernier monde validé à l’écran. Dans Atlas, [l’aperçu en direct](docs/adr/0026-apercu.md) utilise une texture provisoire. Le calcul attend entre les phases, avec une seule image en transit. La CLI et le mode batch sautent cet aperçu.
 
 Le premier aperçu affiche une texture par couche, avec zoom, déplacement et inspection des coordonnées. Éviter de créer un nœud par tuile. Les vues jouables 2D, 3D low poly et 3D détaillée lisent ensuite le même monde validé. Changer de vue conserve la position sur la carte et les identifiants des entités sans relancer la génération.
 

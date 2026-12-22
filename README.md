@@ -8,17 +8,31 @@ Importer [project.godot](godot/MapGenerator.Editor/project.godot) dans Godot 4.8
 
 Atlas démarre en fenêtre **QHD (2560 × 1440)**. Pour changer la résolution dans Godot, ouvrir **Projet → Paramètres du projet → Affichage → Fenêtre → Taille**, modifier **Viewport Width** et **Viewport Height**, puis relancer avec **F5**. Les dimensions de la carte se règlent séparément dans Atlas.
 
-Au lancement, **Réseau** affiche 6 villes, 3 villages et 1 pont avec la graine 77. Le mode **Partiellement connectés** garde le continent 3 isolé. **Relief** retrouve la carte naturelle sans superposition. Si Atlas était déjà lancé avant une mise à jour, arrêter la partie avec **F8** puis relancer avec **F5**.
+### Suivre la génération
+
+Le panneau **Direct** en haut à droite est actif dès le lancement. Il montre le relief, les sources et les lacs, les rivières, la température, les biomes, les ponts puis les villes et routes. Chaque ligne indique le temps de calcul de la phase. La barre mesure la proportion de phases terminées. Les phases ont des durées différentes.
+
+- **Pause** termine la phase en cours et conserve son image. **Pas** avance d’une phase. Après la dernière, un pas valide l’affichage final. **Lecture** reprend l’enchaînement automatique.
+- **Annuler la génération** en bas à droite interrompt aussi une pause. La dernière carte validée redevient visible et inspectable.
+- Pour une génération rapide, désactiver **Direct** entre deux calculs, puis cliquer sur **Régénérer la carte**. La CLI utilise toujours ce mode batch.
+
+Le réglage **Preview Seconds** du nœud Generation définit le temps minimal d’affichage automatique de chaque étape. Les aperçus sont limités à 1 024 pixels par axe. L’inspection détaillée revient avec la carte finale à pleine résolution.
+
+![Pause sur la phase Biomes, graine 77](docs/atlas-live.png)
+
+### Explorer le résultat
+
+Une fois la génération initiale terminée, **Réseau** affiche 6 villes, 3 villages et 1 pont avec la graine 77. Le mode **Partiellement connectés** garde le continent 3 isolé. **Relief** retrouve la carte naturelle sans superposition. Si Atlas était déjà lancé avant une mise à jour, arrêter la partie avec **F8** puis relancer avec **F5**.
 
 Pour reproduire le [réseau de démonstration](profiles/network-1024.json), choisir **Interconnectés** à partir de ces réglages et générer. La graine 77 donne 6 villes, 3 villages et 3 ponts en 1024². La CLI produit le même aperçu dans `atlas.network.ppm` avec `dotnet run --project src/MapGenerator.Cli -- terrain profiles/network-1024.json atlas`.
 
 ![Éditeur Atlas, graine 77](docs/atlas-godot.png)
 
-Le relief initial reprend le [profil 1 024](profiles/terrain-1024.json). Choisir le format, la graine, le nombre de continents et la force du relief. **Hasard** tire une autre graine. **Générer la carte** applique les réglages. Une annulation ou un profil impossible conserve la dernière carte valide.
+Le relief initial reprend le [profil 1 024](profiles/terrain-1024.json). Choisir le format, la graine, le nombre de continents et la force du relief. **Hasard** tire une autre graine. **Régénérer la carte** applique les réglages. Une annulation ou un profil impossible conserve la dernière carte valide.
 
 - Dans **Continents**, ouvrir les paramètres avancés pour la découpe des côtes, le bras de mer et la surface minimale. Changer la taille ou le nombre de continents recalcule la surface minimale proportionnellement à la place disponible par continent. Ajuster ensuite sa valeur si nécessaire.
-- À partir de deux continents, choisir **Connexions entre continents**. **Isolés** interdit les liaisons par défaut. **Partiellement connectés** autorise les paires sauf celles du dernier continent, qui reste isolé. **Interconnectés** impose les liaisons 1–2, 2–3 et suivantes, et autorise les autres. Dans les paramètres avancés, préciser les exceptions par paire. Changer de préréglage les efface. Après **Générer la carte**, le bilan liste les liaisons imposées et autorisées. Choisir **Réseau** en haut de la carte pour voir les ponts dorés et leurs deux accès blancs. Les paramètres avancés des connexions règlent la portée en tuiles et le dénivelé maximal des accès en mètres. En mode partiel, imposer 1–2 sur la graine 77 à trois continents pour tester une traversée.
-- Sous **Villes et routes**, choisir les quantités par continent. Cliquer sur **Générer la carte**, puis sur **Réseau** en haut à gauche. Le corail indique les villes, le vert menthe les villages et le blanc les portes utilisées. Les repères de localités sont agrandis pour la lecture et le survol indique l’emprise réelle. Les routes principales sont crème et les chemins secondaires ocre. Survoler une tuile pour lire son affectation. Désactiver **Villes et routes** puis régénérer pour ne garder que les ponts.
+- À partir de deux continents, choisir **Connexions entre continents**. **Isolés** interdit les liaisons par défaut. **Partiellement connectés** autorise les paires sauf celles du dernier continent, qui reste isolé. **Interconnectés** impose les liaisons 1–2, 2–3 et suivantes, et autorise les autres. Dans les paramètres avancés, préciser les exceptions par paire. Changer de préréglage les efface. Après **Régénérer la carte**, le bilan liste les liaisons imposées et autorisées. Choisir **Réseau** en haut de la carte pour voir les ponts dorés et leurs deux accès blancs. Les paramètres avancés des connexions règlent la portée en tuiles et le dénivelé maximal des accès en mètres. En mode partiel, imposer 1–2 sur la graine 77 à trois continents pour tester une traversée.
+- Sous **Villes et routes**, choisir les quantités par continent. Cliquer sur **Régénérer la carte**, puis sur **Réseau** en haut à gauche. Le corail indique les villes, le vert menthe les villages et le blanc les portes utilisées. Les repères de localités sont agrandis pour la lecture et le survol indique l’emprise réelle. Les routes principales sont crème et les chemins secondaires ocre. Survoler une tuile pour lire son affectation. Désactiver **Villes et routes** puis régénérer pour ne garder que les ponts.
 - Dans **Relief**, ouvrir les paramètres avancés pour les limites d’altitude et de profondeur. Le curseur principal renforce les chaînes de montagnes.
 - Passer de **Relief** à **Altitude** ou **Continents** sans recalcul. Survoler une tuile pour lire son altitude, utiliser la molette ou les boutons pour zoomer, glisser pour se déplacer et cliquer sur le pourcentage pour recentrer.
 
@@ -135,7 +149,7 @@ La commande remplace les fichiers du préfixe indiqué. Le PGM encode les mètre
 
 Dans Atlas, survoler une tuile terrestre pour lire **Aval** suivi des coordonnées X et Y du voisin vers lequel l’eau s’écoule. Le calcul suit la surface de drainage, qui peut dépasser le sol dans une cuvette. Les lacs et l’océan terminent les trajets.
 
-Dans **Hydrologie**, choisir un bouton par ligne puis **Générer la carte**. Le bouton central reprend le réglage initial. Une saisie avancée hors préréglage désélectionne les trois boutons de la ligne.
+Dans **Hydrologie**, choisir un bouton par ligne puis **Régénérer la carte**. Le bouton central reprend le réglage initial. Une saisie avancée hors préréglage désélectionne les trois boutons de la ligne.
 
 | Réglage rapide | Premier choix | Choix initial | Dernier choix |
 |---|---|---|---|
@@ -174,7 +188,7 @@ Le modèle **Atmosphérique**, actif par défaut, combine latitude et transport 
 ### Comparer deux climats
 
 1. Dans **Climat**, remplacer **Vue du terrain** par Température, Humidité ou Potentiel forestier. La vue Biomes montre leur répartition. Les quatre vues sont disponibles dès la première génération. Le bleu nuit représente les surfaces en eau. Le survol donne les valeurs numériques même au-delà de la plage de couleurs.
-2. Modifier le modèle ou ses paramètres, puis cliquer sur **Générer la carte**. Le modèle affiché dans la légende correspond au résultat généré. Le zoom et le cadrage restent identiques.
+2. Modifier le modèle ou ses paramètres, puis cliquer sur **Régénérer la carte**. Le modèle affiché dans la légende correspond au résultat généré. Le zoom et le cadrage restent identiques.
 3. Alterner entre **Voir le climat précédent** et **Revenir au climat actuel**. Atlas conserve une génération précédente tant que seuls le climat ou les biomes changent. Changer la graine, le terrain ou l’hydrologie réinitialise la comparaison. Les boutons Relief, Altitude et Continents rétablissent les vues du terrain.
 
 La commande `dotnet run --project src/MapGenerator.Cli -- terrain profiles/terrain-1024.json /tmp/atlas` produit aussi les images `/tmp/atlas.temperature.ppm`, `/tmp/atlas.humidity.ppm`, `/tmp/atlas.forest.ppm` et `/tmp/atlas.biomes.ppm`.
@@ -187,6 +201,6 @@ Le générateur retient les types dominants parmi la toundra, la taïga, la prai
 
 Pour comparer, garder la graine 77 et choisir **Biomes → Paramètres avancés des biomes → Noyaux de Voronoï**. Générer avec 24 puis 64 noyaux. Dans **Vue · Biomes**, utiliser **Voir le climat précédent** pour alterner. Les traits sombres délimitent les régions terrestres. Le survol indique le numéro de région et le biome. Certains noyaux tombent en mer. Ce réglage fonctionne avec les trois climats et ne change ni la température ni l’humidité. Les noyaux du modèle **Régional · Voronoï** règlent le climat séparément.
 
-Les paramètres avancés règlent le nombre de noyaux (1 à 64), le lissage (0 à 5 passes) et la surface minimale en tuiles par type sur toute la carte. Les lits recouvrent le biome de fond et comptent dans sa surface. Les lacs et la mer en sont exclus. Si le désert ou la savane demandés manquent après le vote, le générateur recherche des terres compatibles avant le lissage. Un désert peut être froid. Si la génération échoue, Atlas indique que la carte précédente reste affichée. Réduire le nombre de types ou le minimum de surface puis cliquer sur **Générer la carte**. À graine et réglages identiques, revenir de quatre à sept types reproduit la première carte à sept types.
+Les paramètres avancés règlent le nombre de noyaux (1 à 64), le lissage (0 à 5 passes) et la surface minimale en tuiles par type sur toute la carte. Les lits recouvrent le biome de fond et comptent dans sa surface. Les lacs et la mer en sont exclus. Si le désert ou la savane demandés manquent après le vote, le générateur recherche des terres compatibles avant le lissage. Un désert peut être froid. Si la génération échoue, Atlas indique que la carte précédente reste affichée. Réduire le nombre de types ou le minimum de surface puis cliquer sur **Régénérer la carte**. À graine et réglages identiques, revenir de quatre à sept types reproduit la première carte à sept types.
 
 Dans un profil JSON v1, ajouter `"biomes":{"min":5,"max":5},"biomeSettings":{"minimumAreaTiles":1,"regions":24,"smoothingPasses":2}` pour les réglages initiaux d’Atlas. Sans plage explicite, la CLI conserve deux types. Une plage variable donne une cible reproductible indiquée par la commande `terrain`.

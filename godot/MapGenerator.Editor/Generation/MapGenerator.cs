@@ -118,3 +118,14 @@ public interface IMapGenerator
 {
     MapFrame Generate(MapRequest request, CancellationToken token);
 }
+
+public readonly record struct PreviewStage(int Index, int Total, string Name, string? NextName, int Percent,
+    System.TimeSpan Duration, System.TimeSpan Elapsed, int Width, int Height);
+
+public delegate void PreviewObserver(PreviewStage stage, System.ReadOnlySpan<byte> pixels);
+
+public interface ILiveMapGenerator : IMapGenerator
+{
+    string FirstStage { get; }
+    MapFrame GenerateLive(MapRequest request, PreviewObserver observer, CancellationToken token);
+}

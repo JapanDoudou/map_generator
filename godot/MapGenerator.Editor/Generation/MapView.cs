@@ -6,7 +6,25 @@ namespace MapGenerator.Editor.Generation;
 public partial class MapView : TextureRect
 {
     [Export] public Image Pixels { get; set; } = null!;
+    [Export] public Image PreviewPixels { get; set; } = null!;
     private MapFrame? map;
+    private TextureRect preview = null!;
+
+    public override void _Ready() => preview = GetNode<TextureRect>("%Preview");
+
+    internal void ShowPreview(PreviewStage stage, byte[] colors)
+    {
+        PreviewPixels.SetData(stage.Width, stage.Height, false, Image.Format.Rgb8, colors);
+        var texture = (ImageTexture)preview.Texture;
+        if (texture.GetWidth() == stage.Width && texture.GetHeight() == stage.Height)
+            texture.Update(PreviewPixels);
+        else
+            texture.SetImage(PreviewPixels);
+        preview.Visible = true;
+    }
+
+    internal void EndPreview() => preview.Visible = false;
+
     public event Action<string>? Inspected;
     public event Action<float>? ZoomChanged;
 
@@ -22,7 +40,7 @@ public partial class MapView : TextureRect
 
     public override void _GuiInput(InputEvent @event)
     {
-        if (map == null)
+        if (map == null || preview.Visible)
             return;
         if (@event is InputEventMouseButton { Pressed: true } button)
         {
@@ -40,7 +58,7 @@ public partial class MapView : TextureRect
 
     public void InspectAt(Vector2 position)
     {
-        if (map == null)
+        if (map == null || preview.Visible)
             return;
         float side = Math.Min(Size.X, Size.Y);
         var tile = (position - (Size - Vector2.One * side) / 2) * map.Request.Side / side;

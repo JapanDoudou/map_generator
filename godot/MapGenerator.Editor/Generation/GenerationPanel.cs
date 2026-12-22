@@ -25,6 +25,20 @@ public partial class GenerationPanel : HBoxContainer
     private Button compare = null!;
     private Label legend = null!;
     private MapFrame? previous;
+    [Export] public double PreviewSeconds { get; set; }
+    private Button live = null!;
+    private Button play = null!;
+    private Button pause = null!;
+    private Button step = null!;
+    private Label phase = null!;
+    private Label history = null!;
+    private ProgressBar progress = null!;
+    private LiveSession? session;
+    private PreviewStage? shown;
+    private bool paused;
+    private double remaining;
+    private TimeSpan elapsed;
+
 
     public override void _Ready()
     {
@@ -49,6 +63,18 @@ public partial class GenerationPanel : HBoxContainer
         altitude.Toggled += Switch;
         regions.Toggled += Switch;
         GetNode<Button>("%Relief").Toggled += Switch;
+        live = GetNode<Button>("%Live");
+        play = GetNode<Button>("%Play");
+        pause = GetNode<Button>("%Pause");
+        step = GetNode<Button>("%Step");
+        phase = GetNode<Label>("%Phase");
+        history = GetNode<Label>("%History");
+        progress = GetNode<ProgressBar>("%Progress");
+        GetNode<Control>("%Debugger").Visible = Generator is ILiveMapGenerator;
+        live.Toggled += ToggleLive;
+        play.Pressed += Play;
+        pause.Pressed += Pause;
+        step.Pressed += Advance;
         Start();
     }
 
@@ -68,15 +94,137 @@ public partial class GenerationPanel : HBoxContainer
         cancellation = new();
         var token = cancellation.Token;
         var generator = Generator;
-        pending = Task.Run(() => MapLayers.Create(generator.Generate(request, token), palette, token), token);
+        var stream = BeginPreview(generator, token);
+        pending = Task.Run(() =>
+        {
+            var frame = stream == null ? generator.Generate(request, token)
+                : ((ILiveMapGenerator)generator).GenerateLive(request, stream.Publish, token);
+            return MapLayers.Create(frame, palette, token);
+        }, token);
         Busy(true);
         status.Text = $"Génération de {request.Side} × {request.Side} tuiles…";
+    }
+
+    private LiveSession? BeginPreview(IMapGenerator generator, CancellationToken token)
+    {
+        history.Text = string.Empty;
+        progress.Value = 0;
+        phase.Text = "Prêt pour la prochaine carte";
+        paused = false;
+        shown = null;
+        if (live.ButtonPressed && generator is ILiveMapGenerator source)
+        {
+            session = new(token);
+            phase.Text = source.FirstStage + "  ·  0 %";
+        }
+        ToggleLive(session != null);
+        return session;
+    }
+
+    private void ToggleLive(bool enabled)
+    {
+        history.Visible = enabled && history.Text.Length > 0;
+        phase.Visible = enabled;
+        progress.Visible = enabled;
+        play.Visible = pause.Visible = step.Visible = enabled;
+        RefreshControls();
+    }
+
+    private void RefreshControls()
+    {
+        pause.Disabled = session == null || paused;
+        play.Disabled = session == null || !paused;
+        step.Disabled = session == null || !paused || shown == null;
+    }
+
+    private void Pause()
+    {
+        paused = true;
+        RefreshControls();
+        if (shown is { } stage)
+            DescribeStage(stage);
+        else
+            phase.Text += "  ·  Pause demandée";
+    }
+
+    private void Play()
+    {
+        paused = false;
+        Advance();
+    }
+
+    private void Advance()
+    {
+        if (shown is { } stage)
+        {
+            phase.Text = $"{stage.NextName ?? "Finalisation"}  ·  {stage.Percent} %";
+            shown = null;
+            session!.Advance();
+        }
+        else
+            phase.Text = phase.Text.Replace("  ·  Pause demandée", string.Empty, StringComparison.Ordinal);
+        RefreshControls();
+    }
+
+    private void DescribeStage(PreviewStage stage)
+    {
+        string prefix = paused ? "Pause  ·  " : string.Empty;
+        phase.Text = $"{prefix}{stage.Name}  ·  {stage.Percent} %";
+    }
+
+    private void Preview(double delta)
+    {
+        if (session == null)
+            return;
+        if (session.TryRead(out var stage, out var pixels))
+        {
+            view.ShowPreview(stage, pixels);
+            GetNode<Control>("%NetworkKey").Visible = false;
+            Inspect("Aperçu provisoire  ·  " + stage.Name);
+            elapsed = stage.Elapsed;
+            shown = stage;
+            remaining = PreviewSeconds;
+            if (stage.Index > 1)
+                history.Text += "\n";
+            history.Text += $"{stage.Index}/{stage.Total}   {stage.Name}    ·    {stage.Duration.TotalMilliseconds:0} ms";
+            history.Visible = true;
+            progress.Value = stage.Percent;
+            DescribeStage(stage);
+            RefreshControls();
+            return;
+        }
+        if (shown != null && !paused)
+        {
+            remaining -= delta;
+            if (remaining <= 0)
+                Advance();
+        }
+    }
+
+    private void EndPreview(bool success)
+    {
+        if (session == null)
+            return;
+        session.Dispose();
+        session = null;
+        shown = null;
+        view.EndPreview();
+        RefreshControls();
+        if (success)
+        {
+            phase.Text = $"Terminé  ·  100 %  ·  {elapsed.TotalSeconds:0.00} s";
+            return;
+        }
+        phase.Text = "Aperçu interrompu";
+        GetNode<Control>("%NetworkKey").Visible = layers != null && network.ButtonPressed;
+        Inspect(layers == null ? "Aucune carte validée" : "Survolez la carte pour explorer le terrain");
     }
 
     private void Cancel() => cancellation?.Cancel();
 
     private void Busy(bool busy)
     {
+        live.Disabled = busy;
         generate.Disabled = busy;
         generate.Visible = !busy;
         cancel.Visible = busy;
@@ -84,12 +232,14 @@ public partial class GenerationPanel : HBoxContainer
 
     public override void _Process(double delta)
     {
+        Preview(delta);
         if (pending is not { IsCompleted: true } work)
             return;
         pending = null;
         using var owner = cancellation!;
         cancellation = null;
         Busy(false);
+        EndPreview(work.IsCompletedSuccessfully && !owner.IsCancellationRequested);
         if (work.Exception?.GetBaseException() is Exception error)
         {
             status.Text = error switch
@@ -220,6 +370,10 @@ public partial class GenerationPanel : HBoxContainer
 
     public override void _ExitTree()
     {
+        live.Toggled -= ToggleLive;
+        play.Pressed -= Play;
+        pause.Pressed -= Pause;
+        step.Pressed -= Advance;
         display.ItemSelected -= SelectClimate;
         compare.Toggled -= Compare;
         generate.Pressed -= Start;
@@ -233,11 +387,13 @@ public partial class GenerationPanel : HBoxContainer
         if (pending == null)
             return;
         var owner = cancellation!;
+        var stream = session;
         owner.Cancel();
         _ = pending.ContinueWith(task =>
         {
             if (task.Exception != null)
                 Console.Error.WriteLine(task.Exception);
+            stream?.Dispose();
             owner.Dispose();
         }, TaskScheduler.Default);
         pending = null;
