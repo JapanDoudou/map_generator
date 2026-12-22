@@ -21,16 +21,19 @@ class GodotTests(unittest.TestCase):
             check=True,
         )
 
-    def probe(self, filename, marker):
+    def probe(self, filename, marker, timeout=30):
         probe = Path("tests", filename).resolve()
         result = subprocess.run(
             [self.godot, "--headless", "--path", "godot/MapGenerator.Editor", "--script", probe],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout,
         )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("ERROR:", result.stdout)
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
+
+    def test_MG_046_entities(self):
+        self.probe("entities.gd", "MG-046 OK")
 
     def test_MG_099_live(self):
         self.probe("live.gd", "MG-099 OK")
@@ -48,7 +51,8 @@ class GodotTests(unittest.TestCase):
         self.probe("connections.gd", "MG-043 OK")
 
     def test_MG_097_biomes(self):
-        self.probe("biomes.gd", "MG-097 OK")
+        # Startup and three full 1024² runs, including all eight live phases.
+        self.probe("biomes.gd", "MG-097 OK", timeout=60)
 
     def test_MG_087_generation(self):
         self.probe("generation.gd", "MG-087 OK")

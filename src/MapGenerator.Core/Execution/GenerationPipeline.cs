@@ -12,11 +12,16 @@ public readonly record struct GenerationStageSnapshot(int Index, int Total, stri
 // Row-major RGB8. The producer owns the buffer. Copy before returning to retain an image.
 public delegate void StageObserver(GenerationStageSnapshot stage, ReadOnlySpan<byte> pixels);
 
+public sealed record GenerationResult(NaturalTerrain Terrain, NaturalNetwork Network, EntityStore Entities)
+{
+    public void Deconstruct(out NaturalTerrain terrain, out NaturalNetwork network) => (terrain, network) = (Terrain, Network);
+}
+
 public static class GenerationPipeline
 {
     public static string FirstStage => StagePreview.FirstStage;
 
-    public static (NaturalTerrain Terrain, NaturalNetwork Network) Run(WorldProfile profile,
+    public static GenerationResult Run(WorldProfile profile,
         StageObserver? observer = null, int threads = 0, int blockSize = 64, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
@@ -25,6 +30,9 @@ public static class GenerationPipeline
         var network = NaturalNetwork.Build(profile, terrain, token);
         preview?.Network(network);
         token.ThrowIfCancellationRequested();
-        return (terrain, network);
+        var entities = SettlementEntities.Build(profile.Grid, network, token);
+        preview?.Entities(entities);
+        token.ThrowIfCancellationRequested();
+        return new(terrain, network, entities);
     }
 }

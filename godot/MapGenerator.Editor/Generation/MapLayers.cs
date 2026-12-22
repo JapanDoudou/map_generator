@@ -20,6 +20,13 @@ internal sealed record MapLayers(MapFrame Frame, byte[] Altitude, byte[] Regions
             throw new ArgumentException("Dimensions incompatibles pour les courants.");
         if (frame.Climate != null && frame.Climate.Length != count)
             throw new ArgumentException("Dimensions incompatibles pour le climat.");
+        if (frame.Entities is { } entities)
+        {
+            if (entities.Colors.Length != frame.Colors.Length)
+                throw new ArgumentException("Dimensions incompatibles pour les entités.");
+            if (entities.HouseAnchors.Length > entities.Count || Array.Exists(entities.HouseAnchors, i => (uint)i >= count))
+                throw new ArgumentException("Liste des ancres de maison invalide.");
+        }
         if (frame.Network != null && frame.Network.Colors.Length != frame.Colors.Length)
             throw new ArgumentException("Dimensions incompatibles pour le réseau.");
         if (frame.Views is { } views)

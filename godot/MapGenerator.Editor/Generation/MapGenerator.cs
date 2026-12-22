@@ -44,6 +44,8 @@ public sealed record BridgeRequest(int MaximumSpanTiles, int MaximumRiseMeters);
 
 public sealed record SettlementRequest(int Cities, int Villages);
 
+public sealed record EntityView(byte[] Colors, int Count, int[] HouseAnchors, System.Func<int, string?> Inspect);
+
 public sealed record NetworkView(byte[] Colors, int BridgeCount, int CityCount, int VillageCount, IReadOnlyDictionary<int, string> Labels);
 
 public sealed record ConnectionRequest(int Preset, PairRequest[] Pairs);
@@ -77,6 +79,7 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
     public CurrentReading[]? Currents { get; init; }
     public ClimateViews? Views { get; init; }
     public ClimateReading[]? Climate { get; init; }
+    public EntityView? Entities { get; init; }
     public NetworkView? Network { get; init; }
     public string? ConnectionSummary { get; init; }
     public bool[]? Sources { get; init; }

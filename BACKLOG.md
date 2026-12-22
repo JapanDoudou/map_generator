@@ -27,7 +27,7 @@ Le prototype routier utilise une carte fixe avant la génération naturelle. En 
 | [F07 — Bruits, continents et altitude](tickets/F07.md) | Une heightmap reproductible avec le nombre demandé de masses terrestres. | MG-031 à MG-035 et MG-088 |
 | [F08 — Hydrologie](tickets/F08.md) | Des cours d’eau continus avec sources, débit, lacs, direction et rapides. | MG-036 à MG-040 et MG-089 (après MG-038) et MG-090 (après MG-039) et MG-092 (après MG-091) |
 | [F09 — Climat, biomes et connexions](tickets/F09.md) | Un monde naturel avec [biomes configurables](docs/adr/0021-biomes.md) et [connexions par paire](docs/adr/0023-connexions.md) avec [ponts](docs/adr/0024-ponts.md) et [réseau de localités](docs/adr/0025-reseau-naturel.md). | MG-041 à MG-045 et MG-093 à MG-095 (entre MG-041 et MG-042), MG-096 et MG-097 après MG-042 |
-| [F10 — Entités et urbanisme](tickets/F10.md) | Une ville et un village traversables sans chargement, de la route aux bâtiments. | MG-046 à MG-051 |
+| [F10 — Entités et urbanisme](tickets/F10.md) | Des [entités inspectables](docs/adr/0027-entites.md), puis une ville et un village traversables sans chargement, de la route aux bâtiments. | MG-046 à MG-051 |
 | [F11 — Camps, grottes et donjons](tickets/F11.md) | Des lieux d’exploration accessibles avec sous-sol à l’échelle de la surface. | MG-052 à MG-056 |
 | [F12 — Forêts et végétation](tickets/F12.md) | Des arbres individuels destructibles, des bosquets et des hautes herbes compatibles avec les accès. | MG-057 à MG-061 |
 | [F13 — Validation et exports](tickets/F13.md) | Un dossier autonome contenant le monde complet, relisible sans relancer le générateur. | MG-062 à MG-066 |

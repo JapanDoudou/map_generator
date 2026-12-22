@@ -7,7 +7,7 @@ namespace MapGenerator.Core;
 
 internal sealed class StagePreview(Grid grid, StageObserver observer, CancellationToken token)
 {
-    private static readonly string[] Names = ["Relief", "Sources", "Rivières", "Température", "Biomes", "Ponts", "Villes et routes"];
+    private static readonly string[] Names = ["Relief", "Sources", "Rivières", "Température", "Biomes", "Ponts", "Villes et routes", "Entités"];
     internal static string FirstStage => Names[0];
     private readonly int width = Math.Min(1024, grid.Width);
     private readonly int height = Math.Min(1024, grid.Height);
@@ -94,6 +94,13 @@ internal sealed class StagePreview(Grid grid, StageObserver observer, Cancellati
             var area = site.Area;
             Mark(area.X + area.Width / 2, area.Y + area.Height / 2, 6, site.Kind == SettlementKind.City ? 0xff745c : 0x5df4bc);
         }
+        Publish();
+    }
+
+    internal void Entities(EntityStore entities)
+    {
+        timer.Stop();
+        EntityPalette.Draw(entities, (x, y, color) => Mark(x, y, 0, color), token);
         Publish();
     }
 

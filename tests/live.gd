@@ -19,20 +19,20 @@ func _initialize():
     pause.pressed.emit()
     while step.disabled:
         await process_frame
-    assert(bar.value == 14 and history.text.contains("Relief") and preview.visible)
+    assert(bar.value == 12 and history.text.contains("Relief") and preview.visible)
     var first := (view.get("PreviewPixels") as Image).get_data()
     step.pressed.emit()
     while step.disabled:
         await process_frame
     for frame in 4:
         await process_frame
-    assert(bar.value == 28 and history.text.contains("Sources"))
+    assert(bar.value == 25 and history.text.contains("Sources"))
     assert(first != (view.get("PreviewPixels") as Image).get_data())
     for i in 3:
         step.pressed.emit()
         while step.disabled:
             await process_frame
-    assert(bar.value == 71 and history.text.contains("Biomes"))
+    assert(bar.value == 62 and history.text.contains("Biomes"))
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
@@ -40,7 +40,7 @@ func _initialize():
     editor.find_child("Play").pressed.emit()
     while generate.disabled:
         await process_frame
-    assert(bar.value == 100 and history.text.contains("Villes et routes") and not preview.visible)
+    assert(bar.value == 100 and history.text.contains("Villes et routes") and history.text.contains("8/8   Entités") and not preview.visible)
     var valid := (view.get("Pixels") as Image).get_data()
     editor.find_child("Small").button_pressed = true
     generate.pressed.emit()

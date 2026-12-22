@@ -6,8 +6,8 @@ namespace MapGenerator.Core;
 
 internal static class NaturalSites
 {
-    private const int CitySide = 8;
-    private const int VillageSide = 4;
+    internal const int CitySide = 8;
+    internal const int VillageSide = 4;
 
     // One scan per kind and continent. Rank K valid footprints in O(K log K).
     internal static List<Settlement> Place(WorldProfile profile, NaturalTerrain terrain, Layer<int> land, CancellationToken token)

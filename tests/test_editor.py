@@ -31,3 +31,5 @@ class EditorTests(unittest.TestCase):
                             "src/MapGenerator.Cli", "--", "terrain", source, prefix], check=True)
             self.assertEqual(pixels.with_suffix(".populated").read_bytes(),
                              prefix.with_suffix(".network.ppm").read_bytes().split(b"\n", 3)[3])
+            self.assertEqual(pixels.with_suffix(".entities").read_bytes(),
+                             prefix.with_suffix(".entities.ppm").read_bytes().split(b"\n", 3)[3])

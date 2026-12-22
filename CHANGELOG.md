@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-046 — Dans Atlas, la huitième phase et la vue Entités affichent les localités et leurs maisons témoins. Le bouton Voir une maison centre la carte sur chaque ancre. La CLI exporte la couche dans `.entities.ppm`. Recompiler les clients de GenerationPipeline.Run pour son nouveau résultat GenerationResult.
+
 - MG-099 — Atlas affiche sept phases de génération en direct avec historique, pause, pas unique, reprise, annulation et mode batch.
 
 - MG-045 — Atlas place les villes et villages sur les continents générés, relie leurs portes aux routes et raccorde les accès des ponts. La CLI exporte la vue Réseau.

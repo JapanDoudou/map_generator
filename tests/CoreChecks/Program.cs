@@ -1,3 +1,4 @@
+EntityChecks.Run();
 StageChecks.Run();
 BridgeChecks.Run();
 ConnectionChecks.Run();

@@ -42,6 +42,8 @@ Chaque classe expose ses paramètres typés, unités, bornes et valeurs par déf
 
 Une entité possède un identifiant unique, une ancre en coordonnées mondiales, une orientation et une référence à un modèle partagé. Le modèle décrit séparément l’espace réservé au placement, le dessin, le masque de collision 2D et les volumes de collision 3D. L’index spatial permet de retrouver les entités depuis chaque tuile couverte, y compris si plusieurs feuillages se superposent.
 
+[MG-046](tickets/F10.md) ajoute l’index après le réseau. L’ancre locale se mesure depuis le coin supérieur gauche du modèle orienté nord. Les rotations cardinales conservent sa position mondiale. Le prototype montre une maison témoin par ville en attendant les parcelles. Voir [ADR 0027](docs/adr/0027-entites.md).
+
 | Objet témoin | Placement | Collision 2D | Collision 3D |
 |---|---|---|---|
 | Maison de 5 × 4 tuiles | Réserver 20 cases et dégager le seuil extérieur | Murs bloquants, porte accessible | Volumes des murs et ouverture à l’échelle du moteur |

@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+
+namespace MapGenerator.Core;
+
+public sealed record EntityModel
+{
+    public string Key { get; }
+    public int Width { get; }
+    public int Height { get; }
+    public int AnchorX { get; }
+    public int AnchorY { get; }
+
+    public EntityModel(string key, int width, int height, int anchorX, int anchorY)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        if ((uint)anchorX >= width)
+            throw new ArgumentOutOfRangeException(nameof(anchorX));
+        if ((uint)anchorY >= height)
+            throw new ArgumentOutOfRangeException(nameof(anchorY));
+        Key = key;
+        Width = width;
+        Height = height;
+        AnchorX = anchorX;
+        AnchorY = anchorY;
+    }
+}
+
+// X and Y locate the anchor in world tiles. Positive Y points south.
+public sealed record WorldEntity(string Id, EntityModel Model, int X, int Y, Heading Orientation)
+{
+    public TileArea Area
+    {
+        get
+        {
+            int w = Model.Width, h = Model.Height;
+            int left = Model.AnchorX, top = Model.AnchorY;
+            int right = w - 1 - left, bottom = h - 1 - top;
+            checked
+            {
+                return Orientation switch
+                {
+                    Heading.North => new(X - left, Y - top, w, h),
+                    Heading.East => new(X - bottom, Y - left, h, w),
+                    Heading.South => new(X - right, Y - bottom, w, h),
+                    Heading.West => new(X - top, Y - right, h, w),
+                    _ => throw new InvalidOperationException($"Unknown orientation for {Id}.")
+                };
+            }
+        }
+    }
+}
+
+// Single writer. Only occupied world tiles allocate buckets, independent of block boundaries.
+public sealed class EntityStore(Grid grid)
+{
+    private readonly Dictionary<string, WorldEntity> entities = new(StringComparer.Ordinal);
+    private readonly Dictionary<int, List<WorldEntity>> tiles = new();
+
+    public Grid Grid => grid;
+    public IReadOnlyCollection<WorldEntity> Items => entities.Values;
+
+    public IReadOnlyList<WorldEntity> At(int x, int y)
+    {
+        if (tiles.TryGetValue(grid.Index(x, y), out var bucket))
+            return bucket.AsReadOnly();
+        return Array.Empty<WorldEntity>();
+    }
+
+    public void Add(WorldEntity entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        ArgumentException.ThrowIfNullOrWhiteSpace(entity.Id);
+        ArgumentNullException.ThrowIfNull(entity.Model);
+        grid.Index(entity.X, entity.Y);
+        var area = entity.Area;
+        if (!area.Fits(grid))
+            throw new ArgumentOutOfRangeException(nameof(entity), $"Entity {entity.Id} exceeds the grid at {area}.");
+        entities.Add(entity.Id, entity);
+        foreach (int index in Indices(area))
+        {
+            if (!tiles.TryGetValue(index, out var bucket))
+            {
+                bucket = new();
+                tiles.Add(index, bucket);
+            }
+            bucket.Add(entity);
+        }
+    }
+
+    public bool Remove(string id)
+    {
+        if (!entities.Remove(id, out var entity))
+            return false;
+        foreach (int index in Indices(entity.Area))
+        {
+            var bucket = tiles[index];
+            bucket.Remove(entity);
+            if (bucket.Count == 0)
+                tiles.Remove(index);
+        }
+        return true;
+    }
+
+    private IEnumerable<int> Indices(TileArea area)
+    {
+        for (int y = area.Y; y < area.Bottom; y++)
+            for (int x = area.X; x < area.Right; x++)
+                yield return grid.Index(x, y);
+    }
+}

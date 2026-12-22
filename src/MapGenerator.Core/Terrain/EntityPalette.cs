@@ -1,0 +1,55 @@
+using System;
+using System.Threading;
+
+namespace MapGenerator.Core;
+
+public static class EntityPalette
+{
+    public static byte[] Render(EntityStore entities, ReadOnlySpan<byte> natural, CancellationToken token = default)
+    {
+        var grid = entities.Grid;
+        if (natural.Length != checked(3 * grid.Count))
+            throw new ArgumentException("Expected one RGB triplet per tile.", nameof(natural));
+        var colors = new byte[natural.Length];
+        for (int y = 0; y < grid.Height; y++)
+        {
+            token.ThrowIfCancellationRequested();
+            int start = 3 * y * grid.Width;
+            for (int i = start; i < start + 3 * grid.Width; i++)
+                colors[i] = (byte)(natural[i] / 3 + 14);
+        }
+        Draw(entities, (x, y, rgb) =>
+        {
+            int i = 3 * grid.Index(x, y);
+            colors[i] = (byte)(rgb >> 16);
+            colors[i + 1] = (byte)((rgb >> 8) & 255);
+            colors[i + 2] = (byte)(rgb & 255);
+        }, token);
+        return colors;
+    }
+
+    internal static void Draw(EntityStore entities, Action<int, int, int> paint, CancellationToken token)
+    {
+        // Draw reservations before their contents, regardless of insertion order.
+        foreach (var item in entities.Items)
+            if (item.Model != SettlementEntities.House)
+                Fill(item, item.Model.Key == "city" ? 0x42caff : 0x5df4bc);
+        foreach (var item in entities.Items)
+            if (item.Model == SettlementEntities.House)
+            {
+                Fill(item, 0xffcc45);
+                paint(item.X, item.Y, 0xff41a6);
+            }
+
+        void Fill(WorldEntity item, int color)
+        {
+            var area = item.Area;
+            for (int y = area.Y; y < area.Bottom; y++)
+            {
+                token.ThrowIfCancellationRequested();
+                for (int x = area.X; x < area.Right; x++)
+                    paint(x, y, color);
+            }
+        }
+    }
+}

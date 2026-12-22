@@ -16,6 +16,9 @@ public partial class GenerationPanel : HBoxContainer
     private Button generate = null!;
     private Button cancel = null!;
     private Button altitude = null!;
+    private Button focusHouse = null!;
+    private int nextHouse;
+    private Button entities = null!;
     private Button network = null!;
     private Button regions = null!;
     private CancellationTokenSource? cancellation;
@@ -50,6 +53,10 @@ public partial class GenerationPanel : HBoxContainer
         altitude = GetNode<Button>("%Altitude");
         network = GetNode<Button>("%Network");
         network.Toggled += Switch;
+        entities = GetNode<Button>("%Entities");
+        focusHouse = GetNode<Button>("%FocusHouse");
+        focusHouse.Pressed += FocusHouse;
+        entities.Toggled += Switch;
         regions = GetNode<Button>("%Regions");
         display = settings.GetNode<OptionButton>("%ClimateView");
         compare = settings.GetNode<Button>("%PreviousClimate");
@@ -216,7 +223,7 @@ public partial class GenerationPanel : HBoxContainer
             return;
         }
         phase.Text = "Aperçu interrompu";
-        GetNode<Control>("%NetworkKey").Visible = layers != null && network.ButtonPressed;
+        GetNode<Control>("%NetworkKey").Visible = layers != null && (network.ButtonPressed || entities.ButtonPressed);
         Inspect(layers == null ? "Aucune carte validée" : "Survolez la carte pour explorer le terrain");
     }
 
@@ -224,6 +231,7 @@ public partial class GenerationPanel : HBoxContainer
 
     private void Busy(bool busy)
     {
+        focusHouse.Disabled = busy;
         live.Disabled = busy;
         generate.Disabled = busy;
         generate.Visible = !busy;
@@ -268,9 +276,11 @@ public partial class GenerationPanel : HBoxContainer
             // Share the new terrain arrays. Keep only the previous climate for comparison.
             previous = next.Frame with { Request = old.Request, Views = old.Views, Climate = old.Climate };
         }
+        nextHouse = 0;
         layers = next;
         network.Disabled = next.Frame.Network == null;
-        if (network.Disabled && network.ButtonPressed)
+        entities.Disabled = next.Frame.Entities == null;
+        if ((network.Disabled && network.ButtonPressed) || (entities.Disabled && entities.ButtonPressed))
             GetNode<Button>("%Relief").ButtonPressed = true;
         settings.GetNode<Label>("%ConnectionSummary").Text = next.Frame.ConnectionSummary ?? string.Empty;
         compare.SetPressedNoSignal(false);
@@ -293,6 +303,7 @@ public partial class GenerationPanel : HBoxContainer
             return;
         }
         GetNode<Control>("%NetworkKey").Visible = false;
+        focusHouse.Visible = false;
         altitude.ButtonGroup.GetPressedButton()?.SetPressedNoSignal(false);
         compare.Disabled = previous == null;
         Compare(compare.ButtonPressed);
@@ -342,13 +353,28 @@ public partial class GenerationPanel : HBoxContainer
             colors = layers.Altitude;
         if (regions.ButtonPressed)
             colors = layers.Regions;
-        GetNode<Control>("%NetworkKey").Visible = network.ButtonPressed;
+        GetNode<Control>("%NetworkKey").Visible = network.ButtonPressed || entities.ButtonPressed;
+        focusHouse.Visible = entities.ButtonPressed && layers.Frame.Entities is { HouseAnchors.Length: > 0 };
+        if (entities.ButtonPressed && layers.Frame.Entities is { } objects)
+        {
+            GetNode<Label>("%NetworkLegend").Text = $"{objects.Count} entités  ·  Bleu · Villes     Menthe · Villages\nOr · Maisons témoins     Rose · Ancre de maison\nZoomez à la molette et survolez une emprise";
+            view.ShowMap(layers.Frame, objects.Colors, objects);
+            return;
+        }
         if (network.ButtonPressed && layers.Frame.Network is { } overlay)
         {
             colors = overlay.Colors;
             GetNode<Label>("%NetworkLegend").Text = NetworkLegend(overlay);
         }
         view.ShowMap(layers.Frame, colors);
+    }
+
+    private void FocusHouse()
+    {
+        if (pending != null || layers?.Frame.Entities?.HouseAnchors is not { Length: > 0 } anchors)
+            return;
+        view.FocusTile(anchors[nextHouse]);
+        nextHouse = (nextHouse + 1) % anchors.Length;
     }
 
     private static string NetworkLegend(NetworkView overlay)
@@ -383,6 +409,8 @@ public partial class GenerationPanel : HBoxContainer
         altitude.Toggled -= Switch;
         regions.Toggled -= Switch;
         network.Toggled -= Switch;
+        entities.Toggled -= Switch;
+        focusHouse.Pressed -= FocusHouse;
         GetNode<Button>("%Relief").Toggled -= Switch;
         if (pending == null)
             return;

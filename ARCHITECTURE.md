@@ -1,6 +1,6 @@
 # Naviguer dans le générateur
 
-État après [MG-099](tickets/F03.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
+État après [MG-046](tickets/F10.md). Le [plan](PLAN.md) décrit le monde cible. Les [ADR](docs/adr/) expliquent les décisions et les [tickets](BACKLOG.md) indiquent les livrables vérifiés.
 
 ## Points d’entrée actuels
 
@@ -11,7 +11,7 @@
 
 ## Brancher le suivi de génération
 
-[GenerationPipeline.Run](src/MapGenerator.Core/Execution/GenerationPipeline.cs) orchestre les phases de NaturalTerrain puis NaturalNetwork. Sans observateur, la CLI et Atlas exécutent le même mode batch. En direct, [StagePreview](src/MapGenerator.Core/Execution/StagePreview.cs) compose une image RVB cumulative. Les durées excluent dessin, attente et préparation des couches finales. Un observateur .NET reçoit les métadonnées et un ReadOnlySpan valable pendant le rappel. Utiliser ToArray uniquement pour archiver une image.
+[GenerationPipeline.Run](src/MapGenerator.Core/Execution/GenerationPipeline.cs) orchestre les phases de NaturalTerrain, NaturalNetwork puis [SettlementEntities](src/MapGenerator.Core/Placement/SettlementEntities.cs). Le résultat GenerationResult expose Terrain, Network et Entities. La déconstruction en deux variables reste possible. Recompiler les clients et remplacer les déclarations explicites de tuple par GenerationResult. Sans observateur, la CLI et Atlas exécutent le même mode batch. En direct, [StagePreview](src/MapGenerator.Core/Execution/StagePreview.cs) compose une image RVB cumulative. Les durées excluent dessin, attente et préparation des couches finales. Un observateur .NET reçoit les métadonnées et un ReadOnlySpan valable pendant le rappel. Utiliser ToArray uniquement pour archiver une image.
 
 Dans Main.tscn, Bootstrap fournit déjà un ILiveMapGenerator. Pour réutiliser Generation.tscn, renseigner Generator avant _Ready. Un générateur limité à IMapGenerator fonctionne en batch avec le panneau masqué. [LiveSession](godot/MapGenerator.Editor/Generation/LiveSession.cs) copie les pixels dans un tampon réutilisé et attend sur un sémaphore annulable. GenerationPanel lit une seule image dans _Process. MapView actualise la texture Preview sur le thread principal. L’image complète est transférée à chaque phase, même si seuls les ponts ou les routes sont ajoutés au tampon. Les deux tampons .NET occupent ensemble au plus 6 Mio, hors ressources Godot, copies de transfert et couches du monde. Voir [ADR 0026](docs/adr/0026-apercu.md).
 
@@ -28,6 +28,7 @@ Dans Main.tscn, Bootstrap fournit déjà un ILiveMapGenerator. Pour réutiliser 
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
 | Accès côtiers, ponts et vue Réseau | [Ponts](src/MapGenerator.Core/Roads/BridgePlanner.cs), [Palette](src/MapGenerator.Core/Terrain/NetworkPalette.cs) | [Traversées](tests/CoreChecks/Roads/BridgeChecks.cs), [Atlas](tests/bridges.gd) |
 | Localités et réseau du terrain naturel | [Placement](src/MapGenerator.Core/Placement/NaturalSites.cs), [Réseau](src/MapGenerator.Core/Roads/Network/NaturalNetwork.cs) | [Rejeu et accès](tests/CoreChecks/Placement/NaturalNetworkChecks.cs), [Atlas](tests/settlements.gd) |
+| Entités, ancres et emprises mondiales | [Index](src/MapGenerator.Core/World/EntityStore.cs), [Palette](src/MapGenerator.Core/Terrain/EntityPalette.cs), [ADR 0027](docs/adr/0027-entites.md) | [Core](tests/CoreChecks/World/EntityChecks.cs), [Godot](tests/entities.gd) |
 | Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |
 | Coûts, accès, franchissements et largeur | [Routing](src/MapGenerator.Core/Roads/Routing/), [Geometry](src/MapGenerator.Core/Roads/Geometry/) | [Tracés](tests/CoreChecks/Roads/RouteChecks.cs) |
 | Paires, sélection, repli et usure | [Network](src/MapGenerator.Core/Roads/Network/), [RoadWear](src/MapGenerator.Core/Roads/RoadWear.cs) | [Réseau](tests/CoreChecks/Roads/NetworkChecks.cs) |
@@ -38,6 +39,8 @@ Pour un nouveau contrôle Core, ajouter sa classe au domaine et appeler son poin
 ## Écarts du prototype par rapport au monde cible
 
 Le [réseau naturel](docs/adr/0025-reseau-naturel.md) réserve des villes de 8 × 8 et des villages de 4 × 4 tuiles. Il réutilise les portes, la recherche de chemins et la sélection du réseau. Les routes ont une tuile de large et ne traversent pas les cours d’eau. Les appels à la recherche de paires utilisent un seul thread pour borner les recherches simultanées. La commande `terrain` et Atlas calculent les mêmes données, avec une couche graphique distincte de l’occupation réelle.
+
+MG-046 indexe les réservations et une maison témoin par ville. Les modèles partagés utilisent des rectangles. Les masques de collision et les volumes restent à définir. Le worker transfère à Atlas une couche RVB8 supplémentaire de 3 Mio en 1024² ou 12 Mio en 2048² lorsque des localités existent. Le rappel de survol consulte l’index en lecture seule après publication.
 
 La carte fixe sert à reproduire les régressions routières. Ces choix restent locaux à [Samples](src/MapGenerator.Core/Samples/).
 

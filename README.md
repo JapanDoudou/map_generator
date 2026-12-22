@@ -10,7 +10,7 @@ Atlas démarre en fenêtre **QHD (2560 × 1440)**. Pour changer la résolution d
 
 ### Suivre la génération
 
-Le panneau **Direct** en haut à droite est actif dès le lancement. Il montre le relief, les sources et les lacs, les rivières, la température, les biomes, les ponts puis les villes et routes. Chaque ligne indique le temps de calcul de la phase. La barre mesure la proportion de phases terminées. Les phases ont des durées différentes.
+Le panneau **Direct** en haut à droite est actif dès le lancement. Il montre le relief, les sources et les lacs, les rivières, la température, les biomes, les ponts, les villes et routes, puis les entités. Chaque ligne indique le temps de calcul de la phase. La barre mesure la proportion de phases terminées. Les phases ont des durées différentes.
 
 - **Pause** termine la phase en cours et conserve son image. **Pas** avance d’une phase. Après la dernière, un pas valide l’affichage final. **Lecture** reprend l’enchaînement automatique.
 - **Annuler la génération** en bas à droite interrompt aussi une pause. La dernière carte validée redevient visible et inspectable.
@@ -27,6 +27,16 @@ Une fois la génération initiale terminée, **Réseau** affiche 6 villes, 3 vil
 Pour reproduire le [réseau de démonstration](profiles/network-1024.json), choisir **Interconnectés** à partir de ces réglages et générer. La graine 77 donne 6 villes, 3 villages et 3 ponts en 1024². La CLI produit le même aperçu dans `atlas.network.ppm` avec `dotnet run --project src/MapGenerator.Cli -- terrain profiles/network-1024.json atlas`.
 
 ![Éditeur Atlas, graine 77](docs/atlas-godot.png)
+
+#### Inspecter une maison
+
+En haut à gauche, choisir **Entités** puis **Voir une maison**. Chaque clic centre la carte sur la maison suivante à 1 200 %. Pour retrouver la vue d’ensemble, cliquer sur le pourcentage en bas à droite. Si la couche est grisée, activer **Villes et routes** et régénérer.
+
+La graine 77 affiche 15 entités. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`. Les rues et les parcelles viendront avec MG-048 et MG-049.
+
+La CLI écrit la couche dans `atlas.entities.ppm` avec la commande ci-dessus. Chaque pixel représente une tuile. L’image sert au diagnostic, sans sérialiser l’index.
+
+![Vue Entités centrée sur la première maison](docs/atlas-entites.png)
 
 Le relief initial reprend le [profil 1 024](profiles/terrain-1024.json). Choisir le format, la graine, le nombre de continents et la force du relief. **Hasard** tire une autre graine. **Régénérer la carte** applique les réglages. Une annulation ou un profil impossible conserve la dernière carte valide.
 

@@ -5,6 +5,19 @@ using MapGenerator.Editor.Generation;
 using MapGenerator.Editor.Adapters.Core;
 
 var request = new MapRequest(1024, 77, 3, 75000, 12, 0.22, 1, -2400, 4200);
+var invalid = new MapFrame(request with { Side = 2 }, new byte[12], new short[4], new int[4])
+{
+    Entities = new(new byte[12], 1, [4], _ => null)
+};
+try
+{
+    MapLayers.Create(invalid, new uint[4], CancellationToken.None);
+    throw new InvalidOperationException("MG-046 invalid anchor");
+}
+catch (ArgumentException error) when (error.Message.Contains("ancre", StringComparison.Ordinal))
+{
+    // Reject a focus target outside the displayed grid.
+}
 var map = Generate(new TerrainGenerator());
 var alternate = Generate(new Alternate());
 if (map.Colors.Length != 3 * 1024 * 1024 || map.Heights.Length != 1024 * 1024 || map.Regions.Length != 1024 * 1024)
@@ -167,6 +180,18 @@ if (populated.Network is not { CityCount: 6, VillageCount: 3 } populatedView ||
     !populated.Colors.AsSpan().SequenceEqual(coastal.Colors) ||
     populatedView.Colors.AsSpan().SequenceEqual(coastal.Network.Colors))
     throw new InvalidOperationException("MG-045 settlement overlay");
+if (populated.Entities is not { Count: 15, HouseAnchors.Length: 6 } entities || coastal.Entities != null || alternate.Entities != null)
+    throw new InvalidOperationException("MG-046 entity overlay");
+try
+{
+    MapLayers.Create(map with { Entities = entities }, new uint[4], CancellationToken.None);
+    throw new InvalidOperationException("MG-046 invalid RGB length");
+}
+catch (ArgumentException error) when (error.Message.Contains("entités", StringComparison.Ordinal))
+{
+    // Reject a preview from a different grid.
+}
+File.WriteAllBytes(args[0] + ".entities", entities.Colors);
 File.WriteAllBytes(args[0] + ".populated", populatedView.Colors);
 File.WriteAllBytes(args[0], map.Colors);
 

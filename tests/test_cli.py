@@ -29,6 +29,9 @@ class CliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("cities=6 villages=3", result.stdout)
             self.assertIn(bytes.fromhex("ff745c"), prefix.with_suffix(".network.ppm").read_bytes())
+            entities = prefix.with_suffix(".entities.ppm").read_bytes()
+            self.assertEqual(entities.count(bytes.fromhex("ffcc45")), 6 * 19)
+            self.assertEqual(entities.count(bytes.fromhex("ff41a6")), 6)
             for count in [-1, 13]:
                 data["citiesPerContinent"] = count
                 source.write_text(json.dumps(data))

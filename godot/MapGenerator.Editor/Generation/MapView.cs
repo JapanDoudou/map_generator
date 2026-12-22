@@ -7,6 +7,8 @@ public partial class MapView : TextureRect
 {
     [Export] public Image Pixels { get; set; } = null!;
     [Export] public Image PreviewPixels { get; set; } = null!;
+    private const float MaximumZoom = 12;
+    private EntityView? entities;
     private MapFrame? map;
     private TextureRect preview = null!;
 
@@ -28,10 +30,11 @@ public partial class MapView : TextureRect
     public event Action<string>? Inspected;
     public event Action<float>? ZoomChanged;
 
-    public void ShowMap(MapFrame frame, byte[] colors)
+    public void ShowMap(MapFrame frame, byte[] colors, EntityView? entityView = null)
     {
         if (map == null || !map.Request.SameTerrain(frame.Request))
             ResetView();
+        entities = entityView;
         map = frame;
         int side = frame.Request.Side;
         Pixels.SetData(side, side, false, Image.Format.Rgb8, colors);
@@ -65,7 +68,21 @@ public partial class MapView : TextureRect
         if (tile.X < 0 || tile.Y < 0 || tile.X >= map.Request.Side || tile.Y >= map.Request.Side)
             return;
         int index = (int)tile.Y * map.Request.Side + (int)tile.X;
-        Inspected?.Invoke(map.Inspect(index));
+        Inspected?.Invoke(entities?.Inspect(index) ?? map.Inspect(index));
+    }
+
+    internal void FocusTile(int index)
+    {
+        if (map == null || preview.Visible)
+            return;
+        int length = map.Request.Side;
+        float side = Math.Min(Size.X, Size.Y);
+        var center = new Vector2(index % length + 0.5f, index / length + 0.5f);
+        var point = (Size - Vector2.One * side) / 2 + center * side / length;
+        Scale = Vector2.One * MaximumZoom;
+        Pan(Size / 2 - point * Scale);
+        ZoomChanged?.Invoke(Scale.X);
+        InspectAt(point);
     }
 
     public void ZoomIn() => Zoom((Size / 2 - Position) / Scale, 1.25f);
@@ -80,7 +97,7 @@ public partial class MapView : TextureRect
     private void Zoom(Vector2 focus, float factor)
     {
         var before = Scale;
-        Scale = Vector2.One * Math.Clamp(Scale.X * factor, 1, 12);
+        Scale = Vector2.One * Math.Clamp(Scale.X * factor, 1, MaximumZoom);
         Pan(Position + focus * (before - Scale));
         ZoomChanged?.Invoke(Scale.X);
     }

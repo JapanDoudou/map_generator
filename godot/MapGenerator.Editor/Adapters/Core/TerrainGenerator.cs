@@ -76,7 +76,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                 CitiesPerContinent = settlements.Cities,
                 Villages = new(settlements.Villages, settlements.Villages)
             };
-        var (terrain, network) = GenerationPipeline.Run(profile, observer, token: token);
+        var (terrain, network, entities) = GenerationPipeline.Run(profile, observer, token: token);
         var map = terrain.Relief;
         var downstream = new int[profile.Grid.Count];
         var discharge = new long[profile.Grid.Count];
@@ -119,6 +119,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         var views = TerrainPalette.RenderClimate(terrain, token);
         return new(request, colors, heights, regions)
         {
+            Entities = RenderEntities(entities, colors, token),
             Network = RenderNetwork(terrain, network, colors, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
@@ -129,6 +130,34 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             Currents = currents,
             ChannelWidths = widths
         };
+    }
+
+    private static EntityView? RenderEntities(EntityStore store, byte[] colors, CancellationToken token)
+    {
+        if (store.Items.Count == 0)
+            return null;
+        // The worker transfers the completed store. No further writes after publication.
+        var anchors = store.Items.Where(item => item.Model.Key == "house")
+            .OrderBy(item => item.Id.Length).ThenBy(item => item.Id, System.StringComparer.Ordinal)
+            .Select(item => item.Y * store.Grid.Width + item.X).ToArray();
+        return new(EntityPalette.Render(store, colors, token), store.Items.Count, anchors, Inspect);
+
+        string? Inspect(int index)
+        {
+            var items = store.At(index % store.Grid.Width, index / store.Grid.Width);
+            if (items.Count == 0)
+                return null;
+            return string.Join("\n", items.Select(item =>
+            {
+                string kind = item.Model.Key switch
+                {
+                    "city" => "Ville",
+                    "village" => "Village",
+                    _ => "Maison témoin"
+                };
+                return $"{kind} · {item.Id} · {item.Area.Width} × {item.Area.Height} · Ancre ({item.X}, {item.Y})";
+            }));
+        }
     }
 
     private static NetworkView RenderNetwork(NaturalTerrain terrain, NaturalNetwork network, byte[] colors, CancellationToken token)
