@@ -357,7 +357,9 @@ public partial class GenerationPanel : HBoxContainer
         focusHouse.Visible = entities.ButtonPressed && layers.Frame.Entities is { HouseAnchors.Length: > 0 };
         if (entities.ButtonPressed && layers.Frame.Entities is { } objects)
         {
-            GetNode<Label>("%NetworkLegend").Text = $"{objects.Count} entités  ·  Bleu · Villes     Menthe · Villages\nOr · Maisons témoins     Rose · Ancre de maison\nZoomez à la molette et survolez une emprise";
+            GetNode<Label>("%NetworkLegend").Text = $"{objects.Count} entités  ·  Bleu · Villes     Menthe · Villages\nOr · Maisons     Rose · Ancre de maison\nZoomez à la molette et survolez une emprise";
+            if (layers.Frame.Request.Settlements?.CityJson != null)
+                GetNode<Label>("%NetworkLegend").Text += "\nIvoire · Rues     Sable · Place     Corail · Portes";
             view.ShowMap(layers.Frame, objects.Colors, objects);
             return;
         }

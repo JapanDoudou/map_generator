@@ -8,6 +8,20 @@ Importer [project.godot](godot/MapGenerator.Editor/project.godot) dans Godot 4.8
 
 Atlas démarre en fenêtre **QHD (2560 × 1440)**. Pour changer la résolution dans Godot, ouvrir **Projet → Paramètres du projet → Affichage → Fenêtre → Taille**, modifier **Viewport Width** et **Viewport Height**, puis relancer avec **F5**. Les dimensions de la carte se règlent séparément dans Atlas.
 
+### Créer et réutiliser une ville
+
+1. Dans Atlas, ouvrir **Ville →**. Le profil **Standard** propose une ville de 64 × 64 tuiles, une place de 8 × 8 et 65 % de parcelles bâties. **Paramètres avancés** règle les rues secondaires et l’influence de la pente.
+2. Choisir la graine, le terrain et les portes de simulation. Cliquer sur **Générer la ville**. Zoomer à la molette, déplacer la carte par glissement et revenir à la vue initiale avec **Recentrer la carte**.
+3. Saisir un nom puis cliquer sur **Enregistrer le profil**. Le fichier JSON est conservé dans `user://cities/`. Enregistrer sous le même nom remplace le profil personnel. Pour le retrouver, le sélectionner puis cliquer sur **Charger le profil**.
+4. Cliquer sur **Retour au monde**. Sous **Villes et routes**, choisir le profil. Pour reproduire la démonstration en 1024², garder la graine 77 et choisir **Standard**. Dans les paramètres avancés de l’eau, régler **Bassin minimal par source** à **2 048** pour espacer les cours d’eau et libérer des emprises sèches.
+5. Cliquer sur **Régénérer la carte**, puis **Entités → Voir une maison**. Les portes corail relient les routes aux rues ivoire. Le monde fournit le relief et les portes réels et dérive une variante par ville. **Historique · 8 × 8** conserve la carte initiale.
+
+![Simulation d’une ville de 48 tuiles](docs/atlas-ville.png)
+
+![La ville raccordée dans le monde](docs/atlas-ville-monde.png)
+
+Pour la CLI, intégrer le contenu du [profil de ville](profiles/cities/standard.json) sous la clé `city` du profil du monde. Le [monde de démonstration](profiles/urban-1024.json) est prêt à générer avec `dotnet run --project src/MapGenerator.Cli -- terrain profiles/urban-1024.json atlas`. Ouvrir `atlas.entities.ppm` pour voir les rues et les bâtiments.
+
 ### Suivre la génération
 
 Le panneau **Direct** en haut à droite est actif dès le lancement. Il montre le relief, les sources et les lacs, les rivières, la température, les biomes, les ponts, les villes et routes, puis les entités. Chaque ligne indique le temps de calcul de la phase. La barre mesure la proportion de phases terminées. Les phases ont des durées différentes.

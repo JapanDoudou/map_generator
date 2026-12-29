@@ -10,7 +10,8 @@ public partial class Bootstrap
     {
         var world = GetNode<GenerationPanel>("Generation");
         var city = GetNode<CityPanel>("City");
-        city.Configure(new CityAdapter());
+        var settings = world.GetNode<MapSettings>("%Settings");
+        city.Configure(new CityAdapter(), settings.SetProfiles);
         world.GetNode<Button>("%OpenCity").Pressed += () =>
         {
             world.Hide();

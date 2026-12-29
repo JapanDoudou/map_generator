@@ -42,7 +42,7 @@ public readonly record struct PairRequest(int First, int Second, int Rule);
 
 public sealed record BridgeRequest(int MaximumSpanTiles, int MaximumRiseMeters);
 
-public sealed record SettlementRequest(int Cities, int Villages);
+public sealed record SettlementRequest(int Cities, int Villages, string? CityJson = null);
 
 public sealed record EntityView(byte[] Colors, int Count, int[] HouseAnchors, System.Func<int, string?> Inspect);
 

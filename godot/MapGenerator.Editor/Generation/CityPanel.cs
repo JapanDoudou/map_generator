@@ -13,6 +13,7 @@ namespace MapGenerator.Editor.Generation;
 public partial class CityPanel : HBoxContainer
 {
     private ICityGenerator generator = null!;
+    private Action<IReadOnlyDictionary<string, string>> publish = null!;
     private readonly Dictionary<string, string> profiles = new(StringComparer.OrdinalIgnoreCase);
     private string directory = null!;
     private readonly CancellationTokenSource lifetime = new();
@@ -24,9 +25,10 @@ public partial class CityPanel : HBoxContainer
     private Task<CityFrame>? pending;
     private int side;
 
-    internal void Configure(ICityGenerator adapter)
+    internal void Configure(ICityGenerator adapter, Action<IReadOnlyDictionary<string, string>> publishProfiles)
     {
         generator = adapter;
+        publish = publishProfiles;
         directory = ProjectSettings.GlobalizePath("user://cities");
         list = GetNode<OptionButton>("%CityProfiles");
         generate = GetNode<Button>("%CreateCity");
@@ -74,6 +76,7 @@ public partial class CityPanel : HBoxContainer
             if (name.Equals(selected, StringComparison.OrdinalIgnoreCase))
                 list.Select(list.ItemCount - 1);
         }
+        publish(profiles);
     }
 
     internal void Open()

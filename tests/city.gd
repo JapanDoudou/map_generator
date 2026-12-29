@@ -55,5 +55,29 @@ func _initialize():
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
     city.find_child("BackWorld").pressed.emit()
     assert(world.visible and not city.visible)
+    var profiles := world.find_child("WorldCityProfile") as OptionButton
+    if not profiles:
+        push_error("MG-102 missing profile selector")
+        quit(1)
+        return
+    var index := -1
+    for i in profiles.item_count:
+        if profiles.get_item_text(i) == key:
+            index = i
+    assert(index > 0)
+    profiles.select(index)
+    world.find_child("Live").button_pressed = false
+    world.find_child("Basin").value = 2048
+    world.find_child("Generate").pressed.emit()
+    while world.find_child("Generate").disabled:
+        await process_frame
+    world.find_child("Entities").button_pressed = true
+    world.find_child("FocusHouse").pressed.emit()
+    print(world.find_child("Status").text, " · ", world.find_child("Inspect").text)
+    assert(world.find_child("Inspect").text.contains("house-1-"))
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE") + ".world.png")
+    print("MG-102 OK")
     print("MG-100 OK")
     quit()

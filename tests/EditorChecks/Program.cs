@@ -5,6 +5,12 @@ using MapGenerator.Editor.Generation;
 using MapGenerator.Editor.Adapters.Core;
 
 var request = new MapRequest(1024, 77, 3, 75000, 12, 0.22, 1, -2400, 4200);
+var urban = new TerrainGenerator().Generate(request with
+{
+    Settlements = new(2, 1, """{"version":1,"side":32}""")
+}, CancellationToken.None);
+if (urban.Entities is not { HouseAnchors.Length: > 6 })
+    throw new InvalidOperationException("MG-102 city profile");
 var invalid = new MapFrame(request with { Side = 2 }, new byte[12], new short[4], new int[4])
 {
     Entities = new(new byte[12], 1, [4], _ => null)

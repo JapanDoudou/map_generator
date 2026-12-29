@@ -74,6 +74,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             profile = profile with
             {
                 CitiesPerContinent = settlements.Cities,
+                City = settlements.CityJson == null ? null : CityProfile.Read(settlements.CityJson),
                 Villages = new(settlements.Villages, settlements.Villages)
             };
         var (terrain, network, entities) = GenerationPipeline.Run(profile, observer, token: token);
@@ -153,7 +154,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                 {
                     "city" => "Ville",
                     "village" => "Village",
-                    _ => "Maison témoin"
+                    _ => "Maison"
                 };
                 return $"{kind} · {item.Id} · {item.Area.Width} × {item.Area.Height} · Ancre ({item.X}, {item.Y})";
             }));

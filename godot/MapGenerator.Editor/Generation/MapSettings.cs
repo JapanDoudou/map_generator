@@ -113,6 +113,28 @@ public partial class MapSettings : VBoxContainer
 
     private void AdjustArea() => area.Value = Math.Round(areaRatio * Side * Side / continents.Value);
 
+    internal void SetProfiles(IReadOnlyDictionary<string, string> profiles)
+    {
+        var list = GetNode<OptionButton>("%WorldCityProfile");
+        string selected = list.Text;
+        while (list.ItemCount > 1)
+            list.RemoveItem(list.ItemCount - 1);
+        list.Select(0);
+        foreach (var (name, json) in profiles)
+        {
+            list.AddItem(name);
+            list.SetItemMetadata(list.ItemCount - 1, json);
+            if (name == selected)
+                list.Select(list.ItemCount - 1);
+        }
+    }
+
+    private string? SelectedProfile()
+    {
+        var list = GetNode<OptionButton>("%WorldCityProfile");
+        return list.Selected > 0 ? list.GetSelectedMetadata().AsString() : null;
+    }
+
     public MapRequest Read()
     {
         if (!ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number))
@@ -130,7 +152,7 @@ public partial class MapSettings : VBoxContainer
                 (int)GetNode<SpinBox>("%BiomeRegions").Value, (int)GetNode<SpinBox>("%BiomeSmoothing").Value), ReadConnections(),
             new((int)GetNode<SpinBox>("%BridgeSpan").Value, (int)GetNode<SpinBox>("%BridgeRise").Value),
             GetNode<Button>("%Settlements").ButtonPressed
-                ? new((int)GetNode<SpinBox>("%Cities").Value, (int)GetNode<SpinBox>("%Villages").Value)
+                ? new((int)GetNode<SpinBox>("%Cities").Value, (int)GetNode<SpinBox>("%Villages").Value, SelectedProfile())
                 : null);
     }
 

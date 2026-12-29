@@ -449,6 +449,17 @@ tooltip_text = "Activer la génération des localités et de leurs routes. Consu
 theme_type_variation = &"Caption"
 text = "Par continent · Vue Réseau"
 
+[node name="ProfileTitle" type="Label" parent="SettlementOptions"]
+text = "Profil de ville"
+
+[node name="WorldCityProfile" type="OptionButton" parent="SettlementOptions"]
+unique_name_in_owner = true
+item_count = 1
+selected = 0
+tooltip_text = "Les grandes villes demandent du terrain sec. Pour le monde initial avec le profil Standard, régler le bassin minimal à 2 048 tuiles."
+popup/item_0/text = "Historique · 8 × 8"
+popup/item_0/id = 0
+
 [node name="CityRow" type="HBoxContainer" parent="SettlementOptions"]
 
 [node name="Label" type="Label" parent="SettlementOptions/CityRow"]

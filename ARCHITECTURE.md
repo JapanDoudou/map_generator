@@ -29,6 +29,7 @@ Dans Main.tscn, Bootstrap fournit déjà un ILiveMapGenerator. Pour réutiliser 
 | Accès côtiers, ponts et vue Réseau | [Ponts](src/MapGenerator.Core/Roads/BridgePlanner.cs), [Palette](src/MapGenerator.Core/Terrain/NetworkPalette.cs) | [Traversées](tests/CoreChecks/Roads/BridgeChecks.cs), [Atlas](tests/bridges.gd) |
 | Localités et réseau du terrain naturel | [Placement](src/MapGenerator.Core/Placement/NaturalSites.cs), [Réseau](src/MapGenerator.Core/Roads/Network/NaturalNetwork.cs) | [Rejeu et accès](tests/CoreChecks/Placement/NaturalNetworkChecks.cs), [Atlas](tests/settlements.gd) |
 | Entités, ancres et emprises mondiales | [Index](src/MapGenerator.Core/World/EntityStore.cs), [Palette](src/MapGenerator.Core/Terrain/EntityPalette.cs), [ADR 0027](docs/adr/0027-entites.md) | [Core](tests/CoreChecks/World/EntityChecks.cs), [Godot](tests/entities.gd) |
+| Villes et profils | [Urbanism](src/MapGenerator.Core/Urbanism/), [scène Ville](godot/MapGenerator.Editor/Generation/City.tscn), [ADR 0028](docs/adr/0028-villes.md) | [Core](tests/CoreChecks/Urbanism/), [Godot](tests/city.gd) |
 | Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |
 | Coûts, accès, franchissements et largeur | [Routing](src/MapGenerator.Core/Roads/Routing/), [Geometry](src/MapGenerator.Core/Roads/Geometry/) | [Tracés](tests/CoreChecks/Roads/RouteChecks.cs) |
 | Paires, sélection, repli et usure | [Network](src/MapGenerator.Core/Roads/Network/), [RoadWear](src/MapGenerator.Core/Roads/RoadWear.cs) | [Réseau](tests/CoreChecks/Roads/NetworkChecks.cs) |
@@ -38,9 +39,11 @@ Pour un nouveau contrôle Core, ajouter sa classe au domaine et appeler son poin
 
 ## Écarts du prototype par rapport au monde cible
 
-Le [réseau naturel](docs/adr/0025-reseau-naturel.md) réserve des villes de 8 × 8 et des villages de 4 × 4 tuiles. Il réutilise les portes, la recherche de chemins et la sélection du réseau. Les routes ont une tuile de large et ne traversent pas les cours d’eau. Les appels à la recherche de paires utilisent un seul thread pour borner les recherches simultanées. La commande `terrain` et Atlas calculent les mêmes données, avec une couche graphique distincte de l’occupation réelle.
+Le [réseau naturel](docs/adr/0025-reseau-naturel.md) réserve par défaut des villes de 8 × 8 et des villages de 4 × 4 tuiles. Il réutilise les portes, la recherche de chemins et la sélection du réseau. Les routes ont une tuile de large et ne traversent pas les cours d’eau. Les appels à la recherche de paires utilisent un seul thread pour borner les recherches simultanées. La commande `terrain` et Atlas calculent les mêmes données, avec une couche graphique distincte de l’occupation réelle.
 
-MG-046 indexe les réservations et une maison témoin par ville. Les modèles partagés utilisent des rectangles. Les masques de collision et les volumes restent à définir. Le worker transfère à Atlas une couche RVB8 supplémentaire de 3 Mio en 1024² ou 12 Mio en 2048² lorsque des localités existent. Le rappel de survol consulte l’index en lecture seule après publication.
+Avec un profil de ville, NaturalSites réserve la taille demandée. NaturalNetwork arrête les voies aux portes et appelle CityGenerator sur le relief réel. CityPreview appelle le même calcul sur du bruit de Perlin ou un sol plat. Les rues cardinales relient les portes et une place centrale. Les îlots sont les composantes restantes. Le premier modèle de parcelle épouse un bâtiment de 5 × 4 avec seuil sur rue. Les emprises restent carrées et sèches. Les villages conservent leur réservation historique.
+
+MG-046 indexe les réservations et une maison témoin par ville dans le profil historique. Les modèles partagés utilisent des rectangles. Les masques de collision et les volumes restent à définir. Le worker transfère à Atlas une couche RVB8 supplémentaire de 3 Mio en 1024² ou 12 Mio en 2048² lorsque des localités existent. Le rappel de survol consulte l’index en lecture seule après publication.
 
 La carte fixe sert à reproduire les régressions routières. Ces choix restent locaux à [Samples](src/MapGenerator.Core/Samples/).
 
