@@ -18,6 +18,8 @@ Le générateur décide en deux temps pour les villes. Il choisit d’abord un t
 
 Exemple de décision locale — une cellule de Voronoï couvre une baie et une plaine. Son centre tombe en mer. On conserve la région pour la diversité spatiale. On cherche sur la plaine une emprise entière avec une sortie praticable. Si elle manque, on essaie une autre région. Un biome peut contenir plusieurs villes ou aucune.
 
+La [génération urbaine partagée](docs/adr/0028-villes.md) applique un profil unique à toutes les villes du monde. Le profil `city` v1 contient le côté en tuiles (32 à 256), le côté de la place (4 à 24 avec six tuiles de marge de chaque côté), la densité de rues secondaires, le pourcentage de parcelles bâties et l’influence de la pente (0 à 100). La simulation fournit ses propres portes, relief et graine. Sans profil urbain, les mondes v1 gardent leur réservation 8 × 8 et la maison témoin.
+
 ## 2. Contrat du monde et configuration
 
 - Un pixel logique représente une tuile de jeu ou une unité du moteur. Le profil d’import fixe le nombre d’unités moteur par tuile. Une conversion physique distincte en mètres par tuile sert aux calculs de pente. Origine en haut à gauche, x vers la droite, y vers le bas. Altitude en mètres sur un axe distinct. Dimensions entières indépendantes de la résolution d’affichage.
@@ -42,7 +44,7 @@ Chaque classe expose ses paramètres typés, unités, bornes et valeurs par déf
 
 Une entité possède un identifiant unique, une ancre en coordonnées mondiales, une orientation et une référence à un modèle partagé. Le modèle décrit séparément l’espace réservé au placement, le dessin, le masque de collision 2D et les volumes de collision 3D. L’index spatial permet de retrouver les entités depuis chaque tuile couverte, y compris si plusieurs feuillages se superposent.
 
-[MG-046](tickets/F10.md) ajoute l’index après le réseau. L’ancre locale se mesure depuis le coin supérieur gauche du modèle orienté nord. Les rotations cardinales conservent sa position mondiale. Le prototype montre une maison témoin par ville en attendant les parcelles. Voir [ADR 0027](docs/adr/0027-entites.md).
+[MG-046](tickets/F10.md) ajoute l’index après le réseau. L’ancre locale se mesure depuis le coin supérieur gauche du modèle orienté nord. Les rotations cardinales conservent sa position mondiale. Le profil historique montre une maison témoin par ville. Les profils urbains utilisent les parcelles de MG-049. Voir [ADR 0027](docs/adr/0027-entites.md).
 
 | Objet témoin | Placement | Collision 2D | Collision 3D |
 |---|---|---|---|

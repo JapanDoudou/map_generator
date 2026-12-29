@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 
 namespace MapGenerator.Core;
@@ -8,8 +9,13 @@ internal static class SettlementEntities
 
     internal static EntityStore Build(Grid grid, NaturalNetwork network, CancellationToken token)
     {
-        var store = new EntityStore(grid);
-        var city = Reservation("city", NaturalSites.CitySide);
+        var store = new EntityStore(grid)
+        {
+            Cities = network.Cities.Values,
+            Roads = network.Cities.Count > 0 ? network.Cells.Keys : [],
+            Gates = network.Cities.Count > 0 ? network.Gates : []
+        };
+        var city = Reservation("city", network.Sites.FirstOrDefault(s => s.Kind == SettlementKind.City)?.Area.Width ?? NaturalSites.CitySide);
         var village = Reservation("village", NaturalSites.VillageSide);
         foreach (var site in network.Sites)
         {
@@ -18,9 +24,18 @@ internal static class SettlementEntities
             int x = site.Area.X + model.AnchorX;
             int y = site.Area.Y + model.AnchorY;
             store.Add(new($"{model.Key}-{site.Number}", model, x, y, Heading.North));
-            // Interior witness only. Parcel placement follows streets in MG-049.
-            if (site.Kind == SettlementKind.City)
+            if (site.Kind != SettlementKind.City)
+                continue;
+            if (!network.Cities.TryGetValue(site.Number, out var layout))
+            {
                 store.Add(new($"house-{site.Number}", House, x, y + 1, Heading.North));
+                continue;
+            }
+            foreach (var house in layout.Houses)
+            {
+                token.ThrowIfCancellationRequested();
+                store.Add(house);
+            }
         }
         return store;
     }

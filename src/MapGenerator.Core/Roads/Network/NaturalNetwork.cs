@@ -8,6 +8,8 @@ namespace MapGenerator.Core;
 public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDictionary<RoadPoint, RoadKind> Cells,
     IReadOnlySet<RoadPoint> Gates)
 {
+    public IReadOnlyDictionary<int, CityLayout> Cities { get; private init; } = new Dictionary<int, CityLayout>();
+
     public static NaturalNetwork Build(WorldProfile profile, NaturalTerrain terrain, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
@@ -42,8 +44,8 @@ public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDi
             {
                 var route = pair.Route!;
                 Add(route.Path, RoadKind.Main);
-                towns[pair.A].Single(e => e.Access == route.From).Connect(cells, gates, RoadKind.Main);
-                towns[pair.B].Single(e => e.Access == route.To).Connect(cells, gates, RoadKind.Main);
+                towns[pair.A].Single(e => e.Access == route.From).Connect(cells, gates, RoadKind.Main, profile.City != null);
+                towns[pair.B].Single(e => e.Access == route.To).Connect(cells, gates, RoadKind.Main, profile.City != null);
             }
             var entries = towns.SelectMany(t => t).ToArray();
             foreach (var bridge in terrain.Bridges)
@@ -61,7 +63,23 @@ public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDi
                 start.Connect(cells, gates, RoadKind.Track);
             }
         }
-        return new(sites, cells, gates);
+        var cities = new Dictionary<int, CityLayout>();
+        if (profile.City is { } city)
+        {
+            long tiles = (long)city.Side * city.Side * sites.Count(s => s.Kind == SettlementKind.City);
+            MemoryBudget.Check(112L * profile.Grid.Count + tiles * 384, profile.MemoryBudgetBytes);
+            foreach (var site in sites.Where(s => s.Kind == SettlementKind.City))
+            {
+                token.ThrowIfCancellationRequested();
+                var used = site.Gates.Where(g => gates.Contains(new(g.X, g.Y))).ToArray();
+                var layout = CityGenerator.Generate(new(city, profile.Seed, site.Number, site.Area,
+                    terrain.Relief.Elevation, used), token);
+                cities.Add(site.Number, layout);
+                foreach (var point in layout.Streets.OrderBy(p => p.Y).ThenBy(p => p.X))
+                    cells.TryAdd(point, RoadKind.Main);
+            }
+        }
+        return new(sites, cells, gates) { Cities = cities };
 
         RoadTile Sample(int x, int y)
         {
@@ -80,7 +98,7 @@ public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDi
             var end = ends.MinBy(e => Distance(source, e.Access.Point))!;
             var path = RoadSearch.Find(roads, source, end.Access.Point, token: token) ?? throw Failure(id);
             Add(path, kind);
-            end.Connect(cells, gates, kind);
+            end.Connect(cells, gates, kind, profile.City != null);
         }
 
         void Add(RoadPath path, RoadKind kind)

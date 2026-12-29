@@ -25,7 +25,7 @@ internal static class NaturalSites
             int count = range.Min + (int)(draw % ((ulong)range.Max - (ulong)range.Min + 1));
             if (count > grid.Count / (VillageSide * VillageSide))
                 throw Failure(id, SettlementKind.Village, count, 0);
-            Reserve(id, SettlementKind.City, profile.CitiesPerContinent, CitySide, ref cities);
+            Reserve(id, SettlementKind.City, profile.CitiesPerContinent, profile.City?.Side ?? CitySide, ref cities);
             Reserve(id, SettlementKind.Village, count, VillageSide, ref villages);
         }
         return sites;

@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-101 — Le monde et la CLI génèrent les villes selon leur profil, leur terrain et leurs portes. Les anciens profils conservent leurs maisons témoins.
+
 - MG-100 — L’atelier Ville propose une simulation autonome et des profils urbains JSON réutilisables.
 
 - MG-049 — Les villes découpent les façades en parcelles et orientent chaque maison vers une rue.

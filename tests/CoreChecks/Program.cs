@@ -1,4 +1,5 @@
 CityChecks.Run();
+WorldCityChecks.Run();
 ParcelChecks.Run();
 StreetChecks.Run();
 EntityChecks.Run();

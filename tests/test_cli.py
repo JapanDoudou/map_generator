@@ -17,6 +17,19 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_101_city(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, prefix = Path(folder) / "in", Path(folder) / "tile"
+            data = dict(version=1, seed=77, grid=dict(width=377, height=351),
+                        citiesPerContinent=2, terrain=dict(minimumArea=60000),
+                        city=dict(version=1, side=32))
+            source.write_text(json.dumps(data))
+            result = self.cli("terrain", source, prefix)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            pixels = prefix.with_suffix(".entities.ppm").read_bytes()
+            self.assertGreater(pixels.count(bytes.fromhex("ff41a6")), 2)
+            self.assertIn(bytes.fromhex("fff1c4"), pixels)
+
     def test_MG_045_settlements(self):
         with tempfile.TemporaryDirectory() as folder:
             source, prefix = Path(folder) / "in", Path(folder) / "tile"
