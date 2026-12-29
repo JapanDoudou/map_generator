@@ -1,3 +1,4 @@
+StreetChecks.Run();
 EntityChecks.Run();
 StageChecks.Run();
 BridgeChecks.Run();
