@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-100 — L’atelier Ville propose une simulation autonome et des profils urbains JSON réutilisables.
+
 - MG-049 — Les villes découpent les façades en parcelles et orientent chaque maison vers une rue.
 
 - MG-048 — Les rues suivent le relief et relient les portes à une place centrale. Les espaces libres délimitent les îlots.

@@ -32,6 +32,9 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_100_city(self):
+        self.probe("city.gd", "MG-100 OK", timeout=60)
+
     def test_MG_046_entities(self):
         self.probe("entities.gd", "MG-046 OK")
 

@@ -28,12 +28,34 @@ public static class EntityPalette
         return colors;
     }
 
+    private static void DrawStreets(CityLayout city, Action<int, int, int> paint, CancellationToken token)
+    {
+        foreach (var point in city.Streets)
+        {
+            token.ThrowIfCancellationRequested();
+            paint(point.X, point.Y, 0xfff1c4);
+        }
+        var a = city.Plaza;
+        for (int y = a.Y; y < a.Bottom; y++)
+            for (int x = a.X; x < a.Right; x++)
+                paint(x, y, 0xe7b27c);
+    }
+
     internal static void Draw(EntityStore entities, Action<int, int, int> paint, CancellationToken token)
     {
         // Draw reservations before their contents, regardless of insertion order.
         foreach (var item in entities.Items)
             if (item.Model != SettlementEntities.House)
                 Fill(item, item.Model.Key == "city" ? 0x42caff : 0x5df4bc);
+        foreach (var road in entities.Roads)
+        {
+            token.ThrowIfCancellationRequested();
+            paint(road.X, road.Y, 0xfff1c4);
+        }
+        foreach (var city in entities.Cities)
+            DrawStreets(city, paint, token);
+        foreach (var gate in entities.Gates)
+            paint(gate.X, gate.Y, 0xff745c);
         foreach (var item in entities.Items)
             if (item.Model == SettlementEntities.House)
             {

@@ -30,20 +30,30 @@ public partial class MapView : TextureRect
     public event Action<string>? Inspected;
     public event Action<float>? ZoomChanged;
 
+    internal void ShowCity(int side, byte[] colors)
+    {
+        ResetView();
+        SetPixels(side, colors);
+    }
+
     public void ShowMap(MapFrame frame, byte[] colors, EntityView? entityView = null)
     {
         if (map == null || !map.Request.SameTerrain(frame.Request))
             ResetView();
         entities = entityView;
         map = frame;
-        int side = frame.Request.Side;
+        SetPixels(frame.Request.Side, colors);
+    }
+
+    private void SetPixels(int side, byte[] colors)
+    {
         Pixels.SetData(side, side, false, Image.Format.Rgb8, colors);
         ((ImageTexture)Texture).SetImage(Pixels);
     }
 
     public override void _GuiInput(InputEvent @event)
     {
-        if (map == null || preview.Visible)
+        if (Pixels.IsEmpty() || preview.Visible)
             return;
         if (@event is InputEventMouseButton { Pressed: true } button)
         {

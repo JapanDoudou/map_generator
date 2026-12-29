@@ -59,6 +59,9 @@ public sealed class EntityStore(Grid grid)
     private readonly Dictionary<string, WorldEntity> entities = new(StringComparer.Ordinal);
     private readonly Dictionary<int, List<WorldEntity>> tiles = new();
 
+    internal IEnumerable<RoadPoint> Roads { get; init; } = [];
+    internal IEnumerable<RoadPoint> Gates { get; init; } = [];
+    internal IEnumerable<CityLayout> Cities { get; init; } = [];
     public Grid Grid => grid;
     public IReadOnlyCollection<WorldEntity> Items => entities.Values;
 

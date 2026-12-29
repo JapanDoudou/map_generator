@@ -286,6 +286,12 @@ text = "Atlas"
 theme_type_variation = &"Kicker"
 text = "ATELIER DE CARTOGRAPHIE"
 
+[node name="OpenCity" type="Button" parent="Sidebar/Stack/Brand"]
+unique_name_in_owner = true
+size_flags_horizontal = 10
+size_flags_vertical = 4
+text = "Ville  →"
+
 [node name="Rule" type="HSeparator" parent="Sidebar/Stack"]
 custom_minimum_size = Vector2(0,12)
 
