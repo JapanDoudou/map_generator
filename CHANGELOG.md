@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-049 — Les villes découpent les façades en parcelles et orientent chaque maison vers une rue.
+
 - MG-048 — Les rues suivent le relief et relient les portes à une place centrale. Les espaces libres délimitent les îlots.
 
 - MG-046 — Dans Atlas, la huitième phase et la vue Entités affichent les localités et leurs maisons témoins. Le bouton Voir une maison centre la carte sur chaque ancre. La CLI exporte la couche dans `.entities.ppm`. Recompiler les clients de GenerationPipeline.Run pour son nouveau résultat GenerationResult.

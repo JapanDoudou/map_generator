@@ -26,7 +26,10 @@ public static class CityGenerator
         var plaza = FindPlaza(request, token);
         var streets = new StreetPlanner(request, token).Trace(plaza);
         var blocks = CityBlocks.Find(area, streets, token);
-        return new(plaza, streets, blocks.AsReadOnly(), [], []);
+        var lots = ParcelPlanner.Divide(request, blocks, streets, token);
+        int count = (lots.Count * request.Profile.Buildings + 50) / 100;
+        return new(plaza, streets, blocks.AsReadOnly(), lots.ConvertAll(h => h.Area).AsReadOnly(),
+            lots.GetRange(0, count).AsReadOnly());
     }
 
     // Compare total internal rise around the centre. The margin leaves room for houses.
