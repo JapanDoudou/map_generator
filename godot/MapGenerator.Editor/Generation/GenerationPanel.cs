@@ -10,6 +10,8 @@ public partial class GenerationPanel : HBoxContainer
 {
     [Export] public Gradient RegionColors { get; set; } = null!;
     public IMapGenerator Generator { get; set; } = null!;
+    public string TreeSaveDirectory { get; set; } = "user://trees";
+    private bool editingTrees;
     private MapSettings settings = null!;
     private MapView view = null!;
     private Label status = null!;
@@ -65,6 +67,7 @@ public partial class GenerationPanel : HBoxContainer
         compare.Toggled += Compare;
         generate.Pressed += Start;
         cancel.Pressed += Cancel;
+        view.TreeRequested += EditTree;
         view.Inspected += Inspect;
         view.ZoomChanged += ShowZoom;
         altitude.Toggled += Switch;
@@ -83,6 +86,43 @@ public partial class GenerationPanel : HBoxContainer
         pause.Pressed += Pause;
         step.Pressed += Advance;
         Start();
+    }
+
+    private void EditTree(int index, bool reload)
+    {
+        if (pending != null || layers is not { } current || current.Frame.Entities?.EditTree is not { } edit)
+            return;
+        var directory = ProjectSettings.GlobalizePath(TreeSaveDirectory);
+        cancellation = new();
+        var token = cancellation.Token;
+        editingTrees = true;
+        pending = Task.Run(() =>
+        {
+            var updated = edit(index, reload, directory, token);
+            if (updated == null)
+                return current;
+            return current with { Frame = current.Frame with { Entities = updated } };
+        }, token);
+        Busy(true);
+        cancel.Visible = false;
+    }
+
+    private void FinishTreeEdit(Task<MapLayers> work)
+    {
+        editingTrees = false;
+        if (work.Exception?.GetBaseException() is Exception error)
+        {
+            status.Text = $"Arbres · {error.Message}";
+            return;
+        }
+        if (work.IsCanceled)
+            return;
+        var updated = work.GetAwaiter().GetResult();
+        bool changed = !ReferenceEquals(updated, layers);
+        layers = updated;
+        if (entities.ButtonPressed && display.Selected == 0)
+            Switch(true);
+        status.Text = changed ? "Arbres · Sauvegarde synchronisée" : "Sélectionnez un arbre";
     }
 
     private void Start()
@@ -247,6 +287,11 @@ public partial class GenerationPanel : HBoxContainer
         using var owner = cancellation!;
         cancellation = null;
         Busy(false);
+        if (editingTrees)
+        {
+            FinishTreeEdit(work);
+            return;
+        }
         EndPreview(work.IsCompletedSuccessfully && !owner.IsCancellationRequested);
         if (work.Exception?.GetBaseException() is Exception error)
         {
@@ -363,6 +408,8 @@ public partial class GenerationPanel : HBoxContainer
             legend.Text = $"{objects.Count} entités  ·  {cityColor} · Villes     Menthe · Villages\nOr · Maisons   Rose · Entrées   Vert · Arbres\nVert citron · Herbes hautes";
             if (detailed)
                 legend.Text += "\nIvoire · Rues     Sable · Place     Corail · Portes\nViolet · Hôtel     Vert · Épicerie     Orange · Forge";
+            if (objects.EditTree != null)
+                legend.Text += "\nClic droit · Couper / restaurer     Maj + clic droit · Recharger";
             view.ShowMap(layers.Frame, objects.Colors, objects);
             return;
         }
@@ -409,6 +456,7 @@ public partial class GenerationPanel : HBoxContainer
         compare.Toggled -= Compare;
         generate.Pressed -= Start;
         cancel.Pressed -= Cancel;
+        view.TreeRequested -= EditTree;
         view.Inspected -= Inspect;
         view.ZoomChanged -= ShowZoom;
         altitude.Toggled -= Switch;

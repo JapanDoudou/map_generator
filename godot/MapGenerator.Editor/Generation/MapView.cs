@@ -27,6 +27,7 @@ public partial class MapView : TextureRect
 
     internal void EndPreview() => preview.Visible = false;
 
+    internal event Action<int, bool>? TreeRequested;
     public event Action<string>? Inspected;
     public event Action<float>? ZoomChanged;
 
@@ -57,6 +58,8 @@ public partial class MapView : TextureRect
             return;
         if (@event is InputEventMouseButton { Pressed: true } button)
         {
+            if (button.ButtonIndex == MouseButton.Right)
+                TreeActionAt(button.Position, button.ShiftPressed);
             if (button.ButtonIndex == MouseButton.WheelUp)
                 Zoom(button.Position, 1.25f);
             if (button.ButtonIndex == MouseButton.WheelDown)
@@ -69,16 +72,27 @@ public partial class MapView : TextureRect
         InspectAt(motion.Position);
     }
 
+    public void TreeActionAt(Vector2 position, bool reload)
+    {
+        if (entities?.EditTree != null && IndexAt(position) is int index)
+            TreeRequested?.Invoke(index, reload);
+    }
+
     public void InspectAt(Vector2 position)
     {
+        if (map != null && IndexAt(position) is int index)
+            Inspected?.Invoke(entities?.Inspect(index) ?? map.Inspect(index));
+    }
+
+    private int? IndexAt(Vector2 position)
+    {
         if (map == null || preview.Visible)
-            return;
+            return null;
         float side = Math.Min(Size.X, Size.Y);
         var tile = (position - (Size - Vector2.One * side) / 2) * map.Request.Side / side;
         if (tile.X < 0 || tile.Y < 0 || tile.X >= map.Request.Side || tile.Y >= map.Request.Side)
-            return;
-        int index = (int)tile.Y * map.Request.Side + (int)tile.X;
-        Inspected?.Invoke(entities?.Inspect(index) ?? map.Inspect(index));
+            return null;
+        return (int)tile.Y * map.Request.Side + (int)tile.X;
     }
 
     internal void FocusTile(int index)

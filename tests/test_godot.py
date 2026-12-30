@@ -32,6 +32,9 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_061_tree_save(self):
+        self.probe("tree_save.gd", "MG-061 OK", timeout=60)
+
     def test_MG_059_grass(self):
         self.probe("grass.gd", "MG-059 OK")
 

@@ -120,7 +120,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         var views = TerrainPalette.RenderClimate(terrain, profile.Seed, token);
         return new(request, colors, heights, regions)
         {
-            Entities = RenderEntities(entities, colors, token),
+            Entities = new TreeSession(entities, colors, request).Open(token),
             Network = RenderNetwork(terrain, network, colors, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
@@ -133,10 +133,8 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         };
     }
 
-    private static EntityView? RenderEntities(EntityStore store, byte[] colors, CancellationToken token)
+    internal static EntityView RenderEntities(EntityStore store, byte[] colors, CancellationToken token)
     {
-        if (store.Items.Count == 0 && !store.HasGrassLayer)
-            return null;
         // The worker transfers the completed store. No further writes after publication.
         var anchors = store.Items.Where(item => item.Model.Key == "house")
             .OrderBy(item => item.Id.Length).ThenBy(item => item.Id, System.StringComparer.Ordinal)

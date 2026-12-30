@@ -1,3 +1,4 @@
+TreeSaveChecks.Run();
 GrassChecks.Run();
 ForestChecks.Run();
 PoissonChecks.Run();

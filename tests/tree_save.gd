@@ -1,0 +1,56 @@
+extends SceneTree
+
+func _initialize():
+    change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+    await scene_changed
+    var editor := current_scene.get_node("Generation")
+    var generate := editor.find_child("Generate") as Button
+    while generate.disabled:
+        await process_frame
+    editor.find_child("Entities").button_pressed = true
+    var legend := editor.find_child("NetworkLegend") as Label
+    if not legend.text.contains("Clic droit"):
+        push_error("MG-061 commande de coupe absente")
+        quit(1)
+        return
+    var folder := OS.get_user_data_dir().path_join("probe-" + str(OS.get_process_id()) + "-" + str(Time.get_ticks_usec()))
+    editor.set("TreeSaveDirectory", folder)
+    var view := editor.find_child("MapView") as TextureRect
+    var image := view.get("Pixels") as Image
+    var original := image.get_data()
+    var index := 918 * 1024 + 809
+    view.call("FocusTile", index)
+    assert(editor.find_child("Inspect").text.contains("tree-809-918"))
+    var point := (view.size / 2 - view.position) / view.scale
+    view.call("TreeActionAt", point, true)
+    while generate.disabled:
+        await process_frame
+    assert(editor.find_child("Status").text.contains("Aucune sauvegarde"))
+    assert(image.get_data() == original)
+    for step in range(3):
+        if step == 1:
+            generate.pressed.emit()
+            while generate.disabled:
+                await process_frame
+            assert(image.get_data() == original)
+        view.call("TreeActionAt", point, step == 1)
+        while generate.disabled:
+            await process_frame
+        print(editor.find_child("Status").text, " ", legend.text)
+        if step == 2:
+            assert(image.get_data() == original)
+            break
+        assert(legend.text.begins_with("492 entités"))
+        assert(image.get_pixel(809, 918).to_html(false) != "97603c")
+        assert(image.get_pixel(806, 918).to_html(false) == "97603c")
+        view.call("InspectAt", point)
+        assert(editor.find_child("Inspect").text.contains("coupé"))
+        if step == 1 and DisplayServer.get_name() != "headless":
+            await RenderingServer.frame_post_draw
+            root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
+            assert(view.texture.get_image().get_data() == image.get_data())
+    for file in DirAccess.get_files_at(folder):
+        DirAccess.remove_absolute(folder.path_join(file))
+    DirAccess.remove_absolute(folder)
+    print("MG-061 OK")
+    quit()

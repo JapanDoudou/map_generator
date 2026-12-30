@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-061 — Dans Atlas, le clic droit coupe ou restaure un arbre. Maj + clic droit recharge les coupes enregistrées pour la même configuration sans modifier le monde généré.
+
 - MG-060 — Les arbres contigus forment une barrière en 2D et laissent un passage entre les troncs en 3D. Atlas indique les deux collisions au survol.
 
 - MG-059 — Atlas et la CLI affichent les hautes herbes par plages. Le profil règle la couverture des tuiles libres en préservant les sentiers.

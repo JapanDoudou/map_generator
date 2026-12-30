@@ -44,7 +44,9 @@ public sealed record BridgeRequest(int MaximumSpanTiles, int MaximumRiseMeters);
 
 public sealed record SettlementRequest(int Cities, int Villages, string? CityJson = null);
 
-public sealed record EntityView(byte[] Colors, int Count, int[] HouseAnchors, System.Func<int, string?> Inspect);
+public delegate EntityView? TreeAction(int index, bool reload, string directory, CancellationToken token);
+
+public sealed record EntityView(byte[] Colors, int Count, int[] HouseAnchors, System.Func<int, string?> Inspect, TreeAction? EditTree = null);
 
 public sealed record NetworkView(byte[] Colors, int BridgeCount, int CityCount, int VillageCount, IReadOnlyDictionary<int, string> Labels);
 

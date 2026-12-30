@@ -218,6 +218,10 @@ Pour comparer les bosquets, ouvrir **Climat → Paramètres avancés**, régler 
 
 Avec les réglages initiaux (1 024 × 1 024, graine 77), zoomer sur la côte au sud-est, près de (808, 918). Les deux pins ont des couronnes contiguës. Survoler les deux tuiles vertes entre les pieds bruns pour lire « 2D bloquée · 3D libre ». Sur chaque pied, les deux profils sont bloqués. Atlas teste uniquement les arbres au sol avec un rayon de personnage de 0,4 tuile.
 
+Dans **Monde → Entités**, faire un **clic droit** sur le pin en (809, 918) pour le couper. Son voisin reste debout. Survoler l’emplacement vide pour retrouver son identifiant et refaire un clic droit pour restaurer le pin. Chaque modification remplace la sauvegarde de cette configuration dans `user://trees/`.
+
+Une génération démarre toujours intacte. Pour reprendre une coupe après régénération, faire **Maj + clic droit** sur la carte avant toute nouvelle coupe. [Aperçu après relecture](docs/atlas-arbre-coupe.png).
+
 ![Passage entre deux pins dans la vue Entités](docs/atlas-collisions-arbres.png)
 
 Dans **Monde → Entités**, survoler une plage vert citron pour lire les coordonnées des hautes herbes. Le générateur couvre 12 % des tuiles admissibles et arrondit le nombre de tuiles à l’entier inférieur. Les routes, sentiers, portes, ponts, réservations, arbres, eaux, toundras et déserts restent dégagés. La couche reste visible sans ville ni arbre et ne compte pas dans le total des entités.

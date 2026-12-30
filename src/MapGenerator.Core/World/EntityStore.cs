@@ -143,6 +143,23 @@ public sealed class EntityStore(Grid grid)
         }
     }
 
+    internal bool IsTree(string id) => entities.TryGetValue(id, out var item) && item.Model.IsTree;
+
+    internal EntityStore WithoutTrees(IReadOnlySet<string> removed, System.Threading.CancellationToken token)
+    {
+        var copy = new EntityStore(grid) { Cities = Cities, Gates = Gates, Roads = Roads, TallGrass = TallGrass };
+        foreach (var item in Items)
+        {
+            token.ThrowIfCancellationRequested();
+            if (removed.Contains(item.Id))
+                continue;
+            if (Footprint(item) is { } footprint)
+                copy.footprints.Add(item.Id, footprint);
+            copy.Add(item);
+        }
+        return copy;
+    }
+
     public bool Remove(string id)
     {
         if (!entities.Remove(id, out var entity))
