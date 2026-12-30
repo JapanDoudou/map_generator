@@ -56,21 +56,10 @@ public partial class MapView : TextureRect
     {
         if (Pixels.IsEmpty() || preview.Visible)
             return;
-        if (@event is InputEventMouseButton { Pressed: true } button)
-        {
-            if (button.ButtonIndex == MouseButton.Right)
-                TreeActionAt(button.Position, button.ShiftPressed);
-            if (button.ButtonIndex == MouseButton.WheelUp)
-                Zoom(button.Position, 1.25f);
-            if (button.ButtonIndex == MouseButton.WheelDown)
-                Zoom(button.Position, 0.8f);
-        }
-        if (@event is not InputEventMouseMotion motion)
-            return;
-        if (motion.ButtonMask.HasFlag(MouseButtonMask.Left))
-            Pan(Position + motion.Relative * Scale);
-        InspectAt(motion.Position);
+        MapControls.Handle(this, @event);
     }
+
+    internal void Drag(Vector2 delta) => Pan(Position + delta * Scale);
 
     public void TreeActionAt(Vector2 position, bool reload)
     {
@@ -109,8 +98,8 @@ public partial class MapView : TextureRect
         InspectAt(point);
     }
 
-    public void ZoomIn() => Zoom((Size / 2 - Position) / Scale, 1.25f);
-    public void ZoomOut() => Zoom((Size / 2 - Position) / Scale, 0.8f);
+    public void ZoomIn() => Zoom((Size / 2 - Position) / Scale, MapControls.ZoomStep);
+    public void ZoomOut() => Zoom((Size / 2 - Position) / Scale, 1 / MapControls.ZoomStep);
     public void ResetView()
     {
         Scale = Vector2.One;
@@ -118,7 +107,7 @@ public partial class MapView : TextureRect
         ZoomChanged?.Invoke(1);
     }
 
-    private void Zoom(Vector2 focus, float factor)
+    internal void Zoom(Vector2 focus, float factor)
     {
         var before = Scale;
         Scale = Vector2.One * Math.Clamp(Scale.X * factor, 1, MaximumZoom);

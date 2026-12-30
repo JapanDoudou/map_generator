@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-131 — Dans Monde et Ville, écarter ou rapprocher deux doigts sur le trackpad ajuste le zoom autour du pointeur.
+
 - MG-061 — Dans Atlas, le clic droit coupe ou restaure un arbre. Maj + clic droit recharge les coupes enregistrées pour la même configuration sans modifier le monde généré.
 
 - MG-060 — Les arbres contigus forment une barrière en 2D et laissent un passage entre les troncs en 3D. Atlas indique les deux collisions au survol.
