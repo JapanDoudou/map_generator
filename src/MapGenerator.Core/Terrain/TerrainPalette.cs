@@ -140,9 +140,13 @@ public static class TerrainPalette
     ];
 
     public static (byte[] Temperature, byte[] Humidity, byte[] Forest) RenderClimate(
-        NaturalTerrain terrain, CancellationToken token = default)
+        NaturalTerrain terrain, CancellationToken token = default) => RenderClimate(terrain, null, token);
+
+    public static (byte[] Temperature, byte[] Humidity, byte[] Forest) RenderClimate(
+        NaturalTerrain terrain, ulong? previewSeed, CancellationToken token)
     {
         var grid = terrain.Relief.Elevation.Grid;
+        var anchors = previewSeed.HasValue ? PoissonDisk.Sample(grid, previewSeed.Value, 8, token: token) : null;
         var heat = new byte[checked(3 * grid.Count)];
         var humidity = new byte[heat.Length];
         var forest = new byte[heat.Length];
@@ -162,6 +166,13 @@ public static class TerrainPalette
                 }
                 HeatColor(heat.AsSpan(i, 3), map.TemperatureC[x, y]);
                 WriteColor(humidity.AsSpan(i, 3), map.Humidity[x, y], 1, Moisture);
+                if (anchors?[x, y] == 1)
+                {
+                    forest[i] = 255;
+                    forest[i + 1] = 65;
+                    forest[i + 2] = 166;
+                    continue;
+                }
                 WriteColor(forest.AsSpan(i, 3), map.Forest[x, y], 1, Vegetation);
             }
         }

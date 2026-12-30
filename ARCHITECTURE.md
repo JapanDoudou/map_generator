@@ -28,6 +28,7 @@ Dans Main.tscn, Bootstrap fournit déjà un ILiveMapGenerator. Pour réutiliser 
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
 | Accès côtiers, ponts et vue Réseau | [Ponts](src/MapGenerator.Core/Roads/BridgePlanner.cs), [Palette](src/MapGenerator.Core/Terrain/NetworkPalette.cs) | [Traversées](tests/CoreChecks/Roads/BridgeChecks.cs), [Atlas](tests/bridges.gd) |
 | Localités et réseau du terrain naturel | [Placement](src/MapGenerator.Core/Placement/NaturalSites.cs), [Réseau](src/MapGenerator.Core/Roads/Network/NaturalNetwork.cs) | [Rejeu et accès](tests/CoreChecks/Placement/NaturalNetworkChecks.cs), [Atlas](tests/settlements.gd) |
+| Échantillonnage de Poisson | [Végétation](src/MapGenerator.Core/Vegetation/PoissonDisk.cs), [ADR 0031](docs/adr/0031-poisson.md) | [Core](tests/CoreChecks/Vegetation/PoissonChecks.cs), [Atlas](tests/poisson.gd) |
 | Entités, ancres et emprises mondiales | [Index](src/MapGenerator.Core/World/EntityStore.cs), [Palette](src/MapGenerator.Core/Terrain/EntityPalette.cs), [ADR 0027](docs/adr/0027-entites.md) | [Core](tests/CoreChecks/World/EntityChecks.cs), [Godot](tests/entities.gd) |
 | Villes et profils | [Urbanism](src/MapGenerator.Core/Urbanism/), [scène Ville](godot/MapGenerator.Editor/Generation/City.tscn), [ADR 0028](docs/adr/0028-villes.md) | [Core](tests/CoreChecks/Urbanism/), [Godot](tests/city.gd) |
 | Emprises, sites et portes | [Placement](src/MapGenerator.Core/Placement/) | [Placement](tests/CoreChecks/Placement/) |

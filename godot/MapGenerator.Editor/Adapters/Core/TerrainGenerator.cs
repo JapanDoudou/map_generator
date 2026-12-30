@@ -117,7 +117,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             }
         }
         var colors = TerrainPalette.RenderNatural(terrain, profile.Terrain, token);
-        var views = TerrainPalette.RenderClimate(terrain, token);
+        var views = TerrainPalette.RenderClimate(terrain, profile.Seed, token);
         return new(request, colors, heights, regions)
         {
             Entities = RenderEntities(entities, colors, token),

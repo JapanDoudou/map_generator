@@ -1,3 +1,4 @@
+PoissonChecks.Run();
 CityChecks.Run();
 WorldCityChecks.Run();
 ParcelChecks.Run();

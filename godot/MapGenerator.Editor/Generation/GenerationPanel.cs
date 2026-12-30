@@ -319,7 +319,7 @@ public partial class GenerationPanel : HBoxContainer
             1 => (views.Temperature, "Bleu  −25 °C    ·    Rouge  40 °C"),
             2 => (views.Humidity, "Ocre  0 %    ·    Bleu  100 %"),
             4 => (views.Biomes, BiomeLegend(frame.Request.Biomes, views.BiomeCount)),
-            _ => (views.Forest, "Sable  0 %    ·    Vert  100 %")
+            _ => (views.Forest, "Sable 0 % · Vert 100 % · Rose Poisson")
         };
         var models = settings.GetNode<OptionButton>("%Model");
         string model = models.GetItemText(frame.Request.Climate?.Model ?? models.Selected);

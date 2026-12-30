@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-057 — La vue Potentiel forestier montre les points de placement en rose. Leur espacement minimal est maintenu aux frontières des blocs.
+
 - MG-103 — Les villes suivent leurs rues. Atlas liste la place, l’hôtel, l’épicerie et la forge et permet de les repérer dans le monde.
 
 - MG-102 — Atlas permet de choisir le profil des villes du monde et d’inspecter les raccordements et les maisons.
