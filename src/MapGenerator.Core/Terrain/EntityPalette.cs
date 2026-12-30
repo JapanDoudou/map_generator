@@ -83,8 +83,7 @@ public static class EntityPalette
                     _ => 0xffcc45
                 };
                 Fill(item, color);
-                bool tree = item.Model.Key is "oak" or "pine" or "palm";
-                paint(item.X, item.Y, tree ? 0x97603c : 0xff41a6);
+                paint(item.X, item.Y, item.Model.IsTree ? 0x97603c : 0xff41a6);
             }
 
         void Fill(WorldEntity item, int color)

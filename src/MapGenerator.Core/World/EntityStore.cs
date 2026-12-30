@@ -5,6 +5,7 @@ namespace MapGenerator.Core;
 
 public sealed record EntityModel
 {
+    public bool IsTree => Key is "oak" or "pine" or "palm";
     public string Key { get; }
     public int Width { get; }
     public int Height { get; }
@@ -83,6 +84,42 @@ public sealed class EntityStore(Grid grid)
         if (tiles.TryGetValue(grid.Index(x, y), out var bucket))
             return bucket.AsReadOnly();
         return Array.Empty<WorldEntity>();
+    }
+
+    // The full footprint blocks the 2D tile. Other objects have their own rules.
+    public bool TreeBlocks2D(int x, int y) =>
+        tiles.TryGetValue(grid.Index(x, y), out var bucket) && bucket.Exists(item => item.Model.IsTree);
+
+    // Ground-plane disk against vertical trunks. Integers denote tile centers.
+    // Scan anchor buckets only, including trunks whose crowns do not cover the query.
+    public bool TreeBlocks3D(double x, double y, double radiusTiles = 0.4)
+    {
+        if (!double.IsFinite(x) || x < 0 || x >= grid.Width)
+            throw new ArgumentOutOfRangeException(nameof(x));
+        if (!double.IsFinite(y) || y < 0 || y >= grid.Height)
+            throw new ArgumentOutOfRangeException(nameof(y));
+        if (!double.IsFinite(radiusTiles) || radiusTiles <= 0)
+            throw new ArgumentOutOfRangeException(nameof(radiusTiles));
+
+        const double trunkRadiusTiles = 0.5;
+        double reach = radiusTiles + trunkRadiusTiles;
+        int right = (int)Math.Min(grid.Width - 1, x + reach);
+        int bottom = (int)Math.Min(grid.Height - 1, y + reach);
+        int left = (int)Math.Ceiling(Math.Max(0, x - reach));
+        int top = (int)Math.Ceiling(Math.Max(0, y - reach));
+        for (int row = top; row <= bottom; row++)
+            for (int column = left; column <= right; column++)
+            {
+                double dx = column - x, dy = row - y;
+                if (dx * dx + dy * dy >= reach * reach)
+                    continue;
+                if (!tiles.TryGetValue(grid.Index(column, row), out var bucket))
+                    continue;
+                foreach (var item in bucket)
+                    if (item.X == column && item.Y == row && item.Model.IsTree)
+                        return true;
+            }
+        return false;
     }
 
     public void Add(WorldEntity entity)

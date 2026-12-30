@@ -12,9 +12,12 @@ func _initialize():
     var legend := editor.find_child("NetworkLegend") as Label
     var count := 0
     var anchor := Vector2.ZERO
+    var pair := Vector2.ZERO
     for y in image.get_height():
         for x in image.get_width():
             if image.get_pixel(x, y).to_html(false) == "97603c":
+                if x >= 3 and image.get_pixel(x - 3, y).to_html(false) == "97603c":
+                    pair = Vector2(x - 0.5, y + 0.5)
                 count += 1
                 anchor = Vector2(x + 0.5, y + 0.5)
     print("Arbres visibles ", count)
@@ -26,7 +29,18 @@ func _initialize():
     var info := editor.find_child("Inspect").text as String
     print(info)
     assert(info.contains("tree-") and not info.contains("Maison"))
+    if pair == Vector2.ZERO or not info.contains("3D bloquée"):
+        quit(1)
+        return
+    view.call("InspectAt", (view.size - Vector2.ONE * side) / 2 + pair * side / image.get_width())
+    info = editor.find_child("Inspect").text
+    print(pair, info)
+    if not info.contains("2D bloquée") or not info.contains("3D libre"):
+        quit(1)
+        return
     if DisplayServer.get_name() != "headless":
+        view.call("FocusTile", int(pair.y) * image.get_width() + int(pair.x))
+        assert(view.scale.x == 12 and editor.find_child("Inspect").text == info)
         await RenderingServer.frame_post_draw
         root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
         assert(view.texture.get_image().get_data() == image.get_data())

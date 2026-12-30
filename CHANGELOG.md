@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-060 — Les arbres contigus forment une barrière en 2D et laissent un passage entre les troncs en 3D. Atlas indique les deux collisions au survol.
+
 - MG-059 — Atlas et la CLI affichent les hautes herbes par plages. Le profil règle la couverture des tuiles libres en préservant les sentiers.
 
 - MG-058 — Atlas et la CLI affichent les bosquets selon le climat et le biome. Survoler un arbre dans Entités indique son espèce et son identifiant.

@@ -17,6 +17,8 @@ internal static class ForestChecks
         var world = GenerationPipeline.Run(dense, threads: 1);
         var trees = Trees(world);
         Check(trees.Length > 10, "MG-058 dense forest");
+        Check(trees.Any(a => trees.Any(b => b.X == a.X + 3 && a.Y == b.Y)), "MG-060 contiguous trees");
+        CheckPassage(trees[0].Model);
         Check(Trees(GenerationPipeline.Run(dense with { Climate = new(Forest: 0) })).Length == 0, "MG-058 bare");
         Check(Trees(GenerationPipeline.Run(dense with { CitiesPerContinent = 0 })).Length > 0, "MG-058 wild");
         var terrain = world.Terrain;
@@ -44,6 +46,28 @@ internal static class ForestChecks
         }
         foreach (int threads in new[] { 2, 4, 0 })
             Check(trees.SequenceEqual(Trees(GenerationPipeline.Run(dense, threads: threads, blockSize: 31))), "MG-058 replay");
+    }
+
+    private static void CheckPassage(EntityModel model)
+    {
+        var store = new EntityStore(new(6, 5));
+        store.Add(new("left", model, 1, 3, Heading.North));
+        store.Add(new("right", model, 4, 3, Heading.North));
+        for (int x = 0; x < 6; x++)
+            for (int y = 1; y <= 3; y++)
+                Check(store.TreeBlocks2D(x, y), "MG-060 barrier");
+        for (int y = 0; y < 5; y++)
+            Check(!store.TreeBlocks3D(2, y) && !store.TreeBlocks3D(3, y), "MG-060 corridor");
+        Check(store.TreeBlocks3D(1, 3) && store.TreeBlocks3D(4, 3), "MG-060 trunks");
+        Check(!store.TreeBlocks3D(2.5, 3, 1) && store.TreeBlocks3D(2.5, 3, 1.01), "MG-060 clearance");
+        Check(store.TreeBlocks3D(1, 4, 0.6), "MG-060 outside crown");
+        foreach (double radius in new[] { 0, -1, double.NaN, double.PositiveInfinity })
+            Reject<ArgumentOutOfRangeException>(() => store.TreeBlocks3D(0, 0, radius), "MG-060 radius");
+        Reject<ArgumentOutOfRangeException>(() => store.TreeBlocks3D(double.NaN, 0), "MG-060 coordinate");
+        store.Add(new("shared", model, 2, 3, Heading.North));
+        store.Remove("left");
+        Check(!store.TreeBlocks2D(0, 3) && store.TreeBlocks2D(1, 3), "MG-060 shared mask");
+        Check(!store.TreeBlocks3D(1, 3) && store.TreeBlocks3D(2, 3), "MG-060 shared trunk");
     }
 
     private static WorldEntity[] Trees(GenerationResult world) =>

@@ -57,7 +57,7 @@ Pour reproduire le [réseau de démonstration](profiles/network-1024.json), choi
 
 En haut à gauche, choisir **Entités** puis **Voir une maison**. Chaque clic centre la carte sur la maison suivante à 1 200 %. Pour retrouver la vue d’ensemble, cliquer sur le pourcentage en bas à droite. Si la couche est grisée, activer **Villes et routes** et régénérer.
 
-Avec les réglages initiaux, la graine 77 affiche 15 entités urbaines et 387 arbres. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`.
+Avec les réglages initiaux, la graine 77 affiche 15 entités urbaines et 478 arbres. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`.
 
 La CLI écrit la couche dans `atlas.entities.ppm` avec la commande ci-dessus. Chaque pixel représente une tuile. L’image sert au diagnostic, sans sérialiser l’index.
 
@@ -214,9 +214,11 @@ Les valeurs par défaut du groupe optionnel `terrain` sont `minimumArea` de 64 t
 
 Dans le panneau de droite, descendre sous Hydrologie. Choisir la chaleur, l’humidité et la couverture forestière puis générer. Le survol indique la température en °C, l’humidité et le potentiel forestier en pourcentage. Ce dernier mesure la capacité du milieu à accueillir une forêt. Les points roses de **Potentiel forestier** indiquent les emplacements candidats.
 
-Pour comparer les bosquets, ouvrir **Climat → Paramètres avancés**, régler **Densité potentielle** à 0 % puis à 200 % et régénérer après chaque changement. Dans **Entités**, les couronnes vertes entourent un pied brun. Le survol indique l’espèce, l’identifiant et la position. Les arbres restent disponibles quand **Villes et routes** est désactivé. La CLI produit le même aperçu dans `.entities.ppm` avec le réglage `climate.forest`.
+Pour comparer les bosquets, ouvrir **Climat → Paramètres avancés**, régler **Densité potentielle** à 0 % puis à 200 % et régénérer après chaque changement. Dans **Entités**, les couronnes vertes entourent un pied brun. Le survol indique l’espèce, l’identifiant et les collisions des arbres en 2D et 3D. Les arbres restent disponibles quand **Villes et routes** est désactivé. La CLI produit le même aperçu dans `.entities.ppm` avec le réglage `climate.forest`.
 
-![Arbres et bosquets dans la vue Entités](docs/atlas-bosquets.png)
+Avec les réglages initiaux (1 024 × 1 024, graine 77), zoomer sur la côte au sud-est, près de (808, 918). Les deux pins ont des couronnes contiguës. Survoler les deux tuiles vertes entre les pieds bruns pour lire « 2D bloquée · 3D libre ». Sur chaque pied, les deux profils sont bloqués. Atlas teste uniquement les arbres au sol avec un rayon de personnage de 0,4 tuile.
+
+![Passage entre deux pins dans la vue Entités](docs/atlas-collisions-arbres.png)
 
 Dans **Monde → Entités**, survoler une plage vert citron pour lire les coordonnées des hautes herbes. Le générateur couvre 12 % des tuiles admissibles et arrondit le nombre de tuiles à l’entier inférieur. Les routes, sentiers, portes, ponts, réservations, arbres, eaux, toundras et déserts restent dégagés. La couche reste visible sans ville ni arbre et ne compte pas dans le total des entités.
 

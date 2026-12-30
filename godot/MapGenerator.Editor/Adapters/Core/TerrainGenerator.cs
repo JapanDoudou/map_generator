@@ -162,6 +162,12 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                     "village" => "Village",
                     _ => CityAdapter.PlaceName(item.Model.Key)
                 };
+                if (item.Model.IsTree)
+                {
+                    string flat = store.TreeBlocks2D(x, y) ? "bloquée" : "libre";
+                    string ground = store.TreeBlocks3D(x, y) ? "bloquée" : "libre";
+                    return $"{kind} · {item.Id} · 2D {flat} · 3D {ground}";
+                }
                 return $"{kind} · {item.Id} · {item.Area.Width} × {item.Area.Height} · Ancre ({item.X}, {item.Y})";
             }));
         }

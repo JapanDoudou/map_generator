@@ -26,18 +26,30 @@ internal static class ForestGenerator
             {
                 if (anchors[x, y] == 0 || blocked[x, y] != 0)
                     continue;
-                var species = Select(terrain.Biomes.Types[x, y], terrain.Climate.Forest[x, y], groves, x, y);
-                if (species == null)
+                if (!TryPlant(x, y))
                     continue;
-                var tree = new WorldEntity(FormattableString.Invariant($"tree-{x}-{y}"), species, x, y, Heading.North);
-                var area = tree.Area;
-                if (!Clear(area, blocked))
-                    continue;
-                store.Add(tree);
-                for (int row = area.Y; row < area.Bottom; row++)
-                    for (int column = area.X; column < area.Right; column++)
-                        blocked[column, row] = 1;
+                ulong choice = new RandomStream(profile.Seed, "tree-pair.v1", (ulong)grid.Index(x, y)).Next() % 8;
+                if (choice < 2)
+                    TryPlant(x + (choice == 0 ? -3 : 3), y);
             }
+        }
+
+        bool TryPlant(int x, int y)
+        {
+            if ((uint)x >= grid.Width)
+                return false;
+            var species = Select(terrain.Biomes.Types[x, y], terrain.Climate.Forest[x, y], groves, x, y);
+            if (species == null)
+                return false;
+            var tree = new WorldEntity(FormattableString.Invariant($"tree-{x}-{y}"), species, x, y, Heading.North);
+            var area = tree.Area;
+            if (!Clear(area, blocked))
+                return false;
+            store.Add(tree);
+            for (int row = area.Y; row < area.Bottom; row++)
+                for (int column = area.X; column < area.Right; column++)
+                    blocked[column, row] = 1;
+            return true;
         }
     }
 
