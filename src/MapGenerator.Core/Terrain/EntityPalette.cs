@@ -48,6 +48,14 @@ public static class EntityPalette
 
     internal static void Draw(EntityStore entities, Action<int, int, int> paint, CancellationToken token)
     {
+        if (entities.TallGrass is { } grass)
+            for (int y = 0; y < grass.Grid.Height; y++)
+            {
+                token.ThrowIfCancellationRequested();
+                for (int x = 0; x < grass.Grid.Width; x++)
+                    if (grass[x, y] != 0)
+                        paint(x, y, 0xc5d659);
+            }
         // Draw reservations before their contents, regardless of insertion order.
         foreach (var item in entities.Items)
             if (item.Model.Key is "city" or "village" && entities.Footprint(item) == null)

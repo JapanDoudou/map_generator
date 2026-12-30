@@ -218,6 +218,12 @@ Pour comparer les bosquets, ouvrir **Climat → Paramètres avancés**, régler 
 
 ![Arbres et bosquets dans la vue Entités](docs/atlas-bosquets.png)
 
+Dans **Monde → Entités**, survoler une plage vert citron pour lire les coordonnées des hautes herbes. Le générateur couvre 12 % des tuiles admissibles et arrondit le nombre de tuiles à l’entier inférieur. Les routes, sentiers, portes, ponts, réservations, arbres, eaux, toundras et déserts restent dégagés. La couche reste visible sans ville ni arbre et ne compte pas dans le total des entités.
+
+Pour ajuster cette proportion en CLI, ajouter par exemple `"tallGrassPercent": 25` à la racine du profil JSON v1. Utiliser 0 pour supprimer les hautes herbes et 100 pour couvrir toutes les tuiles admissibles. Atlas utilise la valeur par défaut.
+
+![Hautes herbes dans la vue Entités](docs/atlas-hautes-herbes.png)
+
 Le profil v1 accepte un groupe facultatif `climate`. Par exemple `{"model":"Latitudinal","equatorAridity":100}` assèche l’équateur. À zéro, l’équateur est humide et deux ceintures plus sèches apparaissent vers 30°. Les réglages avancés déplacent l’équateur, élargissent les tropiques, déforment les bandes par bruit et modifient la température polaire. Le refroidissement vaut par défaut 6 °C par km au-dessus de la mer. La pluie du profil et les 12 premières tuiles depuis l’eau modulent l’humidité sans changer le réseau hydrographique.
 
 Le modèle **Régional · Voronoï** (`"model":"Voronoi"`) place de 2 à 64 noyaux sur le monde entier. Un noyau peut tomber en mer. Augmenter leur nombre réduit la surface moyenne. Le poids de chaque noyau fait varier son aire. Deux bruits déforment les frontières. Une transition à zéro conserve la région la plus proche après pondération. Une valeur élevée mélange les influences voisines. Le contraste rapproche ou éloigne leurs températures et humidités.

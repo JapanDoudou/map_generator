@@ -72,6 +72,9 @@ func _initialize():
     generate.pressed.emit()
     while generate.disabled:
         await process_frame
-    assert(entities.disabled and not entities.button_pressed and not legend.is_visible_in_tree())
+    assert(not entities.disabled)
+    entities.button_pressed = true
+    assert(legend.text.begins_with("0 entités") and not focus.is_visible_in_tree())
+    assert(legend.text.contains("Herbes"))
     print("MG-046 OK")
     quit()

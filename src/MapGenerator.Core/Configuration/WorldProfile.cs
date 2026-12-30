@@ -21,6 +21,7 @@ public sealed record WorldProfile
     public ulong Seed { get; init; }
     public long MemoryBudgetBytes { get; init; } = 512L * 1024 * 1024;
     public TerrainSettings Terrain { get; init; } = new();
+    public int TallGrassPercent { get; init; } = 12;
     public ClimateSettings Climate { get; init; } = new();
     public HydrologySettings Hydrology { get; init; } = new();
     public BridgeSettings Bridges { get; init; } = new();
@@ -57,6 +58,8 @@ public sealed record WorldProfile
         Hydrology.Validate();
         ArgumentNullException.ThrowIfNull(Climate);
         Climate.Validate();
+        if (TallGrassPercent is < 0 or > 100)
+            throw new ArgumentOutOfRangeException(nameof(TallGrassPercent));
         Continents.Validate(nameof(Continents), 1);
         ArgumentNullException.ThrowIfNull(Connections);
         ArgumentNullException.ThrowIfNull(Bridges);

@@ -135,7 +135,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
 
     private static EntityView? RenderEntities(EntityStore store, byte[] colors, CancellationToken token)
     {
-        if (store.Items.Count == 0)
+        if (store.Items.Count == 0 && !store.HasGrassLayer)
             return null;
         // The worker transfers the completed store. No further writes after publication.
         var anchors = store.Items.Where(item => item.Model.Key == "house")
@@ -145,7 +145,10 @@ public sealed class TerrainGenerator : ILiveMapGenerator
 
         string? Inspect(int index)
         {
-            var items = store.At(index % store.Grid.Width, index / store.Grid.Width);
+            int x = index % store.Grid.Width, y = index / store.Grid.Width;
+            if (store.HasTallGrass(x, y))
+                return $"Hautes herbes · ({x}, {y})";
+            var items = store.At(x, y);
             if (items.Count == 0)
                 return null;
             return string.Join("\n", items.Select(item =>

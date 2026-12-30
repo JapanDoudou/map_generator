@@ -1,3 +1,4 @@
+GrassChecks.Run();
 ForestChecks.Run();
 PoissonChecks.Run();
 CityChecks.Run();

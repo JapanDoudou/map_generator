@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-059 — Atlas et la CLI affichent les hautes herbes par plages. Le profil règle la couverture des tuiles libres en préservant les sentiers.
+
 - MG-058 — Atlas et la CLI affichent les bosquets selon le climat et le biome. Survoler un arbre dans Entités indique son espèce et son identifiant.
 
 - MG-057 — La vue Potentiel forestier montre les points de placement en rose. Leur espacement minimal est maintenu aux frontières des blocs.

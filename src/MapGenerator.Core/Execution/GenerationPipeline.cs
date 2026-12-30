@@ -31,7 +31,9 @@ public static class GenerationPipeline
         preview?.Network(network);
         token.ThrowIfCancellationRequested();
         var entities = SettlementEntities.Build(profile.Grid, network, token);
-        ForestGenerator.Plant(profile, terrain, network, entities, threads, blockSize, token);
+        var blocked = VegetationMask.Build(terrain, network, token);
+        ForestGenerator.Plant(profile, terrain, blocked, entities, threads, blockSize, token);
+        entities.TallGrass = GrassGenerator.Grow(profile, terrain, blocked, token);
         preview?.Entities(entities);
         token.ThrowIfCancellationRequested();
         return new(terrain, network, entities);

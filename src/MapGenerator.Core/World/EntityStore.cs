@@ -72,6 +72,9 @@ public sealed class EntityStore(Grid grid)
     internal IEnumerable<RoadPoint> Roads { get; init; } = [];
     internal IEnumerable<RoadPoint> Gates { get; init; } = [];
     internal IEnumerable<CityLayout> Cities { get; init; } = [];
+    internal Layer<byte>? TallGrass { get; set; }
+    public bool HasGrassLayer => TallGrass != null;
+    public bool HasTallGrass(int x, int y) => TallGrass?[x, y] == 1;
     public Grid Grid => grid;
     public IReadOnlyCollection<WorldEntity> Items => entities.Values;
 

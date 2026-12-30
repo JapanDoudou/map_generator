@@ -11,13 +11,12 @@ internal static class ForestGenerator
     private static readonly EntityModel Palm = new("palm", 3, 3, 1, 2);
 
     // Linear scan in world order keeps the sparse entity index independent of worker completion.
-    internal static void Plant(WorldProfile profile, NaturalTerrain terrain, NaturalNetwork network,
+    internal static void Plant(WorldProfile profile, NaturalTerrain terrain, Layer<byte> blocked,
         EntityStore store, int threads, int blockSize, CancellationToken token)
     {
         if (profile.Climate.Forest == 0)
             return;
         var grid = profile.Grid;
-        var blocked = VegetationMask.Build(terrain, network, token);
         var anchors = PoissonDisk.Sample(grid, profile.Seed, SpacingTiles, threads, blockSize, token);
         var groves = new PerlinNoise(new RandomStream(profile.Seed, "groves.v1").Next());
         for (int y = 0; y < grid.Height; y++)
@@ -31,8 +30,13 @@ internal static class ForestGenerator
                 if (species == null)
                     continue;
                 var tree = new WorldEntity(FormattableString.Invariant($"tree-{x}-{y}"), species, x, y, Heading.North);
-                if (Clear(tree.Area, blocked))
-                    store.Add(tree);
+                var area = tree.Area;
+                if (!Clear(area, blocked))
+                    continue;
+                store.Add(tree);
+                for (int row = area.Y; row < area.Bottom; row++)
+                    for (int column = area.X; column < area.Right; column++)
+                        blocked[column, row] = 1;
             }
         }
     }
