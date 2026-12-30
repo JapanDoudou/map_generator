@@ -193,7 +193,8 @@ if (populated.Network is not { CityCount: 6, VillageCount: 3 } populatedView ||
     !populated.Colors.AsSpan().SequenceEqual(coastal.Colors) ||
     populatedView.Colors.AsSpan().SequenceEqual(coastal.Network.Colors))
     throw new InvalidOperationException("MG-045 settlement overlay");
-if (populated.Entities is not { Count: 15, HouseAnchors.Length: 6 } entities || coastal.Entities != null || alternate.Entities != null)
+if (populated.Entities is not { Count: > 15, HouseAnchors.Length: 6 } entities ||
+    coastal.Entities is not { Count: > 0, HouseAnchors.Length: 0 } || alternate.Entities != null)
     throw new InvalidOperationException("MG-046 entity overlay");
 try
 {

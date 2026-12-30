@@ -1,3 +1,4 @@
+ForestChecks.Run();
 PoissonChecks.Run();
 CityChecks.Run();
 WorldCityChecks.Run();

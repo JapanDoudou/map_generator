@@ -15,9 +15,15 @@ func _initialize():
     assert(editor.find_child("History").text.contains("8/8   Entités"))
     entities.button_pressed = true
     var legend := editor.find_child("NetworkLegend") as Label
-    assert(legend.is_visible_in_tree() and legend.text.contains("15 entités"))
+    assert(legend.is_visible_in_tree())
     var view := editor.find_child("MapView") as TextureRect
     var image := view.get("Pixels") as Image
+    var trees := 0
+    for y in image.get_height():
+        for x in image.get_width():
+            if image.get_pixel(x, y).to_html(false) == "97603c":
+                trees += 1
+    assert(legend.text.begins_with(str(15 + trees) + " entités"))
     var side := minf(view.size.x, view.size.y)
     var readout := editor.find_child("Inspect") as Label
     var anchor := Vector2i(-1, -1)
@@ -61,6 +67,7 @@ func _initialize():
     entities.button_pressed = true
     editor.find_child("Live").button_pressed = false
     editor.find_child("Settlements").button_pressed = false
+    editor.find_child("Forest").value = 0
     editor.find_child("Small").button_pressed = true
     generate.pressed.emit()
     while generate.disabled:

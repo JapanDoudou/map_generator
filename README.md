@@ -57,7 +57,7 @@ Pour reproduire le [réseau de démonstration](profiles/network-1024.json), choi
 
 En haut à gauche, choisir **Entités** puis **Voir une maison**. Chaque clic centre la carte sur la maison suivante à 1 200 %. Pour retrouver la vue d’ensemble, cliquer sur le pourcentage en bas à droite. Si la couche est grisée, activer **Villes et routes** et régénérer.
 
-La graine 77 affiche 15 entités. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`. Les rues et les parcelles viendront avec MG-048 et MG-049.
+Avec les réglages initiaux, la graine 77 affiche 15 entités urbaines et 387 arbres. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`.
 
 La CLI écrit la couche dans `atlas.entities.ppm` avec la commande ci-dessus. Chaque pixel représente une tuile. L’image sert au diagnostic, sans sérialiser l’index.
 
@@ -212,7 +212,11 @@ Les valeurs par défaut du groupe optionnel `terrain` sont `minimumArea` de 64 t
 
 ## Climat dans Atlas
 
-Dans le panneau de droite, descendre sous Hydrologie. Choisir la chaleur, l’humidité et la couverture forestière puis générer. Le survol indique la température en °C, l’humidité et le potentiel forestier en pourcentage. Ce dernier mesure la capacité du milieu à accueillir une forêt. Les arbres seront placés en F12.
+Dans le panneau de droite, descendre sous Hydrologie. Choisir la chaleur, l’humidité et la couverture forestière puis générer. Le survol indique la température en °C, l’humidité et le potentiel forestier en pourcentage. Ce dernier mesure la capacité du milieu à accueillir une forêt. Les points roses de **Potentiel forestier** indiquent les emplacements candidats.
+
+Pour comparer les bosquets, ouvrir **Climat → Paramètres avancés**, régler **Densité potentielle** à 0 % puis à 200 % et régénérer après chaque changement. Dans **Entités**, les couronnes vertes entourent un pied brun. Le survol indique l’espèce, l’identifiant et la position. Les arbres restent disponibles quand **Villes et routes** est désactivé. La CLI produit le même aperçu dans `.entities.ppm` avec le réglage `climate.forest`.
+
+![Arbres et bosquets dans la vue Entités](docs/atlas-bosquets.png)
 
 Le profil v1 accepte un groupe facultatif `climate`. Par exemple `{"model":"Latitudinal","equatorAridity":100}` assèche l’équateur. À zéro, l’équateur est humide et deux ceintures plus sèches apparaissent vers 30°. Les réglages avancés déplacent l’équateur, élargissent les tropiques, déforment les bandes par bruit et modifient la température polaire. Le refroidissement vaut par défaut 6 °C par km au-dessus de la mer. La pluie du profil et les 12 premières tuiles depuis l’eau modulent l’humidité sans changer le réseau hydrographique.
 

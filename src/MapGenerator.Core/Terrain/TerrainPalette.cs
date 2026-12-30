@@ -146,7 +146,7 @@ public static class TerrainPalette
         NaturalTerrain terrain, ulong? previewSeed, CancellationToken token)
     {
         var grid = terrain.Relief.Elevation.Grid;
-        var anchors = previewSeed.HasValue ? PoissonDisk.Sample(grid, previewSeed.Value, 8, token: token) : null;
+        var anchors = previewSeed.HasValue ? PoissonDisk.Sample(grid, previewSeed.Value, ForestGenerator.SpacingTiles, token: token) : null;
         var heat = new byte[checked(3 * grid.Count)];
         var humidity = new byte[heat.Length];
         var forest = new byte[heat.Length];

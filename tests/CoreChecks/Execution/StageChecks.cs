@@ -8,6 +8,7 @@ internal static class StageChecks
         var profile = new WorldProfile
         {
             Seed = 77,
+            Climate = new(Forest: 0),
             Grid = new(239, 211),
             Continents = new(3, 3),
             CitiesPerContinent = 2,

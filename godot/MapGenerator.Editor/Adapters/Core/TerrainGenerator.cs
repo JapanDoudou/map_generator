@@ -152,6 +152,9 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             {
                 string kind = item.Model.Key switch
                 {
+                    "oak" => "Chêne",
+                    "pine" => "Pin",
+                    "palm" => "Palmier",
                     "city" => "Ville",
                     "village" => "Village",
                     _ => CityAdapter.PlaceName(item.Model.Key)

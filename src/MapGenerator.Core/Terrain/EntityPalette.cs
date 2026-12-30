@@ -66,13 +66,17 @@ public static class EntityPalette
             {
                 int color = item.Model.Key switch
                 {
+                    "oak" => 0x52be60,
+                    "pine" => 0x28a984,
+                    "palm" => 0x95d84b,
                     "hotel" => 0xbb91ff,
                     "grocer" => 0x9ce45a,
                     "smith" => 0xff8844,
                     _ => 0xffcc45
                 };
                 Fill(item, color);
-                paint(item.X, item.Y, 0xff41a6);
+                bool tree = item.Model.Key is "oak" or "pine" or "palm";
+                paint(item.X, item.Y, tree ? 0x97603c : 0xff41a6);
             }
 
         void Fill(WorldEntity item, int color)

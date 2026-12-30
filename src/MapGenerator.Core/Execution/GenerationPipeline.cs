@@ -31,6 +31,7 @@ public static class GenerationPipeline
         preview?.Network(network);
         token.ThrowIfCancellationRequested();
         var entities = SettlementEntities.Build(profile.Grid, network, token);
+        ForestGenerator.Plant(profile, terrain, network, entities, threads, blockSize, token);
         preview?.Entities(entities);
         token.ThrowIfCancellationRequested();
         return new(terrain, network, entities);
