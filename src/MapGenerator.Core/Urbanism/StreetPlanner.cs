@@ -41,8 +41,8 @@ internal sealed class StreetPlanner(CityGenerationRequest request, CancellationT
     private void Secondary(Dictionary<RoadPoint, RoadPoint> tree)
     {
         int side = area.Width;
-        int Inset() => 5 + (int)(random.Next() % (ulong)(side / 8));
-        int Along() => 2 + (int)(random.Next() % (ulong)(side - 4));
+        int Inset() => side / 6 + (int)(random.Next() % (ulong)(side / 5));
+        int Along() => side / 8 + (int)(random.Next() % (ulong)(side - 2 * (side / 8)));
         RoadPoint[] corners = [
             new(area.X + Inset(), area.Y + Inset()), new(area.Right - 1 - Inset(), area.Y + Inset()),
             new(area.Right - 1 - Inset(), area.Bottom - 1 - Inset()), new(area.X + Inset(), area.Bottom - 1 - Inset())];

@@ -11,6 +11,13 @@ var urban = new TerrainGenerator().Generate(request with
 }, CancellationToken.None);
 if (urban.Entities is not { HouseAnchors.Length: > 6 })
     throw new InvalidOperationException("MG-102 city profile");
+foreach (var (color, name) in new[] { (0xbb91ff, "Hôtel"), (0x9ce45a, "Épicerie"), (0xff8844, "Forge") })
+{
+    var pixels = urban.Entities.Colors;
+    int offset = pixels.AsSpan().IndexOf([(byte)(color >> 16), (byte)(color >> 8), (byte)color]);
+    if (offset < 0 || urban.Entities.Inspect(offset / 3)?.Contains(name, StringComparison.Ordinal) != true)
+        throw new InvalidOperationException($"MG-103 inspection {name}");
+}
 var invalid = new MapFrame(request with { Side = 2 }, new byte[12], new short[4], new int[4])
 {
     Entities = new(new byte[12], 1, [4], _ => null)

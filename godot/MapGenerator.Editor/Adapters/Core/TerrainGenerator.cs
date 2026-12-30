@@ -154,7 +154,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                 {
                     "city" => "Ville",
                     "village" => "Village",
-                    _ => "Maison"
+                    _ => CityAdapter.PlaceName(item.Model.Key)
                 };
                 return $"{kind} · {item.Id} · {item.Area.Width} × {item.Area.Height} · Ancre ({item.X}, {item.Y})";
             }));

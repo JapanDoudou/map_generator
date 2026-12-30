@@ -18,7 +18,7 @@ Le générateur décide en deux temps pour les villes. Il choisit d’abord un t
 
 Exemple de décision locale — une cellule de Voronoï couvre une baie et une plaine. Son centre tombe en mer. On conserve la région pour la diversité spatiale. On cherche sur la plaine une emprise entière avec une sortie praticable. Si elle manque, on essaie une autre région. Un biome peut contenir plusieurs villes ou aucune.
 
-La [génération urbaine partagée](docs/adr/0028-villes.md) applique un profil unique à toutes les villes du monde. Le profil `city` v1 contient le côté en tuiles (32 à 256), le côté de la place (4 à 24 avec six tuiles de marge de chaque côté), la densité de rues secondaires, le pourcentage de parcelles bâties et l’influence de la pente (0 à 100). La simulation fournit ses propres portes, relief et graine. Sans profil urbain, les mondes v1 gardent leur réservation 8 × 8 et la maison témoin.
+La [génération urbaine partagée](docs/adr/0028-villes.md) applique un profil unique à toutes les villes du monde. Le profil `city` v1 contient le côté en tuiles (32 à 256), le côté de la place (4 à 24 avec six tuiles de marge de chaque côté), la densité de rues secondaires, le pourcentage de parcelles bâties et l’influence de la pente (0 à 100). La simulation fournit ses propres portes, relief et graine. Le [contour urbain](docs/adr/0029-contour-urbain.md) suit les voies à six pas cardinaux au maximum dans cette réservation. Les trois bâtiments les plus proches de la place accueillent dans l’ordre un hôtel, une épicerie et une forge selon le nombre de parcelles bâties. Sans profil urbain, les mondes v1 gardent leur réservation 8 × 8 et la maison témoin.
 
 ## 2. Contrat du monde et configuration
 

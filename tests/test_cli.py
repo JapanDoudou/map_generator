@@ -29,6 +29,8 @@ class CliTests(unittest.TestCase):
             pixels = prefix.with_suffix(".entities.ppm").read_bytes()
             self.assertGreater(pixels.count(bytes.fromhex("ff41a6")), 2)
             self.assertIn(bytes.fromhex("fff1c4"), pixels)
+            for service in ("bb91ff", "9ce45a", "ff8844"):
+                self.assertEqual(pixels.count(bytes.fromhex(service)), 2 * 19)
 
     def test_MG_045_settlements(self):
         with tempfile.TemporaryDirectory() as folder:

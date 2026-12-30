@@ -24,6 +24,9 @@ public partial class CityPanel : HBoxContainer
     private MapView view = null!;
     private Task<CityFrame>? pending;
     private int side;
+    private string directoryText = string.Empty;
+
+    private void Report(string message) => status.Text = message + directoryText;
 
     internal void Configure(ICityGenerator adapter, Action<IReadOnlyDictionary<string, string>> publishProfiles)
     {
@@ -54,14 +57,14 @@ public partial class CityPanel : HBoxContainer
                 }
                 catch (Exception error) when (error is JsonException or ArgumentException or IOException)
                 {
-                    status.Text = $"{Path.GetFileName(file)} · {error.Message}";
+                    Report($"{Path.GetFileName(file)} · {error.Message}");
                     GD.PushWarning(status.Text);
                 }
             }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            status.Text = error.Message;
+            Report(error.Message);
         }
         Refresh(standard);
     }
@@ -106,7 +109,7 @@ public partial class CityPanel : HBoxContainer
         if (name.Length == 0 || name.Equals(list.GetItemText(0), StringComparison.OrdinalIgnoreCase)
             || name.Any(c => !char.IsLetterOrDigit(c) && c is not (' ' or '-' or '_')))
         {
-            status.Text = "Choisissez un nom personnel avec lettres, chiffres, espaces, tirets ou soulignés.";
+            Report("Choisissez un nom personnel avec lettres, chiffres, espaces, tirets ou soulignés.");
             return;
         }
         try
@@ -117,11 +120,11 @@ public partial class CityPanel : HBoxContainer
             File.Move(file + ".tmp", file, true);
             profiles[name] = json;
             Refresh(name);
-            status.Text = $"Profil enregistré · {name}";
+            Report($"Profil enregistré · {name}");
         }
         catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException)
         {
-            status.Text = error.Message;
+            Report(error.Message);
         }
     }
 
@@ -138,7 +141,7 @@ public partial class CityPanel : HBoxContainer
             return;
         if (!ulong.TryParse(GetNode<LineEdit>("%CitySeed").Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong seed))
         {
-            status.Text = "La graine doit être un entier positif ou nul.";
+            Report("La graine doit être un entier positif ou nul.");
             return;
         }
         var settings = Read();
@@ -146,7 +149,7 @@ public partial class CityPanel : HBoxContainer
         var gates = GetNode<HBoxContainer>("%Gates").GetChildren().OfType<Button>()
             .Where(b => b.ButtonPressed).Select(b => b.GetIndex()).ToArray();
         side = settings.Side;
-        status.Text = "Génération…";
+        Report("Génération…");
         generate.Disabled = true;
         GetNode<Button>("%LoadCity").Disabled = true;
         var token = lifetime.Token;
@@ -163,14 +166,15 @@ public partial class CityPanel : HBoxContainer
         GetNode<Button>("%LoadCity").Disabled = false;
         if (result.Exception is { } failure)
         {
-            status.Text = failure.GetBaseException().Message;
+            Report(failure.GetBaseException().Message);
             return;
         }
         if (result.IsCanceled)
             return;
         var frame = result.Result;
         view.ShowCity(side, frame.Colors);
-        status.Text = $"{side} × {side}  ·  {frame.BlockCount} îlots  ·  {frame.HouseCount}/{frame.ParcelCount} parcelles bâties";
+        directoryText = $"\nLieux d’intérêt · entrées (x, y)\n{frame.Directory}";
+        Report($"{side} × {side}  ·  {frame.BlockCount} îlots  ·  {frame.HouseCount}/{frame.ParcelCount} parcelles bâties");
     }
 
     public override void _ExitTree()

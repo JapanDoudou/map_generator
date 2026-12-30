@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-103 — Les villes suivent leurs rues. Atlas liste la place, l’hôtel, l’épicerie et la forge et permet de les repérer dans le monde.
+
 - MG-102 — Atlas permet de choisir le profil des villes du monde et d’inspecter les raccordements et les maisons.
 
 - MG-101 — Le monde et la CLI génèrent les villes selon leur profil, leur terrain et leurs portes. Les anciens profils conservent leurs maisons témoins.

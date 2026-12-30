@@ -30,6 +30,11 @@ public static class EntityPalette
 
     private static void DrawStreets(CityLayout city, Action<int, int, int> paint, CancellationToken token)
     {
+        foreach (var point in city.Footprint)
+        {
+            token.ThrowIfCancellationRequested();
+            paint(point.X, point.Y, 0x527f76);
+        }
         foreach (var point in city.Streets)
         {
             token.ThrowIfCancellationRequested();
@@ -45,7 +50,7 @@ public static class EntityPalette
     {
         // Draw reservations before their contents, regardless of insertion order.
         foreach (var item in entities.Items)
-            if (item.Model != SettlementEntities.House)
+            if (item.Model.Key is "city" or "village" && entities.Footprint(item) == null)
                 Fill(item, item.Model.Key == "city" ? 0x42caff : 0x5df4bc);
         foreach (var road in entities.Roads)
         {
@@ -57,9 +62,16 @@ public static class EntityPalette
         foreach (var gate in entities.Gates)
             paint(gate.X, gate.Y, 0xff745c);
         foreach (var item in entities.Items)
-            if (item.Model == SettlementEntities.House)
+            if (item.Model.Key is not ("city" or "village"))
             {
-                Fill(item, 0xffcc45);
+                int color = item.Model.Key switch
+                {
+                    "hotel" => 0xbb91ff,
+                    "grocer" => 0x9ce45a,
+                    "smith" => 0xff8844,
+                    _ => 0xffcc45
+                };
+                Fill(item, color);
                 paint(item.X, item.Y, 0xff41a6);
             }
 

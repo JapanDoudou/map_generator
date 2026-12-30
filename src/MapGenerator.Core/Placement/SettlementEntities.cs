@@ -23,14 +23,15 @@ internal static class SettlementEntities
             var model = site.Kind == SettlementKind.City ? city : village;
             int x = site.Area.X + model.AnchorX;
             int y = site.Area.Y + model.AnchorY;
-            store.Add(new($"{model.Key}-{site.Number}", model, x, y, Heading.North));
-            if (site.Kind != SettlementKind.City)
-                continue;
-            if (!network.Cities.TryGetValue(site.Number, out var layout))
+            var reservation = new WorldEntity($"{model.Key}-{site.Number}", model, x, y, Heading.North);
+            if (site.Kind != SettlementKind.City || !network.Cities.TryGetValue(site.Number, out var layout))
             {
-                store.Add(new($"house-{site.Number}", House, x, y + 1, Heading.North));
+                store.Add(reservation);
+                if (site.Kind == SettlementKind.City)
+                    store.Add(new($"house-{site.Number}", House, x, y + 1, Heading.North));
                 continue;
             }
+            store.AddCity(reservation, layout);
             foreach (var house in layout.Houses)
             {
                 token.ThrowIfCancellationRequested();

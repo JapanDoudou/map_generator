@@ -31,6 +31,12 @@ func _initialize():
         await process_frame
     var data := (view.get("Pixels") as Image).get_data()
     assert(data.size() == 48 * 48 * 3)
+    var directory := city.find_child("CityStatus").text as String
+    for place in ["Hôtel", "Épicerie", "Forge"]:
+        if not directory.contains(place):
+            push_error("MG-103 missing " + place)
+            quit(1)
+            return
     view.call("ZoomIn")
     assert(view.scale.x > 1)
     city.find_child("ResetCity").pressed.emit()
@@ -72,6 +78,12 @@ func _initialize():
     while world.find_child("Generate").disabled:
         await process_frame
     world.find_child("Entities").button_pressed = true
+    var legend := world.find_child("NetworkLegend").text as String
+    for place in ["Hôtel", "Épicerie", "Forge"]:
+        if not legend.contains(place):
+            push_error("MG-103 missing legend " + place)
+            quit(1)
+            return
     world.find_child("FocusHouse").pressed.emit()
     print(world.find_child("Status").text, " · ", world.find_child("Inspect").text)
     assert(world.find_child("Inspect").text.contains("house-1-"))

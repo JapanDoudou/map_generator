@@ -3,7 +3,7 @@ using System.Threading;
 namespace MapGenerator.Editor.Generation;
 
 public sealed record CitySettings(int Side, int Plaza, int Streets, int Buildings, int Slope);
-public sealed record CityFrame(byte[] Colors, int BlockCount, int ParcelCount, int HouseCount);
+public sealed record CityFrame(byte[] Colors, int BlockCount, int ParcelCount, int HouseCount, string Directory);
 
 public interface ICityGenerator
 {

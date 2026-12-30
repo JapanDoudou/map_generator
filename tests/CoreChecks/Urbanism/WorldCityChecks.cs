@@ -30,12 +30,26 @@ internal static class WorldCityChecks
             foreach (var site in network.Sites.Where(s => s.Kind == SettlementKind.City))
             {
                 Check(site.Area.Width == 32, "MG-101 footprint");
+                Check(!result.Entities.At(site.Area.X, site.Area.Y).Any(e => e.Model.Key == "city"),
+                    "MG-103 square city");
                 var gates = site.Gates.Where(g => network.Gates.Contains(new(g.X, g.Y))).ToArray();
                 var plan = CityGenerator.Generate(new(profile.City, profile.Seed, site.Number, site.Area,
                     result.Terrain.Relief.Elevation, gates));
                 Check(gates.Length > 0 && plan.Houses.Count > 0 && plan.Houses.All(result.Entities.Items.Contains),
                     "MG-101 houses");
                 var a = site.Area;
+                for (int y = a.Y; y < a.Bottom; y++)
+                    for (int x = a.X; x < a.Right; x++)
+                    {
+                        bool indexed = result.Entities.At(x, y).Any(e => e.Model.Key == "city");
+                        Check(indexed == plan.Footprint.Contains(new(x, y)), "MG-103 city index");
+                    }
+                if (threads == 0)
+                {
+                    var hotel = plan.Houses.Single(h => h.Model.Key == "hotel");
+                    Check(result.Entities.Remove($"city-{site.Number}"), "MG-103 remove");
+                    Check(result.Entities.At(hotel.X, hotel.Y).SequenceEqual([hotel]), "MG-103 preserve hotel");
+                }
                 var interior = network.Cells.Keys.Where(p => p.X >= a.X && p.X < a.Right && p.Y >= a.Y && p.Y < a.Bottom);
                 Check(plan.Streets.SetEquals(interior), "MG-101 interior roads");
             }

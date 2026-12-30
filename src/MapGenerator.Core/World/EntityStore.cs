@@ -59,6 +59,16 @@ public sealed class EntityStore(Grid grid)
     private readonly Dictionary<string, WorldEntity> entities = new(StringComparer.Ordinal);
     private readonly Dictionary<int, List<WorldEntity>> tiles = new();
 
+    private readonly Dictionary<string, IReadOnlySet<RoadPoint>> footprints = new(StringComparer.Ordinal);
+
+    internal IReadOnlySet<RoadPoint>? Footprint(WorldEntity entity) => footprints.GetValueOrDefault(entity.Id);
+
+    internal void AddCity(WorldEntity city, CityLayout layout)
+    {
+        footprints.Add(city.Id, layout.Footprint);
+        Add(city);
+    }
+
     internal IEnumerable<RoadPoint> Roads { get; init; } = [];
     internal IEnumerable<RoadPoint> Gates { get; init; } = [];
     internal IEnumerable<CityLayout> Cities { get; init; } = [];
@@ -82,7 +92,7 @@ public sealed class EntityStore(Grid grid)
         if (!area.Fits(grid))
             throw new ArgumentOutOfRangeException(nameof(entity), $"Entity {entity.Id} exceeds the grid at {area}.");
         entities.Add(entity.Id, entity);
-        foreach (int index in Indices(area))
+        foreach (int index in Indices(entity))
         {
             if (!tiles.TryGetValue(index, out var bucket))
             {
@@ -97,18 +107,26 @@ public sealed class EntityStore(Grid grid)
     {
         if (!entities.Remove(id, out var entity))
             return false;
-        foreach (int index in Indices(entity.Area))
+        foreach (int index in Indices(entity))
         {
             var bucket = tiles[index];
             bucket.Remove(entity);
             if (bucket.Count == 0)
                 tiles.Remove(index);
         }
+        footprints.Remove(id);
         return true;
     }
 
-    private IEnumerable<int> Indices(TileArea area)
+    private IEnumerable<int> Indices(WorldEntity entity)
     {
+        if (Footprint(entity) is { } footprint)
+        {
+            foreach (var point in footprint)
+                yield return grid.Index(point.X, point.Y);
+            yield break;
+        }
+        var area = entity.Area;
         for (int y = area.Y; y < area.Bottom; y++)
             for (int x = area.X; x < area.Right; x++)
                 yield return grid.Index(x, y);

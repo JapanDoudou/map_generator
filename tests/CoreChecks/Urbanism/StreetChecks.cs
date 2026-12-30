@@ -19,7 +19,8 @@ internal static class StreetChecks
             }
         Check(reached.SetEquals(plan.Streets) && request.Gates.All(g => reached.Contains(new(g.X, g.Y))));
         Check(reached.All(p => p.X >= 5 && p.Y >= 6 && p.X < 69 && p.Y < 70));
-        Check(plan.Blocks.Count > 1 && plan.Blocks.Sum(b => b.Count) + reached.Count == 4096);
+        Check(plan.Blocks.Count > 1 && plan.Blocks.Sum(b => b.Count) + reached.Count == plan.Footprint.Count);
+        Check(plan.Footprint.Count < 4096 && plan.Footprint.SetEquals(plan.Blocks.SelectMany(b => b).Concat(reached)));
         Check(reached.SetEquals(CityGenerator.Generate(request).Streets));
         Check(!reached.SetEquals(CityGenerator.Generate(request with { Seed = 88 }).Streets));
         for (int y = 7; y < 69; y++)
