@@ -85,6 +85,8 @@ Les [règles de MG-043](docs/adr/0023-connexions.md) sont résolues sur les iden
 
 Chaque continent reçoit un identifiant stable dès le placement de son noyau. Son profil peut hériter des réglages globaux ou les remplacer localement. Pour les connexions, définir les voisins autorisés, la distance maximale et le nombre maximal de liaisons. Une paire peut être interdite, facultative ou obligatoire. Signaler les règles contradictoires avant le tracé.
 
+Les [marais et zones inondables](docs/adr/0039-zones-humides.md) combinent cuvettes, berges basses et humidité après le calcul du climat. Vérifier le risque hydrologique sur toute la surface agricole avant placement. Conserver la surface de drainage et les directions aval.
+
 Le [littoral](docs/adr/0038-littoral.md) distingue les falaises, les plages sans sortie et les plages ouvertes vers l’intérieur. Déterminer le débarquement naturel après incision des rivières et avant les réservations. Les autorisations entre continents et les obstacles restent à vérifier séparément.
 
 Les [ponts du profil v1](docs/adr/0024-ponts.md) utilisent `bridges.maximumSpanTiles` et `bridges.maximumRiseMeters`. La vue Réseau superpose les ouvrages au relief.

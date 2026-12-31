@@ -95,15 +95,17 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             for (int x = 0; x < request.Side; x++)
             {
                 int i = y * request.Side + x;
-                string? shore = terrain.Coast[x, y] switch
+                string? feature = terrain.Coast[x, y] switch
                 {
                     CoastKind.Landing => "Plage · Débarquement",
                     CoastKind.Beach => "Plage sans sortie",
                     CoastKind.Cliff => "Falaise",
+                    _ when terrain.Wetlands[x, y] == WetlandKind.Marsh => "Marais",
+                    _ when terrain.Wetlands[x, y] == WetlandKind.Floodplain => "Zone inondable",
                     _ => null
                 };
-                if (shore != null)
-                    labels.Add(i, shore);
+                if (feature != null)
+                    labels.Add(i, feature);
                 readings[i] = new(terrain.Climate.TemperatureC[x, y], terrain.Climate.Humidity[x, y], terrain.Climate.Forest[x, y],
                     terrain.Rivers.Footprint[x, y] == 0 ? names[terrain.Biomes.Types[x, y]] : null, terrain.Biomes.Regions[x, y]);
                 discharge[i] = terrain.Runoff.Discharge[x, y];

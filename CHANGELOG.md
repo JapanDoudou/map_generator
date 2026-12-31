@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-115 — La vue Réseau indique marais et zones inondables. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Wetlands.
+
 - MG-114 — La vue Réseau distingue les plages accessibles, les plages sans sortie et les falaises. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Coast.
 
 - MG-119 — Atlas affiche les baies et les filons de fer. Le profil JSON permet de fixer un quota par ressource.

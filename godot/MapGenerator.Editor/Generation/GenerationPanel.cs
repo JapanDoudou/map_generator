@@ -417,7 +417,7 @@ public partial class GenerationPanel : HBoxContainer
         {
             colors = overlay.Colors;
             GetNode<Label>("%NetworkLegend").Text = NetworkLegend(overlay) +
-                "\nCyan · Débarquement     Sable · Plage sans sortie\nViolet · Falaises";
+                "\nCyan · Débarquement     Sable · Plage sans sortie\nViolet · Falaises     Vert · Marais\nBleu · Inondable";
         }
         view.ShowMap(layers.Frame, colors);
     }
