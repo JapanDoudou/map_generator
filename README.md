@@ -309,3 +309,13 @@ Avec le même profil, choisir **Monde → Réseau**. Sur la graine 77, les 172 f
 Pour essayer un passage géographique orange, reprendre les coordonnées du passage local ci-dessus et choisir `"barrier":"Geographic"`. Les marches de plus de 120 m sont fermées dans ce prototype. Les routes franchissent la limite sans couper les coins. Les ponts existants relient leurs deux accès. Les [réservations](docs/adr/0042-frontieres.md) empêchent les localités, arbres et autres obstacles de recouvrir une porte. La CLI utilise les mêmes couleurs dans `.network.ppm`.
 
 ![Frontière des hauts plateaux dans Atlas](docs/atlas-frontieres.png)
+
+### Retrouver un lieu par son nom
+
+Dans **Monde → Réseau**, survoler (425, 390) avec la graine 77 et les réglages initiaux. La ville **Fauvelys** se situe dans le territoire **Brumerive**. Ouvrir **Entités → Voir une maison** pour retrouver son nom à côté de `city-1`. Avec un profil de ville détaillé, les hôtels, épiceries et forges reçoivent aussi un nom au survol.
+
+Le profil Monde v1 accepte un lexique facultatif de noms complets, par exemple `"nameLexicon":["Sélune","Val d’Aube"]`. Donner au moins un nom, chaque entrée de 1 à 40 unités UTF-16, sans espaces périphériques ni caractères de contrôle. Atlas utilise le lexique par défaut. La CLI valide le lexique et le transmet au générateur. Les images de diagnostic conservent leurs couleurs. Les noms sont disponibles dans `GenerationResult.Names` pour les consommateurs de Core.
+
+Les [homonymes](docs/adr/0043-noms.md) sont numérotés à partir de 2. Les territoires ont des noms uniques dans le monde, les localités et services dans leur territoire. Les références aux lieux restent fondées sur leurs identifiants.
+
+![Fauvelys dans Brumerive](docs/atlas-noms.png)

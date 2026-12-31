@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-129 — Les territoires, localités et services urbains reçoivent des noms reproductibles. Le profil accepte un lexique personnalisé.
+
 - MG-124 — Les frontières réservent les passages avant les localités et les obstacles. Réseau distingue les portes géographiques et événementielles.
 
 - MG-117 — Le profil Monde décrit les frontières, les passages et les conditions de donjon ou de ville. Atlas affiche les règles au survol.

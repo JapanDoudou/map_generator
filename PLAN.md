@@ -87,6 +87,8 @@ Chaque continent reçoit un identifiant stable dès le placement de son noyau. S
 
 Les [territoires](docs/adr/0040-territoires.md) regroupent les tuiles d’un même biome reliées par un côté après lissage. Chaque territoire conserve un identifiant stable, ses voisins directs et un niveau de difficulté de 1 à 3 selon son altitude moyenne. Les voisins décrivent les contacts géographiques. La difficulté ne crée aucune condition d’accès.
 
+Les [noms de lieux](docs/adr/0043-noms.md) sont dérivés après le placement, indépendamment des tirages géographiques. Les homonymes reçoivent un suffixe dans le monde pour les territoires et dans le territoire de leur ancre pour les localités et services. Conserver les identifiants pour les références de progression.
+
 Le [profil de progression](docs/adr/0041-profil-progression.md) facultatif distingue un franchissement précis d’un territoire protégé à toutes ses entrées. Contrôler le départ, les territoires et les ponts avant les routes. La difficulté ne verrouille aucun passage. Le profil décrit les prérequis, leur liaison aux objectifs et la simulation restent à réaliser.
 
 Les [franchissements](docs/adr/0042-frontieres.md) sont réservés après les ponts et avant les localités. Protéger les accès des constructions et des obstacles. Les routes respectent les coupures physiques avant toute simulation des objectifs.

@@ -17,6 +17,21 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_129_lexicon(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, saved = Path(folder) / "in", Path(folder) / "out"
+            profile = dict(version=1, nameLexicon=["Sélune", "Val d’Aube"])
+            source.write_text(json.dumps(profile))
+            result = self.cli("profile", source, saved)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(saved.read_text())["nameLexicon"], profile["nameLexicon"])
+            for invalid in [[], [None], [" "], [" Cité"], ["a\nb"], ["x" * 41]]:
+                profile["nameLexicon"] = invalid
+                source.write_text(json.dumps(profile))
+                result = self.cli("profile", source, saved)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("NameLexicon", result.stderr)
+
     def test_MG_117_progression(self):
         with tempfile.TemporaryDirectory() as folder:
             source, prefix = Path(folder) / "in", Path(folder) / "tile"

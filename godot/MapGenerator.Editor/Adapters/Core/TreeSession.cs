@@ -9,7 +9,8 @@ using MapGenerator.Editor.Generation;
 
 namespace MapGenerator.Editor.Adapters.Core;
 
-internal sealed class TreeSession(EntityStore source, byte[] colors, MapRequest request, ProgressionSettings? progression)
+internal sealed class TreeSession(EntityStore source, byte[] colors, MapRequest request, ProgressionSettings? progression,
+    WorldNames names)
 {
     // Keep existing save keys for worlds without progression. The same file path can hold different reservations.
     private readonly string world = Convert.ToHexString(SHA256.HashData(progression == null
@@ -20,7 +21,7 @@ internal sealed class TreeSession(EntityStore source, byte[] colors, MapRequest 
 
     private EntityView View(EntityStore active, TreeSave save, CancellationToken token)
     {
-        var rendered = TerrainGenerator.RenderEntities(active, colors, token);
+        var rendered = TerrainGenerator.RenderEntities(active, colors, names, token);
         return rendered with { EditTree = Edit, Inspect = Inspect };
 
         WorldEntity? TreeAt(int index) =>

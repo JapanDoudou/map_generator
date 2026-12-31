@@ -81,7 +81,9 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                 City = settlements.CityJson == null ? null : CityProfile.Read(settlements.CityJson),
                 Villages = new(settlements.Villages, settlements.Villages)
             };
-        var (terrain, network, entities) = GenerationPipeline.Run(profile, observer, token: token);
+        var world = GenerationPipeline.Run(profile, observer, token: token);
+        var (terrain, network, entities) = world;
+        var worldNames = world.Names;
         var map = terrain.Relief;
         var downstream = new int[profile.Grid.Count];
         var discharge = new long[profile.Grid.Count];
@@ -138,8 +140,8 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         var progression = terrain.Progression;
         return new(request, colors, heights, regions)
         {
-            Entities = new TreeSession(entities, colors, request, progression).Open(token),
-            Network = RenderNetwork(terrain, network, colors, labels, token),
+            Entities = new TreeSession(entities, colors, request, progression, worldNames).Open(token),
+            Network = RenderNetwork(terrain, network, colors, labels, worldNames, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
             Discharge = discharge,
@@ -147,7 +149,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             Views = new(views.Temperature, views.Humidity, views.Forest, TerrainPalette.RenderBiomes(terrain, token), terrain.Biomes.Count)
             {
                 TerritoryCount = territories.Items.Count,
-                InspectTerritory = (x, y) => DescribeTerritory(territories[x, y], progression, x, y)
+                InspectTerritory = (x, y) => DescribeTerritory(territories[x, y], worldNames, progression, x, y)
             },
             Climate = readings,
             Currents = currents,
@@ -173,11 +175,11 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         }
     }
 
-    private static string? DescribeTerritory(Territory? territory, ProgressionSettings? progression, int x, int y)
+    private static string? DescribeTerritory(Territory? territory, WorldNames names, ProgressionSettings? progression, int x, int y)
     {
         if (territory == null)
             return null;
-        string text = $"Territoire {territory.Id}  ·  Difficulté {territory.Difficulty}/3  ·  Voisins {territory.Neighbors.Count}";
+        string text = $"Territoire {territory.Id} « {names.Territories[territory.Id]} »  ·  Difficulté {territory.Difficulty}/3  ·  Voisins {territory.Neighbors.Count}";
         if (progression?.StartTerritory == territory.Id)
             text += "  ·  Départ";
         if (progression == null)
@@ -214,7 +216,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
 
     private static string ShortLabel(string label) => label.Length > 16 ? label[..15] + "…" : label;
 
-    internal static EntityView RenderEntities(EntityStore store, byte[] colors, CancellationToken token)
+    internal static EntityView RenderEntities(EntityStore store, byte[] colors, WorldNames names, CancellationToken token)
     {
         // The worker transfers the completed store. No further writes after publication.
         var anchors = store.Items.Where(item => item.Model.Key == "house")
@@ -251,13 +253,14 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                     string ground = store.TreeBlocks3D(x, y) || store.RockBlocks3D(x, y) ? "bloquée" : "libre";
                     return $"{kind} · {item.Id} · 2D {flat} · 3D {ground}";
                 }
-                return $"{kind} · {item.Id} · {item.Area.Width} × {item.Area.Height} · Ancre ({item.X}, {item.Y})";
+                string label = names.Places.TryGetValue(item.Id, out string? name) ? $"{item.Id} « {name} »" : item.Id;
+                return $"{kind} · {label} · {item.Area.Width} × {item.Area.Height} · Ancre ({item.X}, {item.Y})";
             }));
         }
     }
 
     private static NetworkView RenderNetwork(NaturalTerrain terrain, NaturalNetwork network, byte[] colors,
-        Dictionary<int, string> labels, CancellationToken token)
+        Dictionary<int, string> labels, WorldNames names, CancellationToken token)
     {
         var grid = terrain.Relief.Elevation.Grid;
         foreach (var (point, kind) in network.Cells)
@@ -278,6 +281,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             if (site.Kind == SettlementKind.City)
                 cities++;
             string name = site.Kind == SettlementKind.City ? $"Ville {site.Number}" : $"Village {site.Number}";
+            name += $" « {names.Places[site.Id]} »";
             for (int y = site.Area.Y; y < site.Area.Bottom; y++)
                 for (int x = site.Area.X; x < site.Area.Right; x++)
                     labels[y * grid.Width + x] = network.Gates.Contains(new(x, y)) ? $"{name} · Porte" : name;

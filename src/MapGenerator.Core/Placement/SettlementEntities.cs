@@ -23,7 +23,7 @@ internal static class SettlementEntities
             var model = site.Kind == SettlementKind.City ? city : village;
             int x = site.Area.X + model.AnchorX;
             int y = site.Area.Y + model.AnchorY;
-            var reservation = new WorldEntity($"{model.Key}-{site.Number}", model, x, y, Heading.North);
+            var reservation = new WorldEntity(site.Id, model, x, y, Heading.North);
             if (site.Kind != SettlementKind.City || !network.Cities.TryGetValue(site.Number, out var layout))
             {
                 store.Add(reservation);

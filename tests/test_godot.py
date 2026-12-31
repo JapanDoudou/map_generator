@@ -34,6 +34,9 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_129_names(self):
+        self.probe("names.gd", "MG-129 OK")
+
     def test_MG_124_tree_profiles(self):
         with tempfile.TemporaryDirectory() as folder:
             profile = Path(folder) / "temporary-mg124-probe.json"

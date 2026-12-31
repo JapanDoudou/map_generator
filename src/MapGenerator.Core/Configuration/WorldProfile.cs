@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json.Serialization;
 using System.Collections.Generic;
 
@@ -32,6 +33,8 @@ public sealed record WorldProfile
     public ConnectionSettings Connections { get; init; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProgressionSettings? Progression { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? NameLexicon { get; init; }
     public CountRange Continents { get; init; } = new(1, 1);
     public BiomeSettings BiomeSettings { get; init; } = new();
     public CountRange Biomes { get; init; } = new(2, 2);
@@ -64,6 +67,14 @@ public sealed record WorldProfile
         Hydrology.Validate();
         ArgumentNullException.ThrowIfNull(Climate);
         Climate.Validate();
+        if (NameLexicon != null)
+        {
+            if (NameLexicon.Count == 0)
+                throw new ArgumentException("Expected at least one place name.", nameof(NameLexicon));
+            foreach (string name in NameLexicon)
+                if (string.IsNullOrWhiteSpace(name) || name.Length > 40 || name.Trim() != name || name.Any(char.IsControl))
+                    throw new ArgumentException("Expected a trimmed name of 1 to 40 characters without controls.", nameof(NameLexicon));
+        }
         if (BerryBushes < 0)
             throw new ArgumentOutOfRangeException(nameof(BerryBushes));
         if (IronVeins < 0)

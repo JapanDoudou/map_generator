@@ -1,3 +1,4 @@
+NameChecks.Run();
 FrontierChecks.Run();
 ProgressionChecks.Run();
 TerritoryChecks.Run();

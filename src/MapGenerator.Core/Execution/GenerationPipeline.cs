@@ -14,6 +14,8 @@ public delegate void StageObserver(GenerationStageSnapshot stage, ReadOnlySpan<b
 
 public sealed record GenerationResult(NaturalTerrain Terrain, NaturalNetwork Network, EntityStore Entities)
 {
+    public WorldNames Names { get; internal init; } = WorldNames.Empty;
+
     public void Deconstruct(out NaturalTerrain terrain, out NaturalNetwork network) => (terrain, network) = (Terrain, Network);
 }
 
@@ -32,6 +34,7 @@ public static class GenerationPipeline
         preview?.Network(network);
         token.ThrowIfCancellationRequested();
         var entities = SettlementEntities.Build(profile.Grid, network, token);
+        var names = WorldNames.Assign(profile, terrain.Territories, entities, token);
         var blocked = VegetationMask.Build(terrain, network, token);
         ForestGenerator.Plant(profile, terrain, blocked, entities, threads, blockSize, token);
         RockGenerator.Place(profile, terrain.Relief.Elevation, blocked, entities, threads, blockSize, token);
@@ -39,6 +42,6 @@ public static class GenerationPipeline
         entities.TallGrass = GrassGenerator.Grow(profile, terrain, blocked, token);
         preview?.Entities(entities);
         token.ThrowIfCancellationRequested();
-        return new(terrain, network, entities);
+        return new(terrain, network, entities) { Names = names };
     }
 }
