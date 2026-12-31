@@ -1,3 +1,4 @@
+CoastChecks.Run();
 ResourceChecks.Run();
 RockChecks.Run();
 TreeSaveChecks.Run();

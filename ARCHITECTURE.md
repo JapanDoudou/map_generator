@@ -27,6 +27,7 @@ Dans Main.tscn, Bootstrap fournit déjà un ILiveMapGenerator. Pour réutiliser 
 | Océan, lacs, cuvettes, directions, débits, sources, lits et courants | [Hydrologie](src/MapGenerator.Core/Hydrology/) | [Drainage](tests/CoreChecks/Hydrology/) |
 | Climat, humidité, potentiel forestier et [biomes](docs/adr/0021-biomes.md) | [Climat](src/MapGenerator.Core/Climate/) | [Climat](tests/CoreChecks/Climate/) |
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
+| Littoral et débarquement naturel | [Classification](src/MapGenerator.Core/Terrain/CoastMap.cs), [ADR 0038](docs/adr/0038-littoral.md) | [Core](tests/CoreChecks/Terrain/CoastChecks.cs), [Atlas](tests/coast.gd) |
 | Accès côtiers, ponts et vue Réseau | [Ponts](src/MapGenerator.Core/Roads/BridgePlanner.cs), [Palette](src/MapGenerator.Core/Terrain/NetworkPalette.cs) | [Traversées](tests/CoreChecks/Roads/BridgeChecks.cs), [Atlas](tests/bridges.gd) |
 | Localités et réseau du terrain naturel | [Placement](src/MapGenerator.Core/Placement/NaturalSites.cs), [Réseau](src/MapGenerator.Core/Roads/Network/NaturalNetwork.cs) | [Rejeu et accès](tests/CoreChecks/Placement/NaturalNetworkChecks.cs), [Atlas](tests/settlements.gd) |
 | Rochers et formations | [Placement](src/MapGenerator.Core/Vegetation/RockGenerator.cs), [ADR 0036](docs/adr/0036-rochers.md) | [Core](tests/CoreChecks/Vegetation/RockChecks.cs), [Atlas](tests/rocks.gd) |

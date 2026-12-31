@@ -5,7 +5,8 @@ using System.Threading;
 namespace MapGenerator.Core;
 
 public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<int> Downstream, RunoffMap Runoff, RiverMap Rivers,
-    RiverCurrents Currents, ClimateMap Climate, BiomeMap Biomes, ConnectionPlan Connections, IReadOnlyList<CoastalBridge> Bridges)
+    RiverCurrents Currents, ClimateMap Climate, BiomeMap Biomes, ConnectionPlan Connections, IReadOnlyList<CoastalBridge> Bridges,
+    CoastMap Coast)
 {
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
         => Generate(profile, threads, blockSize, null, token);
@@ -32,9 +33,10 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
         preview?.Climate(climate, water, rivers);
         var biomes = BiomeGenerator.Compute(profile, climate, water, token);
         preview?.Biomes(biomes, rivers);
+        var coast = CoastMap.Compute(final.Elevation, water, rivers.Footprint, token);
         var bridges = BridgePlanner.Reserve(final, water, rivers.Footprint, connections, profile.Bridges, token);
         preview?.Bridges(bridges);
-        return new(final, water, downstream, runoff, rivers, currents, climate, biomes, connections, bridges);
+        return new(final, water, downstream, runoff, rivers, currents, climate, biomes, connections, bridges, coast);
     }
 
     private static void VerifyDrainage(RiverMap rivers, DrainageMap water, short sea, CancellationToken token)

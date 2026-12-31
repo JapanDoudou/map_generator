@@ -85,6 +85,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         var currents = new CurrentReading[profile.Grid.Count];
         var sources = new bool[profile.Grid.Count];
         string?[] names = [null, "Toundra", "Taïga", "Prairie", "Désert", "Forêt tempérée", "Savane", "Forêt tropicale"];
+        var labels = new Dictionary<int, string>();
         var readings = new ClimateReading[profile.Grid.Count];
         var heights = new short[profile.Grid.Count];
         var regions = new int[profile.Grid.Count];
@@ -94,6 +95,15 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             for (int x = 0; x < request.Side; x++)
             {
                 int i = y * request.Side + x;
+                string? shore = terrain.Coast[x, y] switch
+                {
+                    CoastKind.Landing => "Plage · Débarquement",
+                    CoastKind.Beach => "Plage sans sortie",
+                    CoastKind.Cliff => "Falaise",
+                    _ => null
+                };
+                if (shore != null)
+                    labels.Add(i, shore);
                 readings[i] = new(terrain.Climate.TemperatureC[x, y], terrain.Climate.Humidity[x, y], terrain.Climate.Forest[x, y],
                     terrain.Rivers.Footprint[x, y] == 0 ? names[terrain.Biomes.Types[x, y]] : null, terrain.Biomes.Regions[x, y]);
                 discharge[i] = terrain.Runoff.Discharge[x, y];
@@ -121,7 +131,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         return new(request, colors, heights, regions)
         {
             Entities = new TreeSession(entities, colors, request).Open(token),
-            Network = RenderNetwork(terrain, network, colors, token),
+            Network = RenderNetwork(terrain, network, colors, labels, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
             Discharge = discharge,
@@ -175,20 +185,20 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         }
     }
 
-    private static NetworkView RenderNetwork(NaturalTerrain terrain, NaturalNetwork network, byte[] colors, CancellationToken token)
+    private static NetworkView RenderNetwork(NaturalTerrain terrain, NaturalNetwork network, byte[] colors,
+        Dictionary<int, string> labels, CancellationToken token)
     {
-        var labels = new Dictionary<int, string>();
         var grid = terrain.Relief.Elevation.Grid;
+        foreach (var (point, kind) in network.Cells)
+        {
+            token.ThrowIfCancellationRequested();
+            labels[point.Y * grid.Width + point.X] = kind == RoadKind.Main ? "Route" : "Chemin";
+        }
         foreach (var bridge in terrain.Bridges)
         {
             string label = $"Pont {bridge.First}–{bridge.Second}";
             foreach (var point in bridge.Axis)
-                labels.Add(point.Y * grid.Width + point.X, label);
-        }
-        foreach (var (point, kind) in network.Cells)
-        {
-            token.ThrowIfCancellationRequested();
-            labels.TryAdd(point.Y * grid.Width + point.X, kind == RoadKind.Main ? "Route" : "Chemin");
+                labels[point.Y * grid.Width + point.X] = label;
         }
         int cities = 0;
         foreach (var site in network.Sites)

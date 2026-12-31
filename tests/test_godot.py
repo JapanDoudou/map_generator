@@ -32,6 +32,9 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_114_coast(self):
+        self.probe("coast.gd", "MG-114 OK")
+
     def test_MG_119_resources(self):
         self.probe("resources.gd", "MG-119 OK")
 

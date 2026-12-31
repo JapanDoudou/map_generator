@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-114 — La vue Réseau distingue les plages accessibles, les plages sans sortie et les falaises. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Coast.
+
 - MG-119 — Atlas affiche les baies et les filons de fer. Le profil JSON permet de fixer un quota par ressource.
 
 - MG-118 — Le relief détermine les rochers et formations visibles dans Entités. Atlas indique leurs collisions en 2D et au sol en 3D.

@@ -19,6 +19,20 @@ public static class NetworkPalette
             for (int x = 0; x < grid.Width; x++)
             {
                 int i = 3 * grid.Index(x, y);
+                int coast = terrain.Coast[x, y] switch
+                {
+                    CoastKind.Landing => 0x5be6ff,
+                    CoastKind.Beach => 0xf6d982,
+                    CoastKind.Cliff => 0xc893f5,
+                    _ => 0
+                };
+                if (coast != 0)
+                {
+                    colors[i] = (byte)(coast >> 16);
+                    colors[i + 1] = (byte)(coast >> 8);
+                    colors[i + 2] = (byte)coast;
+                    continue;
+                }
                 colors[i] = (byte)(natural[i] / 2 + 12);
                 colors[i + 1] = (byte)(natural[i + 1] / 2 + 21);
                 colors[i + 2] = (byte)(natural[i + 2] / 2 + 29);
