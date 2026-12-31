@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-119 — Atlas affiche les baies et les filons de fer. Le profil JSON permet de fixer un quota par ressource.
+
 - MG-118 — Le relief détermine les rochers et formations visibles dans Entités. Atlas indique leurs collisions en 2D et au sol en 3D.
 
 - MG-131 — Dans Monde et Ville, écarter ou rapprocher deux doigts sur le trackpad ajuste le zoom autour du pointeur.

@@ -74,6 +74,7 @@ public static class EntityPalette
             {
                 int color = item.Model.Key switch
                 {
+                    "iron" => 0x239ebe,
                     "outcrop" => 0x939db4,
                     "oak" => 0x52be60,
                     "pine" => 0x28a984,
@@ -84,8 +85,15 @@ public static class EntityPalette
                     _ => 0xffcc45
                 };
                 Fill(item, color);
-                int anchor = item.Model.IsTree ? 0x97603c : 0xff41a6;
-                paint(item.X, item.Y, item.Model.IsRock ? 0xdae1ed : anchor);
+                int anchor = item.Model.Key switch
+                {
+                    "berry" => 0xfa4859,
+                    "iron" => 0x62e5ff,
+                    _ when item.Model.IsTree => 0x97603c,
+                    _ when item.Model.IsRock => 0xdae1ed,
+                    _ => 0xff41a6
+                };
+                paint(item.X, item.Y, anchor);
             }
 
         void Fill(WorldEntity item, int color)

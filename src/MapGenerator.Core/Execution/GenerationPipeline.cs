@@ -27,6 +27,7 @@ public static class GenerationPipeline
         token.ThrowIfCancellationRequested();
         var preview = observer == null ? null : new StagePreview(profile.Grid, observer, token);
         var terrain = NaturalTerrain.Generate(profile, threads, blockSize, preview, token);
+        var resources = ResourceSites.Survey(profile, terrain, threads, blockSize, token);
         var network = NaturalNetwork.Build(profile, terrain, token);
         preview?.Network(network);
         token.ThrowIfCancellationRequested();
@@ -34,6 +35,7 @@ public static class GenerationPipeline
         var blocked = VegetationMask.Build(terrain, network, token);
         ForestGenerator.Plant(profile, terrain, blocked, entities, threads, blockSize, token);
         RockGenerator.Place(profile, terrain.Relief.Elevation, blocked, entities, threads, blockSize, token);
+        resources.Place(profile, blocked, entities, token);
         entities.TallGrass = GrassGenerator.Grow(profile, terrain, blocked, token);
         preview?.Entities(entities);
         token.ThrowIfCancellationRequested();

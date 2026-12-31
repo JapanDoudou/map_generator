@@ -20,7 +20,8 @@ func _initialize():
     var image := view.get("Pixels") as Image
     var trees := count_anchors(image, "97603c")
     var rocks := count_anchors(image, "dae1ed")
-    assert(legend.text.begins_with(str(15 + trees + rocks) + " entités"))
+    var resources := count_anchors(image, "fa4859") + count_anchors(image, "62e5ff")
+    assert(legend.text.begins_with(str(15 + trees + rocks + resources) + " entités"))
     var side := minf(view.size.x, view.size.y)
     var readout := editor.find_child("Inspect") as Label
     var anchor := Vector2i(-1, -1)
@@ -72,7 +73,8 @@ func _initialize():
     assert(not entities.disabled)
     entities.button_pressed = true
     rocks = count_anchors(view.get("Pixels"), "dae1ed")
-    assert(legend.text.begins_with(str(rocks) + " entités") and not focus.is_visible_in_tree())
+    resources = count_anchors(view.get("Pixels"), "fa4859") + count_anchors(view.get("Pixels"), "62e5ff")
+    assert(legend.text.begins_with(str(rocks + resources) + " entités") and not focus.is_visible_in_tree())
     assert(legend.text.contains("Herbes"))
     print("MG-046 OK")
     quit()

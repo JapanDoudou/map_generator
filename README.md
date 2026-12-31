@@ -57,7 +57,7 @@ Pour reproduire le [réseau de démonstration](profiles/network-1024.json), choi
 
 En haut à gauche, choisir **Entités** puis **Voir une maison**. Chaque clic centre la carte sur la maison suivante à 1 200 %. Pour retrouver la vue d’ensemble, cliquer sur le pourcentage en bas à droite. Si la couche est grisée, activer **Villes et routes** et régénérer.
 
-Avec les réglages initiaux, la graine 77 affiche 15 entités urbaines, 478 arbres et 655 rochers ou formations. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`.
+Avec les réglages initiaux, la graine 77 affiche 15 entités urbaines, 478 arbres, 655 rochers ou formations, 240 buissons à baies et 365 filons de fer. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`.
 
 La CLI écrit la couche dans `atlas.entities.ppm` avec la commande ci-dessus. Chaque pixel représente une tuile. L’image sert au diagnostic, sans sérialiser l’index.
 
@@ -229,7 +229,13 @@ Dans **Monde → Entités**, les points gris clair indiquent les rochers et le c
 
 ![Formation rocheuse dans Atlas](docs/atlas-rochers.png)
 
-Dans **Monde → Entités**, survoler une plage vert citron pour lire les coordonnées des hautes herbes. Le générateur couvre 12 % des tuiles admissibles et arrondit le nombre de tuiles à l’entier inférieur. Les routes, sentiers, portes, ponts, réservations, arbres, rochers, eaux, toundras et déserts restent dégagés. La couche reste visible sans ville ni arbre et ne compte pas dans le total des entités.
+Dans **Monde → Entités**, repérer les baies rouges dans les plaines humides et les filons de fer cyan en altitude. Zoomer près de (288, 943) sur la graine 77 et survoler les sept tuiles du filon. Elles partagent le même identifiant `iron-288-943`.
+
+La CLI accepte par exemple `"berryBushes": 4` et `"ironVeins": 2` à la racine du profil JSON v1. Chaque nombre fixe un quota mondial exact. Zéro désactive la ressource. Un champ omis conserve tous les sites compatibles, comme dans Atlas. Un quota impossible interrompt la génération et indique le nombre de sites disponibles. Voir les [critères de placement](docs/adr/0037-ressources.md).
+
+![Filon de fer dans Atlas](docs/atlas-ressources.png)
+
+Dans **Monde → Entités**, survoler une plage vert citron pour lire les coordonnées des hautes herbes. Le générateur couvre 12 % des tuiles admissibles et arrondit le nombre de tuiles à l’entier inférieur. Les routes, sentiers, portes, ponts, réservations, arbres, rochers, baies, filons, eaux, toundras et déserts restent dégagés. La couche reste visible sans ville ni arbre et ne compte pas dans le total des entités.
 
 Pour ajuster cette proportion en CLI, ajouter par exemple `"tallGrassPercent": 25` à la racine du profil JSON v1. Utiliser 0 pour supprimer les hautes herbes et 100 pour couvrir toutes les tuiles admissibles. Atlas utilise la valeur par défaut.
 

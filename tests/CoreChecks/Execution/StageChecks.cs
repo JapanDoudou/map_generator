@@ -30,7 +30,7 @@ internal static class StageChecks
                 }
         }
         Check(GenerationPipeline.Run(profile with { CitiesPerContinent = 0 }).Entities.Items.All(e =>
-            e.Model.Key is "rock" or "outcrop"), "MG-046 empty");
+            e.Model.Key is "rock" or "outcrop" or "berry" or "iron"), "MG-046 empty");
         string[] names = ["Relief", "Sources", "Rivières", "Température", "Biomes", "Ponts", "Villes et routes", "Entités"];
         foreach (int threads in new[] { 1, 2, 4, 0 })
         {

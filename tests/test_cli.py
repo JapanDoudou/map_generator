@@ -17,6 +17,25 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_119_resources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, prefix = Path(folder) / "in", Path(folder) / "tile"
+            data = dict(version=1, seed=77, grid=dict(width=377, height=351),
+                        citiesPerContinent=2, terrain=dict(minimumArea=60000),
+                        berryBushes=4, ironVeins=2)
+            source.write_text(json.dumps(data))
+            result = self.cli("terrain", source, prefix)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            pixels = prefix.with_suffix(".entities.ppm").read_bytes()
+            for color, count in (("fa4859", 4), ("62e5ff", 2), ("239ebe", 12)):
+                self.assertEqual(pixels.count(bytes.fromhex(color)), count)
+            data["berryBushes"] = 999999
+            source.write_text(json.dumps(data))
+            result = self.cli("terrain", source, Path(folder) / "invalid")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("berryBushes quota 999999", result.stderr)
+            self.assertFalse(list(Path(folder).glob("invalid*")))
+
     def test_MG_101_city(self):
         with tempfile.TemporaryDirectory() as folder:
             source, prefix = Path(folder) / "in", Path(folder) / "tile"

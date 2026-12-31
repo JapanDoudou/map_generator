@@ -153,6 +153,8 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             {
                 string kind = item.Model.Key switch
                 {
+                    "berry" => "Baies",
+                    "iron" => "Filon de fer",
                     "rock" => "Rocher",
                     "outcrop" => "Formation rocheuse",
                     "oak" => "Chêne",

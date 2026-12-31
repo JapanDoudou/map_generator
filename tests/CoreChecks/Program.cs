@@ -1,3 +1,4 @@
+ResourceChecks.Run();
 RockChecks.Run();
 TreeSaveChecks.Run();
 GrassChecks.Run();

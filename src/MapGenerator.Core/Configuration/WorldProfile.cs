@@ -21,6 +21,10 @@ public sealed record WorldProfile
     public ulong Seed { get; init; }
     public long MemoryBudgetBytes { get; init; } = 512L * 1024 * 1024;
     public TerrainSettings Terrain { get; init; } = new();
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? BerryBushes { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? IronVeins { get; init; }
     public int TallGrassPercent { get; init; } = 12;
     public ClimateSettings Climate { get; init; } = new();
     public HydrologySettings Hydrology { get; init; } = new();
@@ -58,6 +62,10 @@ public sealed record WorldProfile
         Hydrology.Validate();
         ArgumentNullException.ThrowIfNull(Climate);
         Climate.Validate();
+        if (BerryBushes < 0)
+            throw new ArgumentOutOfRangeException(nameof(BerryBushes));
+        if (IronVeins < 0)
+            throw new ArgumentOutOfRangeException(nameof(IronVeins));
         if (TallGrassPercent is < 0 or > 100)
             throw new ArgumentOutOfRangeException(nameof(TallGrassPercent));
         Continents.Validate(nameof(Continents), 1);
