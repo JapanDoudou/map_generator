@@ -50,8 +50,30 @@ func _initialize():
             await RenderingServer.frame_post_draw
             root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
             assert(view.texture.get_image().get_data() == image.get_data())
+    var isolated := true
+    if "--check-profile" in OS.get_cmdline_user_args():
+        var path := OS.get_cmdline_user_args()[0].trim_prefix("--progression=")
+        if path.get_file() != "temporary-mg124-probe.json":
+            quit(1)
+            return
+        var file := FileAccess.open(path, FileAccess.WRITE)
+        file.store_string('{"version":1,"startTerritory":54980,"rules":[]}')
+        file.close()
+        generate.pressed.emit()
+        while generate.disabled:
+            await process_frame
+        view.call("TreeActionAt", point, true)
+        while generate.disabled:
+            await process_frame
+        print(editor.find_child("Status").text)
+        isolated = editor.find_child("Status").text.contains("Aucune sauvegarde")
     for file in DirAccess.get_files_at(folder):
         DirAccess.remove_absolute(folder.path_join(file))
     DirAccess.remove_absolute(folder)
+    if not isolated:
+        quit(1)
+        return
+    if "--check-profile" in OS.get_cmdline_user_args():
+        print("MG-124 saves")
     print("MG-061 OK")
     quit()

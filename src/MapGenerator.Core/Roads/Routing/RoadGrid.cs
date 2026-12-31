@@ -12,6 +12,7 @@ public sealed class RoadGrid
 {
     private readonly Layer<double> costs;
     private readonly RoadTile[] tiles;
+    internal FrontierMap? Frontiers { get; init; }
     public Grid Grid => costs.Grid;
     public double Minimum { get; }
     public double this[int x, int y] => costs[x, y];

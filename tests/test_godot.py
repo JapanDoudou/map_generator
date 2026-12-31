@@ -34,6 +34,25 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_124_tree_profiles(self):
+        with tempfile.TemporaryDirectory() as folder:
+            profile = Path(folder) / "temporary-mg124-probe.json"
+            profile.write_text(Path("profiles/progression.json").read_text())
+            self.probe("tree_save.gd", "MG-124 saves", timeout=60,
+                       args=("--", f"--progression={profile}", "--check-profile"))
+
+    def test_MG_124_frontiers(self):
+        path = Path("profiles/progression.json").resolve()
+        self.probe("frontiers.gd", "MG-124 OK", args=("--", f"--progression={path}"))
+
+        with tempfile.TemporaryDirectory() as folder:
+            data = json.loads(path.read_text())
+            data["rules"][0].update(scope="Passage", barrier="Geographic",
+                                    passage=dict(fromX=871, fromY=162, toX=871, toY=163))
+            local = Path(folder) / "local.json"
+            local.write_text(json.dumps(data))
+            self.probe("frontiers.gd", "MG-124 OK", args=("--", f"--progression={local}", "--local"))
+
     def test_MG_117_progression(self):
         path = Path("profiles/progression.json").resolve()
         self.probe("progression.gd", "MG-117 OK", args=("--", f"--progression={path}"))

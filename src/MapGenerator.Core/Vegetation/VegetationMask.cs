@@ -15,6 +15,12 @@ internal static class VegetationMask
                 if (terrain.Biomes.Types[x, y] == 0 || terrain.Rivers.Footprint[x, y] != 0)
                     blocked[x, y] = 1;
         }
+        foreach (var edge in terrain.Frontiers.Crossings)
+        {
+            token.ThrowIfCancellationRequested();
+            blocked[edge.A.X, edge.A.Y] = 1;
+            blocked[edge.B.X, edge.B.Y] = 1;
+        }
         foreach (var site in network.Sites)
             for (int y = site.Area.Y; y < site.Area.Bottom; y++)
             {

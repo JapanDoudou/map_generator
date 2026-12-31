@@ -138,7 +138,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         var progression = terrain.Progression;
         return new(request, colors, heights, regions)
         {
-            Entities = new TreeSession(entities, colors, request).Open(token),
+            Entities = new TreeSession(entities, colors, request, progression).Open(token),
             Network = RenderNetwork(terrain, network, colors, labels, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
@@ -283,7 +283,15 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                     labels[y * grid.Width + x] = network.Gates.Contains(new(x, y)) ? $"{name} · Porte" : name;
         }
         var pixels = NetworkPalette.Render(terrain, colors, network, token);
-        return new(pixels, terrain.Bridges.Count, cities, network.Sites.Count - cities, labels);
+        foreach (var gate in terrain.Frontiers.Crossings)
+        {
+            token.ThrowIfCancellationRequested();
+            string feature = "Franchissement · " + string.Join(" + ", gate.Rules.Select(r => ShortLabel(r.Id)));
+            labels[gate.A.Y * grid.Width + gate.A.X] = feature;
+            labels[gate.B.Y * grid.Width + gate.B.X] = feature;
+        }
+        return new(pixels, terrain.Bridges.Count, cities, network.Sites.Count - cities, labels)
+        { CrossingCount = terrain.Frontiers.Crossings.Count };
     }
 
     private static string Describe(ConnectionPlan plan, int count)

@@ -51,6 +51,13 @@ public static class NetworkPalette
             Landing(bridge.Axis[0]);
             Landing(bridge.Axis[^1]);
         }
+        foreach (var gate in terrain.Frontiers.Crossings)
+        {
+            token.ThrowIfCancellationRequested();
+            int color = gate.Geographic ? 0xff9242 : 0xff58c5;
+            Disk(colors, grid, gate.A, 0, color);
+            Disk(colors, grid, gate.B, 0, color);
+        }
         return colors;
 
         void Landing(RoadPoint point)

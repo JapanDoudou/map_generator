@@ -89,6 +89,8 @@ Les [territoires](docs/adr/0040-territoires.md) regroupent les tuiles d’un mê
 
 Le [profil de progression](docs/adr/0041-profil-progression.md) facultatif distingue un franchissement précis d’un territoire protégé à toutes ses entrées. Contrôler le départ, les territoires et les ponts avant les routes. La difficulté ne verrouille aucun passage. Le profil décrit les prérequis, leur liaison aux objectifs et la simulation restent à réaliser.
 
+Les [franchissements](docs/adr/0042-frontieres.md) sont réservés après les ponts et avant les localités. Protéger les accès des constructions et des obstacles. Les routes respectent les coupures physiques avant toute simulation des objectifs.
+
 Les [marais et zones inondables](docs/adr/0039-zones-humides.md) combinent cuvettes, berges basses et humidité après le calcul du climat. Vérifier le risque hydrologique sur toute la surface agricole avant placement. Conserver la surface de drainage et les directions aval.
 
 Le [littoral](docs/adr/0038-littoral.md) distingue les falaises, les plages sans sortie et les plages ouvertes vers l’intérieur. Déterminer le débarquement naturel après incision des rivières et avant les réservations. Les autorisations entre continents et les obstacles restent à vérifier séparément.

@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-124 — Les frontières réservent les passages avant les localités et les obstacles. Réseau distingue les portes géographiques et événementielles.
+
 - MG-117 — Le profil Monde décrit les frontières, les passages et les conditions de donjon ou de ville. Atlas affiche les règles au survol.
 
 - MG-116 — Atlas indique les territoires, leurs voisins et leur difficulté. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Territories.

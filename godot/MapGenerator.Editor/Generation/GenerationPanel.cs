@@ -427,6 +427,12 @@ public partial class GenerationPanel : HBoxContainer
             colors = overlay.Colors;
             GetNode<Label>("%NetworkLegend").Text = NetworkLegend(overlay) +
                 "\nCyan · Débarquement     Sable · Plage sans sortie\nViolet · Falaises     Vert · Marais\nBleu · Inondable";
+            if (overlay.CrossingCount > 0)
+            {
+                string count = overlay.CrossingCount == 1 ? "1 franchissement" : $"{overlay.CrossingCount} franchissements";
+                GetNode<Label>("%NetworkLegend").Text +=
+                    $"\nFrontières · {count}\nRose · Événement     Orange · Géographie";
+            }
         }
         view.ShowMap(layers.Frame, colors);
     }

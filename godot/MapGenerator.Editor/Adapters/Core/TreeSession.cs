@@ -9,9 +9,12 @@ using MapGenerator.Editor.Generation;
 
 namespace MapGenerator.Editor.Adapters.Core;
 
-internal sealed class TreeSession(EntityStore source, byte[] colors, MapRequest request)
+internal sealed class TreeSession(EntityStore source, byte[] colors, MapRequest request, ProgressionSettings? progression)
 {
-    private readonly string world = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request)));
+    // Keep existing save keys for worlds without progression. The same file path can hold different reservations.
+    private readonly string world = Convert.ToHexString(SHA256.HashData(progression == null
+        ? JsonSerializer.SerializeToUtf8Bytes(request)
+        : JsonSerializer.SerializeToUtf8Bytes(new { request, progression })));
 
     internal EntityView Open(CancellationToken token) => View(source, new(source, world), token);
 

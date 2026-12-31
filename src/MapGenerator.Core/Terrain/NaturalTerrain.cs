@@ -8,6 +8,7 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
     RiverCurrents Currents, ClimateMap Climate, BiomeMap Biomes, ConnectionPlan Connections, IReadOnlyList<CoastalBridge> Bridges,
     CoastMap Coast, WetlandMap Wetlands, TerritoryMap Territories)
 {
+    public FrontierMap Frontiers { get; private init; } = FrontierMap.Empty;
     public ProgressionSettings? Progression { get; init; }
 
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
@@ -43,8 +44,11 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
         var terrain = new NaturalTerrain(final, water, downstream, runoff, rivers, currents, climate, biomes, connections, bridges,
             coast, wetlands, territories)
         { Progression = profile.Progression };
-        profile.Progression?.CheckTerrain(terrain, token);
-        return terrain;
+        if (profile.Progression == null)
+            return terrain;
+        profile.Progression.CheckTerrain(terrain, token);
+        var frontiers = FrontierMap.Reserve(profile.Progression, territories, final.Elevation, rivers.Footprint, bridges, token);
+        return terrain with { Frontiers = frontiers };
     }
 
     private static void VerifyDrainage(RiverMap rivers, DrainageMap water, short sea, CancellationToken token)

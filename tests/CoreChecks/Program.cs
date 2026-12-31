@@ -1,3 +1,4 @@
+FrontierChecks.Run();
 ProgressionChecks.Run();
 TerritoryChecks.Run();
 WetlandChecks.Run();

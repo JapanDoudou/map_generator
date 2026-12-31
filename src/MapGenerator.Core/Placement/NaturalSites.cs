@@ -13,7 +13,12 @@ internal static class NaturalSites
     internal static List<Settlement> Place(WorldProfile profile, NaturalTerrain terrain, Layer<int> land, CancellationToken token)
     {
         var grid = profile.Grid;
-        var filter = new SiteFilter(grid, (x, y) => land[x, y] > 0 ? SiteIssue.None : SiteIssue.Water, token);
+        var filter = new SiteFilter(grid, (x, y) =>
+        {
+            if (land[x, y] == 0)
+                return SiteIssue.Water;
+            return terrain.Frontiers.Reserved(x, y) ? SiteIssue.Reserved : SiteIssue.None;
+        }, token);
         var sites = new List<Settlement>();
         var reservations = new List<ScoredSite>();
         int cities = 0, villages = 0;

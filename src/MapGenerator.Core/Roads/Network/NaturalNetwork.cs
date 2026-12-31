@@ -29,7 +29,8 @@ public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDi
             for (int y = site.Area.Y; y < site.Area.Bottom; y++)
                 for (int x = site.Area.X; x < site.Area.Right; x++)
                     dry[x, y] = 0;
-        var roads = new RoadGrid(profile.Grid, Sample, token: token);
+        var roads = new RoadGrid(profile.Grid, Sample, token: token)
+        { Frontiers = terrain.Progression == null ? null : terrain.Frontiers };
         var regions = terrain.Relief.Land.Regions;
         foreach (var group in sites.GroupBy(s => regions[s.Area.X, s.Area.Y]))
         {

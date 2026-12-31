@@ -298,6 +298,14 @@ Dans un profil JSON Monde v1 utilisé par la CLI, placer le contenu de ce fichie
 - `startTerritory` indique le départ. Chaque règle possède un `id` unique, une `source` et une `target`.
 - `scope` vaut `Territory` pour couvrir toutes les entrées, même depuis un troisième territoire. Pour contrôler uniquement la porte locale de l’exemple, choisir `Passage` et ajouter `"passage":{"fromX":871,"fromY":162,"toX":871,"toY":163}`. Pour un pont maritime, donner ses deux accès. Le contrôle couvre les deux sens.
 - `barrier` distingue les frontières `Geographic` et `Event`. La liste `objectives` réunit des références `Dungeon` ou `CityEvent` avec leur identifiant. Un événement peut préciser `cityId`. Choisir `All` pour exiger tous les objectifs, `Any` pour une alternative.
-- Ce [contrat](docs/adr/0041-profil-progression.md) décrit les règles. La réservation des passages, la liaison aux lieux concrets et la simulation de l’ouverture relèvent des tickets suivants.
+- Ce [contrat](docs/adr/0041-profil-progression.md) décrit les règles. La liaison aux lieux concrets et la simulation de l’ouverture relèvent des tickets suivants.
 
 ![Inspection de la règle hauts-plateaux dans Atlas](docs/atlas-progression.png)
+
+### Vérifier les frontières
+
+Avec le même profil, choisir **Monde → Réseau**. Sur la graine 77, les 172 franchissements de la limite événementielle des hauts plateaux apparaissent en rose. Zoomer en (871, 163) pour lire la règle. Chaque passage est compté une seule fois et ses deux extrémités sont colorées. Un territoire protégé couvre aussi les entrées depuis un autre voisin et les ponts. Une porte locale laisse les autres passages inchangés.
+
+Pour essayer un passage géographique orange, reprendre les coordonnées du passage local ci-dessus et choisir `"barrier":"Geographic"`. Les marches de plus de 120 m sont fermées dans ce prototype. Les routes franchissent la limite sans couper les coins. Les ponts existants relient leurs deux accès. Les [réservations](docs/adr/0042-frontieres.md) empêchent les localités, arbres et autres obstacles de recouvrir une porte. La CLI utilise les mêmes couleurs dans `.network.ppm`.
+
+![Frontière des hauts plateaux dans Atlas](docs/atlas-frontieres.png)

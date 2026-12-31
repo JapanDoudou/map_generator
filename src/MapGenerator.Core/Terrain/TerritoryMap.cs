@@ -19,6 +19,9 @@ public sealed class TerritoryMap
 
     public IReadOnlyDictionary<int, Territory> Items { get; }
 
+    internal Grid Grid => ids.Grid;
+    internal int IdAt(int x, int y) => ids[x, y];
+
     public Territory? this[int x, int y] => Items.GetValueOrDefault(ids[x, y]);
 
     // One flood per component. O(tiles + edges log degree) with a single queue and a four-byte id per tile.

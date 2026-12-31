@@ -33,6 +33,8 @@ public sealed class RoadSurface
     {
         if (Math.Abs(a.X - b.X) > 1 || Math.Abs(a.Y - b.Y) > 1 || !Open(b))
             return false;
+        if (grid.Frontiers?.AllowsRoadStep(a, b) == false)
+            return false;
         if (a.X == b.X || a.Y == b.Y)
             return true;
         return Open(new(a.X, b.Y)) && Open(new(b.X, a.Y));
