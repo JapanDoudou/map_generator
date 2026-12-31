@@ -87,6 +87,8 @@ Chaque continent reçoit un identifiant stable dès le placement de son noyau. S
 
 Les [territoires](docs/adr/0040-territoires.md) regroupent les tuiles d’un même biome reliées par un côté après lissage. Chaque territoire conserve un identifiant stable, ses voisins directs et un niveau de difficulté de 1 à 3 selon son altitude moyenne. Les voisins décrivent les contacts géographiques. La difficulté ne crée aucune condition d’accès.
 
+Le [profil de progression](docs/adr/0041-profil-progression.md) facultatif distingue un franchissement précis d’un territoire protégé à toutes ses entrées. Contrôler le départ, les territoires et les ponts avant les routes. La difficulté ne verrouille aucun passage. Le profil décrit les prérequis, leur liaison aux objectifs et la simulation restent à réaliser.
+
 Les [marais et zones inondables](docs/adr/0039-zones-humides.md) combinent cuvettes, berges basses et humidité après le calcul du climat. Vérifier le risque hydrologique sur toute la surface agricole avant placement. Conserver la surface de drainage et les directions aval.
 
 Le [littoral](docs/adr/0038-littoral.md) distingue les falaises, les plages sans sortie et les plages ouvertes vers l’intérieur. Déterminer le débarquement naturel après incision des rivières et avant les réservations. Les autorisations entre continents et les obstacles restent à vérifier séparément.

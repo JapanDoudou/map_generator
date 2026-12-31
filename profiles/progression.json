@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "startTerritory": 54980,
+  "rules": [
+    {
+      "id": "hauts-plateaux",
+      "source": 54980,
+      "target": 167784,
+      "scope": "Territory",
+      "barrier": "Event",
+      "mode": "Any",
+      "objectives": [
+        { "kind": "Dungeon", "id": "crypte" },
+        { "kind": "CityEvent", "id": "conseil" }
+      ]
+    }
+  ]
+}

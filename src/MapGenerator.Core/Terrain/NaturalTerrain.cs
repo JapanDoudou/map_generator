@@ -8,6 +8,8 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
     RiverCurrents Currents, ClimateMap Climate, BiomeMap Biomes, ConnectionPlan Connections, IReadOnlyList<CoastalBridge> Bridges,
     CoastMap Coast, WetlandMap Wetlands, TerritoryMap Territories)
 {
+    public ProgressionSettings? Progression { get; init; }
+
     public static NaturalTerrain Generate(WorldProfile profile, int threads = 0, int blockSize = 64, CancellationToken token = default)
         => Generate(profile, threads, blockSize, null, token);
 
@@ -38,7 +40,11 @@ public sealed record NaturalTerrain(Heightmap Relief, DrainageMap Water, Layer<i
         var wetlands = WetlandMap.Compute(final.Elevation, water, rivers.Footprint, climate.Humidity, token);
         var bridges = BridgePlanner.Reserve(final, water, rivers.Footprint, connections, profile.Bridges, token);
         preview?.Bridges(bridges);
-        return new(final, water, downstream, runoff, rivers, currents, climate, biomes, connections, bridges, coast, wetlands, territories);
+        var terrain = new NaturalTerrain(final, water, downstream, runoff, rivers, currents, climate, biomes, connections, bridges,
+            coast, wetlands, territories)
+        { Progression = profile.Progression };
+        profile.Progression?.CheckTerrain(terrain, token);
+        return terrain;
     }
 
     private static void VerifyDrainage(RiverMap rivers, DrainageMap water, short sea, CancellationToken token)

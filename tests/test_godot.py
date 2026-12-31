@@ -1,4 +1,6 @@
 """Run the configured startup scene in Godot .NET."""
+import json
+import tempfile
 import os
 import shutil
 import subprocess
@@ -21,16 +23,32 @@ class GodotTests(unittest.TestCase):
             check=True,
         )
 
-    def probe(self, filename, marker, timeout=30):
+    def probe(self, filename, marker, timeout=30, args=()):
         probe = Path("tests", filename).resolve()
         result = subprocess.run(
-            [self.godot, "--headless", "--path", "godot/MapGenerator.Editor", "--script", probe],
+            [self.godot, "--headless", "--path", "godot/MapGenerator.Editor", "--script", probe, *args],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout,
         )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("ERROR:", result.stdout)
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
+
+    def test_MG_117_progression(self):
+        path = Path("profiles/progression.json").resolve()
+        self.probe("progression.gd", "MG-117 OK", args=("--", f"--progression={path}"))
+        with tempfile.TemporaryDirectory() as folder:
+            data = json.loads(path.read_text())
+            data["rules"].append(dict(id="porte", source=54980, target=167784,
+                                      scope="Passage", barrier="Geographic", mode="All",
+                                      passage=dict(fromX=871, fromY=162, toX=871, toY=163),
+                                      objectives=[dict(kind="CityEvent", id="phare", cityId="city-1"),
+                                                  dict(kind="Dungeon", id="cave")]))
+            combined = Path(folder) / "combined.json"
+            combined.write_text(json.dumps(data))
+            self.probe("progression.gd", "MG-117 OK", args=("--", f"--progression={combined}", "--combined"))
+        for bad in (path.parent / "missing.json", Path("README.md").resolve()):
+            self.probe("progression.gd", "MG-117 invalid", args=("--", f"--progression={bad}", "--invalid"))
 
     def test_MG_116_territories(self):
         self.probe("territories.gd", "MG-116 OK")

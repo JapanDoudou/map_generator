@@ -27,6 +27,7 @@ Dans Main.tscn, Bootstrap fournit déjà un ILiveMapGenerator. Pour réutiliser 
 | Océan, lacs, cuvettes, directions, débits, sources, lits et courants | [Hydrologie](src/MapGenerator.Core/Hydrology/) | [Drainage](tests/CoreChecks/Hydrology/) |
 | Climat, humidité, potentiel forestier et [biomes](docs/adr/0021-biomes.md) | [Climat](src/MapGenerator.Core/Climate/) | [Climat](tests/CoreChecks/Climate/) |
 | Blocs, dépendances et progression | [Execution](src/MapGenerator.Core/Execution/) | [Exécution](tests/CoreChecks/Execution/) |
+| Profil de progression | [Règles et validation](src/MapGenerator.Core/Configuration/ProgressionSettings.cs), [ADR 0041](docs/adr/0041-profil-progression.md) | [Core](tests/CoreChecks/Configuration/ProgressionChecks.cs), [CLI](tests/test_cli.py), [Atlas](tests/progression.gd) |
 | Territoires et difficulté | [Composantes et voisinage](src/MapGenerator.Core/Terrain/TerritoryMap.cs), [ADR 0040](docs/adr/0040-territoires.md) | [Core](tests/CoreChecks/Terrain/TerritoryChecks.cs), [Atlas](tests/territories.gd) |
 | Marais et zones inondables | [Classement et emprise agricole](src/MapGenerator.Core/Hydrology/WetlandMap.cs), [ADR 0039](docs/adr/0039-zones-humides.md) | [Core](tests/CoreChecks/Hydrology/WetlandChecks.cs), [Atlas](tests/wetlands.gd) |
 | Littoral et débarquement naturel | [Classification](src/MapGenerator.Core/Terrain/CoastMap.cs), [ADR 0038](docs/adr/0038-littoral.md) | [Core](tests/CoreChecks/Terrain/CoastChecks.cs), [Atlas](tests/coast.gd) |

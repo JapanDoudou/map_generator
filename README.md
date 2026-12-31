@@ -282,3 +282,22 @@ Dans **Monde → Climat → Vue · Biomes**, la graine 77 donne 293 territoires 
 Le [découpage](docs/adr/0040-territoires.md) regroupe les tuiles d’un même biome qui se touchent par un côté. Deux forêts en contact uniquement par un coin constituent deux territoires. Le niveau passe de 1 à 2 puis à 3 lorsque l’altitude moyenne atteint 15 % puis 30 % du dénivelé maximal configuré au-dessus de la mer.
 
 ![Lecture du territoire 167784 dans Atlas](docs/atlas-territoires.png)
+
+### Déclarer une progression facultative
+
+Avec les réglages initiaux d’Atlas, ouvrir la scène principale depuis la racine du dépôt en lui passant le [profil de progression](profiles/progression.json).
+
+```sh
+/Applications/Godot_mono.app/Contents/MacOS/Godot --path godot/MapGenerator.Editor -- --progression="$PWD/profiles/progression.json"
+```
+
+Dans **Monde → Climat → Vue · Biomes**, survoler (871, 162) pour lire le départ 54980. La tuile voisine (871, 163) appartient au territoire 167784. L’entrée exige la victoire dans le donjon `crypte` ou l’événement de ville `conseil`. Le survol présente les deux premières règles et leurs deux premiers objectifs, puis indique le nombre restant. Atlas relit le fichier à chaque génération. Relancer sans argument pour retrouver l’accès libre.
+
+Dans un profil JSON Monde v1 utilisé par la CLI, placer le contenu de ce fichier sous la clé `progression`. Les identifiants dépendent de la carte. Adapter le départ et les cibles après modification du terrain ou des biomes. La commande `profile` contrôle la structure et `terrain` vérifie les références géographiques, y compris les ponts.
+
+- `startTerritory` indique le départ. Chaque règle possède un `id` unique, une `source` et une `target`.
+- `scope` vaut `Territory` pour couvrir toutes les entrées, même depuis un troisième territoire. Pour contrôler uniquement la porte locale de l’exemple, choisir `Passage` et ajouter `"passage":{"fromX":871,"fromY":162,"toX":871,"toY":163}`. Pour un pont maritime, donner ses deux accès. Le contrôle couvre les deux sens.
+- `barrier` distingue les frontières `Geographic` et `Event`. La liste `objectives` réunit des références `Dungeon` ou `CityEvent` avec leur identifiant. Un événement peut préciser `cityId`. Choisir `All` pour exiger tous les objectifs, `Any` pour une alternative.
+- Ce [contrat](docs/adr/0041-profil-progression.md) décrit les règles. La réservation des passages, la liaison aux lieux concrets et la simulation de l’ouverture relèvent des tickets suivants.
+
+![Inspection de la règle hauts-plateaux dans Atlas](docs/atlas-progression.png)

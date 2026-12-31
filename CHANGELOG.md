@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-117 — Le profil Monde décrit les frontières, les passages et les conditions de donjon ou de ville. Atlas affiche les règles au survol.
+
 - MG-116 — Atlas indique les territoires, leurs voisins et leur difficulté. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Territories.
 
 - MG-115 — La vue Réseau indique marais et zones inondables. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Wetlands.

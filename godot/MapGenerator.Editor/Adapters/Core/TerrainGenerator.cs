@@ -1,4 +1,7 @@
+using System;
+using System.IO;
 using System.Threading;
+using System.Text.Json;
 using System.Collections.Generic;
 using System.Linq;
 using MapGenerator.Core;
@@ -24,6 +27,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                 ? new(request.Side, request.Side, metersPerTile: scale)
                 : new(request.Side, request.Side),
             Seed = request.Seed,
+            Progression = ReadProgression(request.ProgressionFile),
             Climate = request.Climate is { } climate ? new((ClimateModel)climate.Model,
                 climate.Heat,
                 climate.Moisture,
@@ -131,6 +135,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         var colors = TerrainPalette.RenderNatural(terrain, profile.Terrain, token);
         var views = TerrainPalette.RenderClimate(terrain, profile.Seed, token);
         var territories = terrain.Territories;
+        var progression = terrain.Progression;
         return new(request, colors, heights, regions)
         {
             Entities = new TreeSession(entities, colors, request).Open(token),
@@ -142,7 +147,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             Views = new(views.Temperature, views.Humidity, views.Forest, TerrainPalette.RenderBiomes(terrain, token), terrain.Biomes.Count)
             {
                 TerritoryCount = territories.Items.Count,
-                InspectTerritory = (x, y) => DescribeTerritory(territories[x, y])
+                InspectTerritory = (x, y) => DescribeTerritory(territories[x, y], progression, x, y)
             },
             Climate = readings,
             Currents = currents,
@@ -150,12 +155,64 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         };
     }
 
-    private static string? DescribeTerritory(Territory? territory)
+    private static ProgressionSettings? ReadProgression(string? file)
+    {
+        if (file == null)
+            return null;
+        try
+        {
+            return ProgressionSettings.Read(File.ReadAllText(file));
+        }
+        catch (JsonException error)
+        {
+            throw new ArgumentException($"Progression · JSON invalide à {error.Path}.", error);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            throw new ArgumentException($"Progression · Fichier illisible · {Path.GetFileName(file)}.", error);
+        }
+    }
+
+    private static string? DescribeTerritory(Territory? territory, ProgressionSettings? progression, int x, int y)
     {
         if (territory == null)
             return null;
-        return $"Territoire {territory.Id}  ·  Difficulté {territory.Difficulty}/3  ·  Voisins {territory.Neighbors.Count}  ·  Sans prérequis";
+        string text = $"Territoire {territory.Id}  ·  Difficulté {territory.Difficulty}/3  ·  Voisins {territory.Neighbors.Count}";
+        if (progression?.StartTerritory == territory.Id)
+            text += "  ·  Départ";
+        if (progression == null)
+            return text + "  ·  Sans prérequis";
+        int count = 0;
+        foreach (var rule in progression.Rules)
+        {
+            if (rule.Target != territory.Id)
+                continue;
+            if (rule.Passage is { } p && (p.ToX != x || p.ToY != y))
+                continue;
+            if (++count <= 2)
+                text += "\n" + DescribeRule(rule);
+        }
+        if (count == 0)
+            return text + "  ·  Sans prérequis";
+        return count > 2 ? text + $"  ·  +{count - 2} règle(s)" : text;
     }
+
+    private static string DescribeRule(FrontierRule rule)
+    {
+        string scope = rule.Scope == FrontierScope.Passage ? "Passage" : "Territoire protégé";
+        string type = rule.Barrier == BarrierKind.Event ? "Événement" : "Géographie";
+        string separator = rule.Mode == ObjectiveMode.All ? " ET " : " OU ";
+        string goals = string.Join(separator, rule.Objectives.Take(2).Select(DescribeObjective));
+        if (rule.Objectives.Count > 2)
+            goals += $"  ·  +{rule.Objectives.Count - 2} objectif(s)";
+        return $"{scope} · {ShortLabel(rule.Id)} · {type} · {goals}";
+    }
+
+    private static string DescribeObjective(Objective objective) => objective.CityId == null
+        ? ShortLabel(objective.Id)
+        : $"{ShortLabel(objective.Id)} ({ShortLabel(objective.CityId)})";
+
+    private static string ShortLabel(string label) => label.Length > 16 ? label[..15] + "…" : label;
 
     internal static EntityView RenderEntities(EntityStore store, byte[] colors, CancellationToken token)
     {

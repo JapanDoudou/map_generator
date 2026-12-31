@@ -131,7 +131,11 @@ public partial class GenerationPanel : HBoxContainer
             return;
         MapRequest request;
         try
-        { request = settings.Read(); }
+        {
+            const string prefix = "--progression=";
+            var option = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith(prefix, StringComparison.Ordinal));
+            request = settings.Read() with { ProgressionFile = option?[prefix.Length..] };
+        }
         catch (FormatException error)
         {
             status.Text = error.Message;
@@ -298,6 +302,7 @@ public partial class GenerationPanel : HBoxContainer
             status.Text = error switch
             {
                 ArgumentException { ParamName: nameof(WaterRequest.WaterfallPercent) } => "Seuil des cascades trop bas pour les rapides.",
+                ArgumentException when error.Message.StartsWith("Progression ·", StringComparison.Ordinal) => error.Message,
                 ArgumentException { ParamName: "connections" or "settlements" } => error.Message.Split(" (", 2)[0],
                 ArgumentException { ParamName: "biomes" } =>
                     layers == null ? "Biomes impossibles. Réduisez le nombre ou la surface."

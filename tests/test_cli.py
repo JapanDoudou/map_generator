@@ -17,6 +17,21 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_117_progression(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, prefix = Path(folder) / "in", Path(folder) / "tile"
+            rules = json.loads(Path("profiles/progression.json").read_text())
+            data = dict(version=1, grid=dict(width=97, height=83), progression=rules)
+            source.write_text(json.dumps(data))
+            result = self.cli("profile", source, prefix)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            effective = json.loads(prefix.read_text())["progression"]
+            self.assertEqual(effective["rules"][0]["scope"], "Territory")
+            result = self.cli("terrain", source, Path(folder) / "invalid")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("départ 54980 absent", result.stderr)
+            self.assertFalse(list(Path(folder).glob("invalid*")))
+
     def test_MG_119_resources(self):
         with tempfile.TemporaryDirectory() as folder:
             source, prefix = Path(folder) / "in", Path(folder) / "tile"

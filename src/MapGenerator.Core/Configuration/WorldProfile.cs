@@ -30,6 +30,8 @@ public sealed record WorldProfile
     public HydrologySettings Hydrology { get; init; } = new();
     public BridgeSettings Bridges { get; init; } = new();
     public ConnectionSettings Connections { get; init; } = new();
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ProgressionSettings? Progression { get; init; }
     public CountRange Continents { get; init; } = new(1, 1);
     public BiomeSettings BiomeSettings { get; init; } = new();
     public CountRange Biomes { get; init; } = new(2, 2);
@@ -73,6 +75,7 @@ public sealed record WorldProfile
         ArgumentNullException.ThrowIfNull(Bridges);
         Bridges.Validate();
         Connections.Resolve(Continents.Min);
+        Progression?.Validate(Grid);
         Biomes.Validate(nameof(Biomes), 2);
         ArgumentNullException.ThrowIfNull(BiomeSettings);
         BiomeSettings.Validate(Biomes.Max);

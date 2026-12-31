@@ -61,6 +61,9 @@ public sealed record MapRequest(int Side, ulong Seed, int Continents, int Minimu
     double? MetersPerTile = null, ClimateRequest? Climate = null, BiomeRequest? Biomes = null,
     ConnectionRequest? Connections = null, BridgeRequest? Bridges = null, SettlementRequest? Settlements = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ProgressionFile { get; init; }
+
     internal bool SameTerrain(MapRequest other) => this == (other with
     {
         Climate = Climate,
