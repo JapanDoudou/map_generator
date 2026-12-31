@@ -130,6 +130,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         }
         var colors = TerrainPalette.RenderNatural(terrain, profile.Terrain, token);
         var views = TerrainPalette.RenderClimate(terrain, profile.Seed, token);
+        var territories = terrain.Territories;
         return new(request, colors, heights, regions)
         {
             Entities = new TreeSession(entities, colors, request).Open(token),
@@ -138,11 +139,22 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             Downstream = downstream,
             Discharge = discharge,
             Sources = sources,
-            Views = new(views.Temperature, views.Humidity, views.Forest, TerrainPalette.RenderBiomes(terrain, token), terrain.Biomes.Count),
+            Views = new(views.Temperature, views.Humidity, views.Forest, TerrainPalette.RenderBiomes(terrain, token), terrain.Biomes.Count)
+            {
+                TerritoryCount = territories.Items.Count,
+                InspectTerritory = (x, y) => DescribeTerritory(territories[x, y])
+            },
             Climate = readings,
             Currents = currents,
             ChannelWidths = widths
         };
+    }
+
+    private static string? DescribeTerritory(Territory? territory)
+    {
+        if (territory == null)
+            return null;
+        return $"Territoire {territory.Id}  ·  Difficulté {territory.Difficulty}/3  ·  Voisins {territory.Neighbors.Count}  ·  Sans prérequis";
     }
 
     internal static EntityView RenderEntities(EntityStore store, byte[] colors, CancellationToken token)

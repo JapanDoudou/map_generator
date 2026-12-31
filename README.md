@@ -274,3 +274,11 @@ Pour comparer, garder la graine 77 et choisir **Biomes → Paramètres avancés 
 Les paramètres avancés règlent le nombre de noyaux (1 à 64), le lissage (0 à 5 passes) et la surface minimale en tuiles par type sur toute la carte. Les lits recouvrent le biome de fond et comptent dans sa surface. Les lacs et la mer en sont exclus. Si le désert ou la savane demandés manquent après le vote, le générateur recherche des terres compatibles avant le lissage. Un désert peut être froid. Si la génération échoue, Atlas indique que la carte précédente reste affichée. Réduire le nombre de types ou le minimum de surface puis cliquer sur **Régénérer la carte**. À graine et réglages identiques, revenir de quatre à sept types reproduit la première carte à sept types.
 
 Dans un profil JSON v1, ajouter `"biomes":{"min":5,"max":5},"biomeSettings":{"minimumAreaTiles":1,"regions":24,"smoothingPasses":2}` pour les réglages initiaux d’Atlas. Sans plage explicite, la CLI conserve deux types. Une plage variable donne une cible reproductible indiquée par la commande `terrain`.
+
+### Inspecter les territoires
+
+Dans **Monde → Climat → Vue · Biomes**, la graine 77 donne 293 territoires pour 5 biomes avec les réglages initiaux. Survoler (880, 176) pour lire le territoire 167784 dans la région de Voronoï 20. Son niveau de difficulté est de 3 sur 3 et il n’exige aucun prérequis. Ses deux voisins partagent une frontière avec lui. La traversée dépend des obstacles sur place.
+
+Le [découpage](docs/adr/0040-territoires.md) regroupe les tuiles d’un même biome qui se touchent par un côté. Deux forêts en contact uniquement par un coin constituent deux territoires. Le niveau passe de 1 à 2 puis à 3 lorsque l’altitude moyenne atteint 15 % puis 30 % du dénivelé maximal configuré au-dessus de la mer.
+
+![Lecture du territoire 167784 dans Atlas](docs/atlas-territoires.png)

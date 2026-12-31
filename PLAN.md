@@ -85,6 +85,8 @@ Les [règles de MG-043](docs/adr/0023-connexions.md) sont résolues sur les iden
 
 Chaque continent reçoit un identifiant stable dès le placement de son noyau. Son profil peut hériter des réglages globaux ou les remplacer localement. Pour les connexions, définir les voisins autorisés, la distance maximale et le nombre maximal de liaisons. Une paire peut être interdite, facultative ou obligatoire. Signaler les règles contradictoires avant le tracé.
 
+Les [territoires](docs/adr/0040-territoires.md) regroupent les tuiles d’un même biome reliées par un côté après lissage. Chaque territoire conserve un identifiant stable, ses voisins directs et un niveau de difficulté de 1 à 3 selon son altitude moyenne. Les voisins décrivent les contacts géographiques. La difficulté ne crée aucune condition d’accès.
+
 Les [marais et zones inondables](docs/adr/0039-zones-humides.md) combinent cuvettes, berges basses et humidité après le calcul du climat. Vérifier le risque hydrologique sur toute la surface agricole avant placement. Conserver la surface de drainage et les directions aval.
 
 Le [littoral](docs/adr/0038-littoral.md) distingue les falaises, les plages sans sortie et les plages ouvertes vers l’intérieur. Déterminer le débarquement naturel après incision des rivières et avant les réservations. Les autorisations entre continents et les obstacles restent à vérifier séparément.

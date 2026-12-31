@@ -363,7 +363,7 @@ public partial class GenerationPanel : HBoxContainer
         {
             1 => (views.Temperature, "Bleu  −25 °C    ·    Rouge  40 °C"),
             2 => (views.Humidity, "Ocre  0 %    ·    Bleu  100 %"),
-            4 => (views.Biomes, BiomeLegend(frame.Request.Biomes, views.BiomeCount)),
+            4 => (views.Biomes, BiomeLegend(frame.Request.Biomes, views)),
             _ => (views.Forest, "Sable 0 % · Vert 100 % · Rose Poisson")
         };
         var models = settings.GetNode<OptionButton>("%Model");
@@ -375,12 +375,16 @@ public partial class GenerationPanel : HBoxContainer
         view.ShowMap(frame, colors);
     }
 
-    private static string BiomeLegend(BiomeRequest? request, int count)
+    private static string BiomeLegend(BiomeRequest? request, ClimateViews views)
     {
+        int count = views.BiomeCount;
         if (request == null)
             return $"{count} biomes";
         string nuclei = request.Regions == 1 ? "1 noyau" : $"{request.Regions} noyaux";
-        return $"{count} biomes  ·  {nuclei} de Voronoï";
+        string text = $"{count} biomes  ·  {nuclei} de Voronoï";
+        if (views.TerritoryCount > 0)
+            text += $"\n{views.TerritoryCount} territoires  ·  Difficulté au survol";
+        return text;
     }
 
     private void Switch(bool active)

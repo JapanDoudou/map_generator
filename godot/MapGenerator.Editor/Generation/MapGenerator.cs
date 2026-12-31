@@ -30,7 +30,11 @@ public sealed record ClimateRequest(
 
 public readonly record struct ClimateReading(short TemperatureC, byte Humidity, byte Forest, string? Biome = null, byte BiomeRegion = 0);
 
-public sealed record ClimateViews(byte[] Temperature, byte[] Humidity, byte[] Forest, byte[] Biomes, int BiomeCount);
+public sealed record ClimateViews(byte[] Temperature, byte[] Humidity, byte[] Forest, byte[] Biomes, int BiomeCount)
+{
+    public int TerritoryCount { get; init; }
+    public System.Func<int, int, string?>? InspectTerritory { get; init; }
+}
 
 public sealed record WaterRequest(int MinimumBasinTiles, int MinimumHeightMeters, int Rainfall,
     int RiverDischarge, int MaximumWidthTiles, int BedDepthMeters, int MeanderPercent,
@@ -103,6 +107,8 @@ public sealed record MapFrame(MapRequest Request, byte[] Colors, short[] Heights
             text += $"  ·  {climate.TemperatureC} °C  ·  Humidité {climate.Humidity} %  ·  Forêt {climate.Forest} %";
         if (Climate?[index] is { Biome: not null } reading)
             text += $"  ·  Biome {reading.Biome}  ·  Région {reading.BiomeRegion}";
+        if (Views?.InspectTerritory?.Invoke(index % side, index / side) is string territory)
+            text += "\n" + territory;
         if (Discharge != null)
         {
             string label = Sources?[index] == true ? "Source  ·  " : "";

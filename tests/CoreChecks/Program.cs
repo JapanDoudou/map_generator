@@ -1,3 +1,4 @@
+TerritoryChecks.Run();
 WetlandChecks.Run();
 CoastChecks.Run();
 ResourceChecks.Run();

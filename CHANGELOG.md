@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-116 — Atlas indique les territoires, leurs voisins et leur difficulté. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Territories.
+
 - MG-115 — La vue Réseau indique marais et zones inondables. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Wetlands.
 
 - MG-114 — La vue Réseau distingue les plages accessibles, les plages sans sortie et les falaises. Le constructeur et la décomposition de NaturalTerrain gagnent un dernier argument Coast.
