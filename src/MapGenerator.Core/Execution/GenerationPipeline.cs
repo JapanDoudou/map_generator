@@ -33,6 +33,7 @@ public static class GenerationPipeline
         var entities = SettlementEntities.Build(profile.Grid, network, token);
         var blocked = VegetationMask.Build(terrain, network, token);
         ForestGenerator.Plant(profile, terrain, blocked, entities, threads, blockSize, token);
+        RockGenerator.Place(profile, terrain.Relief.Elevation, blocked, entities, threads, blockSize, token);
         entities.TallGrass = GrassGenerator.Grow(profile, terrain, blocked, token);
         preview?.Entities(entities);
         token.ThrowIfCancellationRequested();

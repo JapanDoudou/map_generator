@@ -42,14 +42,7 @@ internal static class ForestGenerator
             if (species == null)
                 return false;
             var tree = new WorldEntity(FormattableString.Invariant($"tree-{x}-{y}"), species, x, y, Heading.North);
-            var area = tree.Area;
-            if (!Clear(area, blocked))
-                return false;
-            store.Add(tree);
-            for (int row = area.Y; row < area.Bottom; row++)
-                for (int column = area.X; column < area.Right; column++)
-                    blocked[column, row] = 1;
-            return true;
+            return VegetationMask.TryPlace(tree, store, blocked);
         }
     }
 
@@ -68,16 +61,5 @@ internal static class ForestGenerator
             6 or 7 => Palm,
             _ => null
         };
-    }
-
-    private static bool Clear(TileArea area, Layer<byte> blocked)
-    {
-        if (!area.Fits(blocked.Grid))
-            return false;
-        for (int y = area.Y; y < area.Bottom; y++)
-            for (int x = area.X; x < area.Right; x++)
-                if (blocked[x, y] != 0)
-                    return false;
-        return true;
     }
 }

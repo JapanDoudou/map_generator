@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-118 — Le relief détermine les rochers et formations visibles dans Entités. Atlas indique leurs collisions en 2D et au sol en 3D.
+
 - MG-131 — Dans Monde et Ville, écarter ou rapprocher deux doigts sur le trackpad ajuste le zoom autour du pointeur.
 
 - MG-061 — Dans Atlas, le clic droit coupe ou restaure un arbre. Maj + clic droit recharge les coupes enregistrées pour la même configuration sans modifier le monde généré.

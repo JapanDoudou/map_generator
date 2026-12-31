@@ -37,4 +37,27 @@ internal static class VegetationMask
             }
         return blocked;
     }
+
+    internal static bool TryPlace(WorldEntity entity, EntityStore store, Layer<byte> blocked)
+    {
+        var area = entity.Area;
+        if (!Clear(area, blocked))
+            return false;
+        store.Add(entity);
+        for (int row = area.Y; row < area.Bottom; row++)
+            for (int column = area.X; column < area.Right; column++)
+                blocked[column, row] = 1;
+        return true;
+    }
+
+    private static bool Clear(TileArea area, Layer<byte> blocked)
+    {
+        if (!area.Fits(blocked.Grid))
+            return false;
+        for (int y = area.Y; y < area.Bottom; y++)
+            for (int x = area.X; x < area.Right; x++)
+                if (blocked[x, y] != 0)
+                    return false;
+        return true;
+    }
 }

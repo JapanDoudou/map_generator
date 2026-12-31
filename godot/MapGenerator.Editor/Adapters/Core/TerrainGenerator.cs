@@ -153,6 +153,8 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             {
                 string kind = item.Model.Key switch
                 {
+                    "rock" => "Rocher",
+                    "outcrop" => "Formation rocheuse",
                     "oak" => "Chêne",
                     "pine" => "Pin",
                     "palm" => "Palmier",
@@ -160,10 +162,10 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                     "village" => "Village",
                     _ => CityAdapter.PlaceName(item.Model.Key)
                 };
-                if (item.Model.IsTree)
+                if (item.Model.IsTree || item.Model.IsRock)
                 {
-                    string flat = store.TreeBlocks2D(x, y) ? "bloquée" : "libre";
-                    string ground = store.TreeBlocks3D(x, y) ? "bloquée" : "libre";
+                    string flat = store.TreeBlocks2D(x, y) || store.RockBlocks2D(x, y) ? "bloquée" : "libre";
+                    string ground = store.TreeBlocks3D(x, y) || store.RockBlocks3D(x, y) ? "bloquée" : "libre";
                     return $"{kind} · {item.Id} · 2D {flat} · 3D {ground}";
                 }
                 return $"{kind} · {item.Id} · {item.Area.Width} × {item.Area.Height} · Ancre ({item.X}, {item.Y})";

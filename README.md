@@ -57,7 +57,7 @@ Pour reproduire le [réseau de démonstration](profiles/network-1024.json), choi
 
 En haut à gauche, choisir **Entités** puis **Voir une maison**. Chaque clic centre la carte sur la maison suivante à 1 200 %. Pour retrouver la vue d’ensemble, cliquer sur le pourcentage en bas à droite. Si la couche est grisée, activer **Villes et routes** et régénérer.
 
-Avec les réglages initiaux, la graine 77 affiche 15 entités urbaines et 478 arbres. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`.
+Avec les réglages initiaux, la graine 77 affiche 15 entités urbaines, 478 arbres et 655 rochers ou formations. Les six villes sont en bleu et les trois villages en vert menthe. Chaque ville contient une maison témoin de 5 × 4 tuiles en or. Le point rose indique son ancre. Survoler les vingt tuiles de la première maison affiche les mêmes identifiants `city-1` et `house-1`.
 
 La CLI écrit la couche dans `atlas.entities.ppm` avec la commande ci-dessus. Chaque pixel représente une tuile. L’image sert au diagnostic, sans sérialiser l’index.
 
@@ -217,7 +217,7 @@ Dans le panneau de droite, descendre sous Hydrologie. Choisir la chaleur, l’hu
 
 Pour comparer les bosquets, ouvrir **Climat → Paramètres avancés**, régler **Densité potentielle** à 0 % puis à 200 % et régénérer après chaque changement. Dans **Entités**, les couronnes vertes entourent un pied brun. Le survol indique l’espèce, l’identifiant et les collisions des arbres en 2D et 3D. Les arbres restent disponibles quand **Villes et routes** est désactivé. La CLI produit le même aperçu dans `.entities.ppm` avec le réglage `climate.forest`.
 
-Avec les réglages initiaux (1 024 × 1 024, graine 77), zoomer sur la côte au sud-est, près de (808, 918). Les deux pins ont des couronnes contiguës. Survoler les deux tuiles vertes entre les pieds bruns pour lire « 2D bloquée · 3D libre ». Sur chaque pied, les deux profils sont bloqués. Atlas teste uniquement les arbres au sol avec un rayon de personnage de 0,4 tuile.
+Avec les réglages initiaux (1 024 × 1 024, graine 77), zoomer sur la côte au sud-est, près de (808, 918). Les deux pins ont des couronnes contiguës. Survoler les deux tuiles vertes entre les pieds bruns pour lire « 2D bloquée · 3D libre ». Sur chaque pied, les deux profils sont bloqués. Atlas teste les collisions au sol avec un rayon de personnage de 0,4 tuile.
 
 Dans **Monde → Entités**, faire un **clic droit** sur le pin en (809, 918) pour le couper. Son voisin reste debout. Survoler l’emplacement vide pour retrouver son identifiant et refaire un clic droit pour restaurer le pin. Chaque modification remplace la sauvegarde de cette configuration dans `user://trees/`.
 
@@ -225,7 +225,11 @@ Une génération démarre toujours intacte. Pour reprendre une coupe après rég
 
 ![Passage entre deux pins dans la vue Entités](docs/atlas-collisions-arbres.png)
 
-Dans **Monde → Entités**, survoler une plage vert citron pour lire les coordonnées des hautes herbes. Le générateur couvre 12 % des tuiles admissibles et arrondit le nombre de tuiles à l’entier inférieur. Les routes, sentiers, portes, ponts, réservations, arbres, eaux, toundras et déserts restent dégagés. La couche reste visible sans ville ni arbre et ne compte pas dans le total des entités.
+Dans **Monde → Entités**, les points gris clair indiquent les rochers et le centre des formations grises. Avec la graine 77 en 1 024 × 1 024, zoomer près de (312, 935). Toute la formation `rock-312-935` bloque le passage en 2D et au sol en 3D. Survoler son bord pour retrouver le même identifiant qu’au centre. La CLI affiche les mêmes emprises dans `.entities.ppm`.
+
+![Formation rocheuse dans Atlas](docs/atlas-rochers.png)
+
+Dans **Monde → Entités**, survoler une plage vert citron pour lire les coordonnées des hautes herbes. Le générateur couvre 12 % des tuiles admissibles et arrondit le nombre de tuiles à l’entier inférieur. Les routes, sentiers, portes, ponts, réservations, arbres, rochers, eaux, toundras et déserts restent dégagés. La couche reste visible sans ville ni arbre et ne compte pas dans le total des entités.
 
 Pour ajuster cette proportion en CLI, ajouter par exemple `"tallGrassPercent": 25` à la racine du profil JSON v1. Utiliser 0 pour supprimer les hautes herbes et 100 pour couvrir toutes les tuiles admissibles. Atlas utilise la valeur par défaut.
 

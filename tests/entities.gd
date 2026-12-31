@@ -18,12 +18,9 @@ func _initialize():
     assert(legend.is_visible_in_tree())
     var view := editor.find_child("MapView") as TextureRect
     var image := view.get("Pixels") as Image
-    var trees := 0
-    for y in image.get_height():
-        for x in image.get_width():
-            if image.get_pixel(x, y).to_html(false) == "97603c":
-                trees += 1
-    assert(legend.text.begins_with(str(15 + trees) + " entités"))
+    var trees := count_anchors(image, "97603c")
+    var rocks := count_anchors(image, "dae1ed")
+    assert(legend.text.begins_with(str(15 + trees + rocks) + " entités"))
     var side := minf(view.size.x, view.size.y)
     var readout := editor.find_child("Inspect") as Label
     var anchor := Vector2i(-1, -1)
@@ -74,7 +71,16 @@ func _initialize():
         await process_frame
     assert(not entities.disabled)
     entities.button_pressed = true
-    assert(legend.text.begins_with("0 entités") and not focus.is_visible_in_tree())
+    rocks = count_anchors(view.get("Pixels"), "dae1ed")
+    assert(legend.text.begins_with(str(rocks) + " entités") and not focus.is_visible_in_tree())
     assert(legend.text.contains("Herbes"))
     print("MG-046 OK")
     quit()
+
+func count_anchors(image: Image, color: String) -> int:
+    var count := 0
+    for y in image.get_height():
+        for x in image.get_width():
+            if image.get_pixel(x, y).to_html(false) == color:
+                count += 1
+    return count

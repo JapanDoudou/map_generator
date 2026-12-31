@@ -13,6 +13,7 @@ func _initialize():
         push_error("MG-061 commande de coupe absente")
         quit(1)
         return
+    var initial_count := legend.text.get_slice(" ", 0).to_int()
     var folder := OS.get_user_data_dir().path_join("probe-" + str(OS.get_process_id()) + "-" + str(Time.get_ticks_usec()))
     editor.set("TreeSaveDirectory", folder)
     var view := editor.find_child("MapView") as TextureRect
@@ -40,7 +41,7 @@ func _initialize():
         if step == 2:
             assert(image.get_data() == original)
             break
-        assert(legend.text.begins_with("492 entités"))
+        assert(legend.text.begins_with(str(initial_count - 1) + " entités"))
         assert(image.get_pixel(809, 918).to_html(false) != "97603c")
         assert(image.get_pixel(806, 918).to_html(false) == "97603c")
         view.call("InspectAt", point)

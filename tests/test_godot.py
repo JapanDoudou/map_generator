@@ -32,6 +32,9 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_118_rocks(self):
+        self.probe("rocks.gd", "MG-118 OK")
+
     def test_MG_131_zoom(self):
         self.probe("zoom.gd", "MG-131 OK")
 

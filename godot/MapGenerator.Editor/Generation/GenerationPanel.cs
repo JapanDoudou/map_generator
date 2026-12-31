@@ -405,7 +405,7 @@ public partial class GenerationPanel : HBoxContainer
             bool detailed = layers.Frame.Request.Settlements?.CityJson != null;
             string cityColor = detailed ? "Sarcelle" : "Bleu";
             var legend = GetNode<Label>("%NetworkLegend");
-            legend.Text = $"{objects.Count} entités  ·  {cityColor} · Villes     Menthe · Villages\nOr · Maisons   Rose · Entrées   Vert · Arbres\nVert citron · Herbes hautes";
+            legend.Text = $"{objects.Count} entités  ·  {cityColor} · Villes     Menthe · Villages\nOr · Maisons   Rose · Entrées   Vert · Arbres\nVert citron · Herbes hautes   Gris · Rochers";
             if (detailed)
                 legend.Text += "\nIvoire · Rues     Sable · Place     Corail · Portes\nViolet · Hôtel     Vert · Épicerie     Orange · Forge";
             if (objects.EditTree != null)
