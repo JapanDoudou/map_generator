@@ -8,6 +8,8 @@ namespace MapGenerator.Core;
 public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDictionary<RoadPoint, RoadKind> Cells,
     IReadOnlySet<RoadPoint> Gates)
 {
+    public int CaveCount { get; private init; }
+    public IReadOnlyList<DungeonSite> Dungeons { get; private init; } = [];
     public IReadOnlyDictionary<int, CityLayout> Cities { get; private init; } = new Dictionary<int, CityLayout>();
 
     public static NaturalNetwork Build(WorldProfile profile, NaturalTerrain terrain, CancellationToken token = default)
@@ -18,17 +20,20 @@ public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDi
             throw new ArgumentException("Settlement profile and terrain grids must match.", nameof(profile));
         var cells = new Dictionary<RoadPoint, RoadKind>();
         var gates = new HashSet<RoadPoint>();
-        if (profile.CitiesPerContinent == 0)
+        if (!profile.HasExploration)
             return new([], cells, gates);
 
         // Allow for masks, road costs, tile records, candidate ordering and one active A* search.
         MemoryBudget.Check(112L * profile.Grid.Count, profile.MemoryBudgetBytes);
         var dry = DryLand.Largest(terrain.Relief.Land, terrain.Rivers.Footprint, token);
-        var sites = NaturalSites.Place(profile, terrain, dry, token);
+        var sites = profile.CitiesPerContinent == 0 ? [] : NaturalSites.Place(profile, terrain, dry, token);
         foreach (var site in sites)
             for (int y = site.Area.Y; y < site.Area.Bottom; y++)
                 for (int x = site.Area.X; x < site.Area.Right; x++)
                     dry[x, y] = 0;
+        var (caves, dungeons) = DungeonPlanner.Reserve(profile, terrain, dry, token);
+        if (sites.Count == 0)
+            return new([], cells, gates) { CaveCount = caves, Dungeons = dungeons };
         var roads = new RoadGrid(profile.Grid, Sample, token: token)
         { Frontiers = terrain.Progression == null ? null : terrain.Frontiers };
         var regions = terrain.Relief.Land.Regions;
@@ -80,7 +85,7 @@ public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDi
                     cells.TryAdd(point, RoadKind.Main);
             }
         }
-        return new(sites, cells, gates) { Cities = cities };
+        return new(sites, cells, gates) { Cities = cities, CaveCount = caves, Dungeons = dungeons };
 
         RoadTile Sample(int x, int y)
         {

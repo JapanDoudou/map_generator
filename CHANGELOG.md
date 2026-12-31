@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-052 — Les routes contournent les emprises des donjons. Atlas affiche leurs entrées et la CLI indique leur répartition en surface et en sous-sol.
+
 - MG-129 — Les territoires, localités et services urbains reçoivent des noms reproductibles. Le profil accepte un lexique personnalisé.
 
 - MG-124 — Les frontières réservent les passages avant les localités et les obstacles. Réseau distingue les portes géographiques et événementielles.

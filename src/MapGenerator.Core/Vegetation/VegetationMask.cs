@@ -28,6 +28,15 @@ internal static class VegetationMask
                 for (int x = site.Area.X; x < site.Area.Right; x++)
                     blocked[x, y] = 1;
             }
+        foreach (var dungeon in network.Dungeons)
+        {
+            token.ThrowIfCancellationRequested();
+            var area = dungeon.Area;
+            for (int y = area.Y; y < area.Bottom; y++)
+                for (int x = area.X; x < area.Right; x++)
+                    blocked[x, y] = 1;
+            blocked[dungeon.Approach.X, dungeon.Approach.Y] = 1;
+        }
         foreach (var point in network.Cells.Keys)
         {
             token.ThrowIfCancellationRequested();

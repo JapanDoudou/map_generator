@@ -21,6 +21,14 @@ internal static class GrassChecks
         var terrain = world.Terrain;
         Check(network.Cells.Values.Contains(RoadKind.Track), "MG-059 track fixture");
         var paths = network.Cells.Keys.Concat(network.Gates).Concat(terrain.Bridges.SelectMany(b => b.Axis)).ToHashSet();
+        foreach (var dungeon in network.Dungeons)
+        {
+            var area = dungeon.Area;
+            for (int y = area.Y; y < area.Bottom; y++)
+                for (int x = area.X; x < area.Right; x++)
+                    paths.Add(new(x, y));
+            paths.Add(new(area.X + area.Width / 2, area.Bottom));
+        }
         int eligible = 0, covered = 0, neighbors = 0;
         var grid = profile.Grid;
         for (int y = 0; y < grid.Height; y++)

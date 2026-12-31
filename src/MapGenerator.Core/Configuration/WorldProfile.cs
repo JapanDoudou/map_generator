@@ -40,7 +40,22 @@ public sealed record WorldProfile
     public CountRange Biomes { get; init; } = new(2, 2);
     public CountRange Caves { get; init; } = new(0, 0);
     // Without caves all dungeons are outdoors.
-    public CountRange Dungeons { get; init; } = new(1, 1);
+    [JsonIgnore]
+    public CountRange Dungeons
+    {
+        get => RequestedDungeons ?? new(1, 1);
+        init => RequestedDungeons = value;
+    }
+    // A natural preview has no settlements or explicit exploration quota.
+    [JsonInclude, JsonPropertyName("dungeons"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    internal CountRange? RequestedDungeons
+    {
+        get;
+        init => field = value ?? throw new System.Text.Json.JsonException("Expected a dungeons range.");
+    }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? UndergroundDungeons { get; init; }
+    internal bool HasExploration => CitiesPerContinent > 0 || RequestedDungeons != null || UndergroundDungeons != null || Caves.Max > 0;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CityProfile? City { get; init; }
     public int CitiesPerContinent { get; init; }
@@ -92,6 +107,10 @@ public sealed record WorldProfile
         BiomeSettings.Validate(Biomes.Max);
         Caves.Validate(nameof(Caves), 0);
         Dungeons.Validate(nameof(Dungeons), 1);
+        if (UndergroundDungeons < 0 || UndergroundDungeons > Dungeons.Max)
+            throw new ArgumentOutOfRangeException(nameof(UndergroundDungeons));
+        if (UndergroundDungeons > 0 && Caves.Max == 0)
+            throw new ArgumentException("Donjons souterrains impossibles sans grotte.", nameof(UndergroundDungeons));
         if (CitiesPerContinent is < 0 or > 12)
             throw new ArgumentOutOfRangeException(nameof(CitiesPerContinent));
         City?.Validate();

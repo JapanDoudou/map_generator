@@ -286,6 +286,16 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                 for (int x = site.Area.X; x < site.Area.Right; x++)
                     labels[y * grid.Width + x] = network.Gates.Contains(new(x, y)) ? $"{name} · Porte" : name;
         }
+        foreach (var dungeon in network.Dungeons)
+        {
+            token.ThrowIfCancellationRequested();
+            var area = dungeon.Area;
+            string type = dungeon.CaveNumber is int cave ? $"Donjon souterrain · Grotte {cave}" : "Donjon extérieur";
+            string name = $"{type} · {dungeon.Id} « {names.Places[dungeon.Id]} »";
+            for (int y = area.Y; y < area.Bottom; y++)
+                for (int x = area.X; x < area.Right; x++)
+                    labels[y * grid.Width + x] = dungeon.Entrance == new RoadPoint(x, y) ? name + " · Entrée" : name;
+        }
         var pixels = NetworkPalette.Render(terrain, colors, network, token);
         foreach (var gate in terrain.Frontiers.Crossings)
         {
@@ -295,7 +305,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             labels[gate.B.Y * grid.Width + gate.B.X] = feature;
         }
         return new(pixels, terrain.Bridges.Count, cities, network.Sites.Count - cities, labels)
-        { CrossingCount = terrain.Frontiers.Crossings.Count };
+        { CrossingCount = terrain.Frontiers.Crossings.Count, DungeonCount = network.Dungeons.Count };
     }
 
     private static string Describe(ConnectionPlan plan, int count)

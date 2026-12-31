@@ -319,3 +319,13 @@ Le profil Monde v1 accepte un lexique facultatif de noms complets, par exemple `
 Les [homonymes](docs/adr/0043-noms.md) sont numérotés à partir de 2. Les territoires ont des noms uniques dans le monde, les localités et services dans leur territoire. Les références aux lieux restent fondées sur leurs identifiants.
 
 ![Fauvelys dans Brumerive](docs/atlas-noms.png)
+
+### Inspecter les réservations de donjons
+
+Dans **Monde → Réseau**, avec les réglages initiaux et la graine 77, zoomer en (216, 258). Le carré prune de 11 × 11 tuiles réserve le donjon extérieur **Brumefont** dans le territoire de Brumerive. La tuile magenta indique son entrée sud. Le tracé contourne la réservation et l’approche reste dégagée. Les salles viendront avec MG-056.
+
+Pour demander deux donjons extérieurs dans un profil Monde v1, préciser `"caves":{"min":0,"max":0},"dungeons":{"min":2,"max":2}`. Pour imposer un donjon souterrain sur les deux, passer la plage de grottes à 1–1 et ajouter `"undergroundDungeons":1`. Une entrée souterraine occupe 3 × 3 tuiles. Sans nombre souterrain imposé et avec des grottes, la répartition est tirée selon la graine. La commande `terrain` indique les quantités obtenues et dessine les réservations dans `.network.ppm`.
+
+Avec des villes, un donjon est prévu par défaut. Un quota `dungeons` explicite est honoré même sans ville. Pour retrouver un aperçu sans exploration dans un ancien profil effectif, retirer les champs `dungeons` et `undergroundDungeons`, conserver zéro grotte et désactiver les localités. Voir les [règles de réservation](docs/adr/0044-reservations-donjons.md).
+
+![Brumefont dans la vue Réseau](docs/atlas-donjons.png)

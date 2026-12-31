@@ -1,3 +1,4 @@
+DungeonChecks.Run();
 NameChecks.Run();
 FrontierChecks.Run();
 ProgressionChecks.Run();

@@ -29,7 +29,9 @@ internal static class NameChecks
             }
         }
         Check(names.Territories.Values.Distinct().Count() == world.Terrain.Territories.Items.Count, "MG-129 territories");
-        Check(names.Places.Count == places.Sum(g => g.Count()), "MG-129 no incidental names");
+        Check(names.Places.Count == places.Sum(g => g.Count()) + world.Network.Dungeons.Count, "MG-129 no incidental names");
+        foreach (var dungeon in world.Network.Dungeons)
+            Check(names.Places.ContainsKey(dungeon.Id), "MG-052 named dungeon");
         foreach (var id in new[] { "city-1", "village-1", "hotel-1", "grocer-1", "smith-1" })
             Check(names.Places.ContainsKey(id), "MG-129 missing " + id);
         Replay(profile, world);

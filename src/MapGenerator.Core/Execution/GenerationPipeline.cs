@@ -34,7 +34,7 @@ public static class GenerationPipeline
         preview?.Network(network);
         token.ThrowIfCancellationRequested();
         var entities = SettlementEntities.Build(profile.Grid, network, token);
-        var names = WorldNames.Assign(profile, terrain.Territories, entities, token);
+        var names = WorldNames.Assign(profile, terrain.Territories, entities, network.Dungeons, token);
         var blocked = VegetationMask.Build(terrain, network, token);
         ForestGenerator.Plant(profile, terrain, blocked, entities, threads, blockSize, token);
         RockGenerator.Place(profile, terrain.Relief.Elevation, blocked, entities, threads, blockSize, token);

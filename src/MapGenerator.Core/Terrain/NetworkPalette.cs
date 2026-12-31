@@ -5,6 +5,8 @@ namespace MapGenerator.Core;
 
 public static class NetworkPalette
 {
+    internal const int DungeonEntrance = 0xff66ef;
+
     // Cartographic outlines and landing markers do not enlarge the physical footprint.
     public static byte[] Render(NaturalTerrain terrain, ReadOnlySpan<byte> natural, NaturalNetwork network,
         CancellationToken token = default)
@@ -50,6 +52,15 @@ public static class NetworkPalette
                 Disk(colors, grid, point, 1, 0xffb64b);
             Landing(bridge.Axis[0]);
             Landing(bridge.Axis[^1]);
+        }
+        foreach (var dungeon in network.Dungeons)
+        {
+            token.ThrowIfCancellationRequested();
+            var area = dungeon.Area;
+            for (int y = area.Y; y < area.Bottom; y++)
+                for (int x = area.X; x < area.Right; x++)
+                    Disk(colors, grid, new(x, y), 0, 0x81285e);
+            Disk(colors, grid, dungeon.Entrance, 0, DungeonEntrance);
         }
         foreach (var gate in terrain.Frontiers.Crossings)
         {

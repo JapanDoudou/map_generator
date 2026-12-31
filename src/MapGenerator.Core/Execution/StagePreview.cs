@@ -89,6 +89,8 @@ internal sealed class StagePreview(Grid grid, StageObserver observer, Cancellati
         timer.Stop();
         foreach (var point in network.Cells.Keys)
             Mark(point.X, point.Y, 1, 0xfff1c4);
+        foreach (var dungeon in network.Dungeons)
+            Mark(dungeon.Entrance.X, dungeon.Entrance.Y, 2, NetworkPalette.DungeonEntrance);
         foreach (var site in network.Sites)
         {
             var area = site.Area;

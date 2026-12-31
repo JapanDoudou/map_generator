@@ -303,7 +303,7 @@ public partial class GenerationPanel : HBoxContainer
             {
                 ArgumentException { ParamName: nameof(WaterRequest.WaterfallPercent) } => "Seuil des cascades trop bas pour les rapides.",
                 ArgumentException when error.Message.StartsWith("Progression ·", StringComparison.Ordinal) => error.Message,
-                ArgumentException { ParamName: "connections" or "settlements" } => error.Message.Split(" (", 2)[0],
+                ArgumentException { ParamName: "connections" or "settlements" or "dungeons" } => error.Message.Split(" (", 2)[0],
                 ArgumentException { ParamName: "biomes" } =>
                     layers == null ? "Biomes impossibles. Réduisez le nombre ou la surface."
                         : "Biomes impossibles. Carte précédente conservée. Réduisez le nombre ou la surface.",
@@ -427,6 +427,11 @@ public partial class GenerationPanel : HBoxContainer
             colors = overlay.Colors;
             GetNode<Label>("%NetworkLegend").Text = NetworkLegend(overlay) +
                 "\nCyan · Débarquement     Sable · Plage sans sortie\nViolet · Falaises     Vert · Marais\nBleu · Inondable";
+            if (overlay.DungeonCount > 0)
+            {
+                string count = overlay.DungeonCount == 1 ? "1 donjon" : $"{overlay.DungeonCount} donjons";
+                GetNode<Label>("%NetworkLegend").Text += $"\nPrune · {count}     Magenta · Entrée";
+            }
             if (overlay.CrossingCount > 0)
             {
                 string count = overlay.CrossingCount == 1 ? "1 franchissement" : $"{overlay.CrossingCount} franchissements";

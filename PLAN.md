@@ -75,6 +75,8 @@ Dans le [réseau du terrain naturel](docs/adr/0025-reseau-naturel.md), `citiesPe
 
 Une grotte est un volume souterrain. Un donjon est une zone de jeu qui peut occuper une grotte ou une emprise de surface. Compter séparément les deux. Avec zéro grotte, tous les donjons doivent être extérieurs. Refuser une configuration qui impose simultanément une grotte absente et un donjon en grotte.
 
+Les [réservations de donjons](docs/adr/0044-reservations-donjons.md) suivent les localités et précèdent les routes. Réserver 11 × 11 tuiles en extérieur ou 3 × 3 à l’entrée d’un donjon souterrain, avec couronne sèche de contournement. Le champ facultatif `undergroundDungeons` impose le nombre souterrain. Les profils sans ville, sans grotte et sans demande explicite de donjons conservent le mode terrain seul.
+
 Conserver les coordonnées mondiales des ouvertures et une profondeur ou un étage. Le plan souterrain utilise la même échelle avec un décalage d’origine si on le recadre. Entre (40, 70) et (140, 70), la distance projetée vaut exactement 100 pixels. Un tunnel rectiligne horizontal mesure 100 pixels entre les centres, même si sa grille contient 101 cellules avec les extrémités. Un trajet sinueux ou avec dénivelé est plus long. Mesurer séparément la distance projetée et la longueur parcourue.
 
 Choisir des ouvertures plausibles sur les versants, vérifier la couverture rocheuse hors ouvertures, les intersections et les volumes d’eau. Relier les ouvertures et salles par des galeries garanties accessibles, puis élargir et décorer. Pour une entrée unique, générer un réseau en impasse. Valider chaque liaison après décoration.

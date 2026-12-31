@@ -17,6 +17,28 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_052_dungeons(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, prefix = Path(folder) / "in", Path(folder) / "map"
+            profile = dict(version=1, seed=77, grid=dict(width=239, height=211),
+                           citiesPerContinent=2, caves=dict(min=0, max=0), dungeons=dict(min=2, max=2))
+            source.write_text(json.dumps(profile))
+            result = self.cli("terrain", source, prefix)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("caves=0 dungeons=2 underground=0", result.stdout)
+            pixels = prefix.with_suffix(".network.ppm").read_bytes()
+            self.assertEqual(pixels.count(bytes.fromhex("ff66ef")), 2)
+            profile["undergroundDungeons"] = 1
+            source.write_text(json.dumps(profile))
+            result = self.cli("terrain", source, Path(folder) / "bad")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("UndergroundDungeons", result.stderr)
+            self.assertFalse(list(Path(folder).glob("bad*")))
+            source.write_text('{"version":1,"dungeons":null}')
+            result = self.cli("profile", source, prefix)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("dungeons", result.stderr.lower())
+
     def test_MG_129_lexicon(self):
         with tempfile.TemporaryDirectory() as folder:
             source, saved = Path(folder) / "in", Path(folder) / "out"

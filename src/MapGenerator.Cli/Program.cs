@@ -21,7 +21,8 @@ try
             TerrainPreview.Save(terrain, settings.Terrain, network, entities, prefix);
             int cities = network.Sites.Count(s => s.Kind == SettlementKind.City);
             Console.WriteLine($"continents={terrain.Relief.Land.Count} biomes={terrain.Biomes.Count} bridges={terrain.Bridges.Count} " +
-                $"cities={cities} villages={network.Sites.Count - cities} roadTiles={network.Cells.Count}");
+                $"cities={cities} villages={network.Sites.Count - cities} roadTiles={network.Cells.Count} " +
+                $"caves={network.CaveCount} dungeons={network.Dungeons.Count} underground={network.Dungeons.Count(d => d.CaveNumber != null)}");
             return 0;
         case ["network"]:
             Console.WriteLine(SampleNetwork.Build(SampleMap.Create()).GraphJson);

@@ -54,6 +54,7 @@ public sealed record EntityView(byte[] Colors, int Count, int[] HouseAnchors, Sy
 
 public sealed record NetworkView(byte[] Colors, int BridgeCount, int CityCount, int VillageCount, IReadOnlyDictionary<int, string> Labels)
 {
+    public int DungeonCount { get; init; }
     public int CrossingCount { get; init; }
 }
 

@@ -24,7 +24,8 @@ public sealed class WorldNames
     }
 
     // Sort only logical destinations before vegetation. Names never participate in placement.
-    internal static WorldNames Assign(WorldProfile profile, TerritoryMap map, EntityStore entities, CancellationToken token)
+    internal static WorldNames Assign(WorldProfile profile, TerritoryMap map, EntityStore entities,
+        IReadOnlyList<DungeonSite> dungeons, CancellationToken token)
     {
         var territories = new Dictionary<int, string>();
         var places = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -38,18 +39,23 @@ public sealed class WorldNames
         var local = new Dictionary<int, NamePool>();
         var destinations = entities.Items.Where(e => e.Model.Key is "city" or "village" or "hotel" or "grocer" or "smith");
         foreach (var place in destinations.OrderBy(e => e.Id, StringComparer.Ordinal))
+            Name(place.Id, place.X, place.Y);
+        foreach (var dungeon in dungeons)
+            Name(dungeon.Id, dungeon.Entrance.X, dungeon.Entrance.Y);
+        return new(territories, places);
+
+        void Name(string key, int x, int y)
         {
             token.ThrowIfCancellationRequested();
-            int id = map.IdAt(place.X, place.Y);
+            int id = map.IdAt(x, y);
             if (!local.TryGetValue(id, out var pool))
             {
                 pool = new();
                 local.Add(id, pool);
             }
-            string name = Draw(new(profile.Seed, "names.v1.place." + place.Id), profile.NameLexicon);
-            places.Add(place.Id, pool.Claim(name));
+            string name = Draw(new(profile.Seed, "names.v1.place." + key), profile.NameLexicon);
+            places.Add(key, pool.Claim(name));
         }
-        return new(territories, places);
     }
 
     private static string Draw(RandomStream random, IReadOnlyList<string>? lexicon)
