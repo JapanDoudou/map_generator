@@ -51,13 +51,14 @@ func _initialize():
             root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
             assert(view.texture.get_image().get_data() == image.get_data())
     var isolated := true
+    var camps := OS.get_cmdline_user_args().size() > 0 and OS.get_cmdline_user_args()[0].begins_with("--camps=")
     if "--check-profile" in OS.get_cmdline_user_args():
-        var path := OS.get_cmdline_user_args()[0].trim_prefix("--progression=")
-        if path.get_file() != "temporary-mg124-probe.json":
+        var path := OS.get_cmdline_user_args()[0].trim_prefix("--camps=" if camps else "--progression=")
+        if path.get_file() != ("temporary-mg053-probe.json" if camps else "temporary-mg124-probe.json"):
             quit(1)
             return
         var file := FileAccess.open(path, FileAccess.WRITE)
-        file.store_string('{"version":1,"startTerritory":54980,"rules":[]}')
+        file.store_string('{}' if camps else '{"version":1,"startTerritory":54980,"rules":[]}')
         file.close()
         generate.pressed.emit()
         while generate.disabled:
@@ -74,6 +75,6 @@ func _initialize():
         quit(1)
         return
     if "--check-profile" in OS.get_cmdline_user_args():
-        print("MG-124 saves")
+        print("MG-053 saves" if camps else "MG-124 saves")
     print("MG-061 OK")
     quit()

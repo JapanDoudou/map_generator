@@ -25,7 +25,7 @@ public sealed class WorldNames
 
     // Sort only logical destinations before vegetation. Names never participate in placement.
     internal static WorldNames Assign(WorldProfile profile, TerritoryMap map, EntityStore entities,
-        IReadOnlyList<DungeonSite> dungeons, CancellationToken token)
+        NaturalNetwork network, CancellationToken token)
     {
         var territories = new Dictionary<int, string>();
         var places = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -40,8 +40,10 @@ public sealed class WorldNames
         var destinations = entities.Items.Where(e => e.Model.Key is "city" or "village" or "hotel" or "grocer" or "smith");
         foreach (var place in destinations.OrderBy(e => e.Id, StringComparer.Ordinal))
             Name(place.Id, place.X, place.Y);
-        foreach (var dungeon in dungeons)
+        foreach (var dungeon in network.Dungeons)
             Name(dungeon.Id, dungeon.Entrance.X, dungeon.Entrance.Y);
+        foreach (var camp in network.Camps)
+            Name(camp.Id, camp.Entrance.X, camp.Entrance.Y);
         return new(territories, places);
 
         void Name(string key, int x, int y)

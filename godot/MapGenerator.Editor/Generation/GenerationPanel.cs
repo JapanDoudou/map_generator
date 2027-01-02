@@ -132,9 +132,10 @@ public partial class GenerationPanel : HBoxContainer
         MapRequest request;
         try
         {
-            const string prefix = "--progression=";
-            var option = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith(prefix, StringComparison.Ordinal));
-            request = settings.Read() with { ProgressionFile = option?[prefix.Length..] };
+            var args = OS.GetCmdlineUserArgs();
+            string? Option(string prefix) =>
+                args.FirstOrDefault(arg => arg.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..];
+            request = settings.Read() with { ProgressionFile = Option("--progression="), CampFile = Option("--camps=") };
         }
         catch (FormatException error)
         {
@@ -303,6 +304,7 @@ public partial class GenerationPanel : HBoxContainer
             {
                 ArgumentException { ParamName: nameof(WaterRequest.WaterfallPercent) } => "Seuil des cascades trop bas pour les rapides.",
                 ArgumentException when error.Message.StartsWith("Progression ·", StringComparison.Ordinal) => error.Message,
+                ArgumentException when error.Message.StartsWith("Camps ·", StringComparison.Ordinal) => error.Message,
                 ArgumentException { ParamName: "connections" or "settlements" or "dungeons" } => error.Message.Split(" (", 2)[0],
                 ArgumentException { ParamName: "biomes" } =>
                     layers == null ? "Biomes impossibles. Réduisez le nombre ou la surface."
@@ -432,6 +434,9 @@ public partial class GenerationPanel : HBoxContainer
                 string count = overlay.DungeonCount == 1 ? "1 donjon" : $"{overlay.DungeonCount} donjons";
                 GetNode<Label>("%NetworkLegend").Text += $"\nPrune · {count}     Magenta · Entrée";
             }
+            if (overlay.CampCount > 0)
+                GetNode<Label>("%NetworkLegend").Text +=
+                    $"\nCamps · {overlay.CampCount}     Orange · Desservi     Vert clair · Isolé";
             if (overlay.CrossingCount > 0)
             {
                 string count = overlay.CrossingCount == 1 ? "1 franchissement" : $"{overlay.CrossingCount} franchissements";

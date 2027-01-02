@@ -1,3 +1,4 @@
+CampChecks.Run();
 DungeonChecks.Run();
 NameChecks.Run();
 FrontierChecks.Run();

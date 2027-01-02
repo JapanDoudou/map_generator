@@ -29,13 +29,17 @@ internal static class VegetationMask
                     blocked[x, y] = 1;
             }
         foreach (var dungeon in network.Dungeons)
+            Reserve(dungeon.Area, dungeon.Approach);
+        foreach (var camp in network.Camps)
+            Reserve(camp.Area, camp.Approach);
+
+        void Reserve(TileArea area, RoadPoint approach)
         {
             token.ThrowIfCancellationRequested();
-            var area = dungeon.Area;
             for (int y = area.Y; y < area.Bottom; y++)
                 for (int x = area.X; x < area.Right; x++)
                     blocked[x, y] = 1;
-            blocked[dungeon.Approach.X, dungeon.Approach.Y] = 1;
+            blocked[approach.X, approach.Y] = 1;
         }
         foreach (var point in network.Cells.Keys)
         {

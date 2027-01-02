@@ -32,6 +32,8 @@ public sealed record WorldProfile
     public BridgeSettings Bridges { get; init; } = new();
     public ConnectionSettings Connections { get; init; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CampSettings? Camps { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProgressionSettings? Progression { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? NameLexicon { get; init; }
@@ -113,6 +115,7 @@ public sealed record WorldProfile
             throw new ArgumentException("Donjons souterrains impossibles sans grotte.", nameof(UndergroundDungeons));
         if (CitiesPerContinent is < 0 or > 12)
             throw new ArgumentOutOfRangeException(nameof(CitiesPerContinent));
+        Camps?.Validate(CitiesPerContinent);
         City?.Validate();
         Villages.Validate(nameof(Villages), 0);
         foreach (int id in VillageOverrides.Keys)

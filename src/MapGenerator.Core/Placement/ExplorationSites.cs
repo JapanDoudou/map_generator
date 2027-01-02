@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
@@ -9,7 +10,8 @@ internal sealed class ExplorationSites(NaturalTerrain terrain, Layer<int> dry)
 {
     // An odd stride visits every slot of the enclosing power of two exactly once.
     // Fewer than 2N candidates, no shuffle buffer, O(N * side²) in the worst case.
-    internal IEnumerable<TileArea> Reserve(int side, RandomStream random, CancellationToken token)
+    internal IEnumerable<TileArea> Reserve(int side, RandomStream random, CancellationToken token,
+        Func<TileArea, bool>? eligible = null)
     {
         var grid = dry.Grid;
         uint length = BitOperations.RoundUpToPowerOf2((uint)grid.Count);
@@ -24,10 +26,13 @@ internal sealed class ExplorationSites(NaturalTerrain terrain, Layer<int> dry)
             int x = (int)index % grid.Width, y = (int)index / grid.Width;
             if (dry[x, y] == 0 || !Clear(new(x - 1, y - 1, side + 2, side + 2)))
                 continue;
+            var area = new TileArea(x, y, side, side);
+            if (eligible?.Invoke(area) == false)
+                continue;
             for (int row = y; row < y + side; row++)
                 for (int column = x; column < x + side; column++)
                     dry[column, row] = 0;
-            yield return new(x, y, side, side);
+            yield return area;
         }
     }
 

@@ -34,6 +34,17 @@ class GodotTests(unittest.TestCase):
         self.assertIn(marker, result.stdout.splitlines())
         return result.stdout
 
+    def test_MG_053_saves(self):
+        with tempfile.TemporaryDirectory() as folder:
+            profile = Path(folder) / "temporary-mg053-probe.json"
+            profile.write_text(Path("profiles/camps.json").read_text())
+            self.probe("tree_save.gd", "MG-053 saves", timeout=60,
+                       args=("--", f"--camps={profile}", "--check-profile"))
+
+    def test_MG_053_camps(self):
+        path = Path("profiles/camps.json").resolve()
+        self.probe("camps.gd", "MG-053 OK", args=("--", f"--camps={path}"))
+
     def test_MG_052_dungeons(self):
         self.probe("dungeons.gd", "MG-052 OK")
 

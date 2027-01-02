@@ -5,6 +5,8 @@ namespace MapGenerator.Core;
 
 public static class NetworkPalette
 {
+    internal const int LinkedCamp = 0xff8d38;
+    internal const int IsolatedCamp = 0xb7ed43;
     internal const int DungeonEntrance = 0xff66ef;
 
     // Cartographic outlines and landing markers do not enlarge the physical footprint.
@@ -61,6 +63,15 @@ public static class NetworkPalette
                 for (int x = area.X; x < area.Right; x++)
                     Disk(colors, grid, new(x, y), 0, 0x81285e);
             Disk(colors, grid, dungeon.Entrance, 0, DungeonEntrance);
+        }
+        foreach (var camp in network.Camps)
+        {
+            token.ThrowIfCancellationRequested();
+            var area = camp.Area;
+            for (int y = area.Y; y < area.Bottom; y++)
+                for (int x = area.X; x < area.Right; x++)
+                    Disk(colors, grid, new(x, y), 0, camp.Connected ? 0x913b14 : 0x537525);
+            Disk(colors, grid, camp.Entrance, 0, camp.Connected ? LinkedCamp : IsolatedCamp);
         }
         foreach (var gate in terrain.Frontiers.Crossings)
         {

@@ -1,6 +1,6 @@
 # Map Generator
 
-[Conception](PLAN.md) · [Backlog](BACKLOG.md) · [Suivi du socle](tickets/F01.md)
+[Conception](PLAN.md) · [Backlog](BACKLOG.md) · [Suivi du socle](tickets/F01.md) · [Revue QA Red / Green](docs/QA-generation.md)
 
 ## Atlas — scène principale
 
@@ -329,3 +329,19 @@ Pour demander deux donjons extérieurs dans un profil Monde v1, préciser `"cave
 Avec des villes, un donjon est prévu par défaut. Un quota `dungeons` explicite est honoré même sans ville. Pour retrouver un aperçu sans exploration dans un ancien profil effectif, retirer les champs `dungeons` et `undergroundDungeons`, conserver zéro grotte et désactiver les localités. Voir les [règles de réservation](docs/adr/0044-reservations-donjons.md).
 
 ![Brumefont dans la vue Réseau](docs/atlas-donjons.png)
+
+### Placer des camps
+
+Ouvrir Atlas avec le [profil de camps](profiles/camps.json) depuis la racine du dépôt.
+
+```sh
+/Applications/Godot_mono.app/Contents/MacOS/Godot --path godot/MapGenerator.Editor -- --camps="$PWD/profiles/camps.json"
+```
+
+Dans **Monde → Réseau**, chercher les entrées orange et vert clair. Le camp desservi réserve 5 × 5 tuiles avant les routes. Son sentier rejoint une ville du continent. Le camp isolé de 3 × 3 est choisi après les routes. Survoler les emprises pour lire les noms et identifiants.
+
+En CLI, ajouter à la racine du profil Monde v1 `"camps":{"connected":1,"isolated":1,"minimumRoadDistanceTiles":16}`. Le quota `connected` est obligatoire et exige au moins une ville par continent. Le plafond `isolated` peut rester partiellement rempli. Chaque tuile du camp isolé doit respecter la distance minimale aux routes, sentiers et ponts, mesurée en pas horizontaux ou verticaux. Le minimum accepté est de 2 tuiles. Sans le groupe `camps`, les anciens profils conservent leur résultat. Voir les [critères de placement](docs/adr/0045-camps.md).
+
+Avec la graine 77 et les réglages initiaux, survoler le camp isolé Valgarde en (387, 288) et le camp desservi Fleurcrête en (833, 607).
+
+![Sentier au sud de Fleurcrête](docs/atlas-camps.png)

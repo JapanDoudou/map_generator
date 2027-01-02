@@ -27,7 +27,8 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                 ? new(request.Side, request.Side, metersPerTile: scale)
                 : new(request.Side, request.Side),
             Seed = request.Seed,
-            Progression = ReadProgression(request.ProgressionFile),
+            Progression = ReadSettings(request.ProgressionFile, "Progression", ProgressionSettings.Read),
+            Camps = ReadSettings(request.CampFile, "Camps", CampSettings.Read),
             Climate = request.Climate is { } climate ? new((ClimateModel)climate.Model,
                 climate.Heat,
                 climate.Moisture,
@@ -140,7 +141,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         var progression = terrain.Progression;
         return new(request, colors, heights, regions)
         {
-            Entities = new TreeSession(entities, colors, request, progression, worldNames).Open(token),
+            Entities = new TreeSession(entities, colors, request, progression, profile.Camps, worldNames).Open(token),
             Network = RenderNetwork(terrain, network, colors, labels, worldNames, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
@@ -157,21 +158,21 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         };
     }
 
-    private static ProgressionSettings? ReadProgression(string? file)
+    private static T? ReadSettings<T>(string? file, string label, Func<string, T> read) where T : class
     {
         if (file == null)
             return null;
         try
         {
-            return ProgressionSettings.Read(File.ReadAllText(file));
+            return read(File.ReadAllText(file));
         }
         catch (JsonException error)
         {
-            throw new ArgumentException($"Progression · JSON invalide à {error.Path}.", error);
+            throw new ArgumentException($"{label} · JSON invalide à {error.Path}.", error);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            throw new ArgumentException($"Progression · Fichier illisible · {Path.GetFileName(file)}.", error);
+            throw new ArgumentException($"{label} · Fichier illisible · {Path.GetFileName(file)}.", error);
         }
     }
 
@@ -292,9 +293,20 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             var area = dungeon.Area;
             string type = dungeon.CaveNumber is int cave ? $"Donjon souterrain · Grotte {cave}" : "Donjon extérieur";
             string name = $"{type} · {dungeon.Id} « {names.Places[dungeon.Id]} »";
+            Label(area, dungeon.Entrance, name);
+        }
+        foreach (var camp in network.Camps)
+        {
+            token.ThrowIfCancellationRequested();
+            string type = camp.Connected ? "Camp desservi" : "Camp isolé";
+            Label(camp.Area, camp.Entrance, $"{type} · {camp.Id} « {names.Places[camp.Id]} »");
+        }
+
+        void Label(TileArea area, RoadPoint entrance, string name)
+        {
             for (int y = area.Y; y < area.Bottom; y++)
                 for (int x = area.X; x < area.Right; x++)
-                    labels[y * grid.Width + x] = dungeon.Entrance == new RoadPoint(x, y) ? name + " · Entrée" : name;
+                    labels[y * grid.Width + x] = entrance == new RoadPoint(x, y) ? name + " · Entrée" : name;
         }
         var pixels = NetworkPalette.Render(terrain, colors, network, token);
         foreach (var gate in terrain.Frontiers.Crossings)
@@ -305,7 +317,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             labels[gate.B.Y * grid.Width + gate.B.X] = feature;
         }
         return new(pixels, terrain.Bridges.Count, cities, network.Sites.Count - cities, labels)
-        { CrossingCount = terrain.Frontiers.Crossings.Count, DungeonCount = network.Dungeons.Count };
+        { CrossingCount = terrain.Frontiers.Crossings.Count, DungeonCount = network.Dungeons.Count, CampCount = network.Camps.Count };
     }
 
     private static string Describe(ConnectionPlan plan, int count)
