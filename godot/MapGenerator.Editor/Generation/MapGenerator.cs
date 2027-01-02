@@ -54,6 +54,8 @@ public sealed record EntityView(byte[] Colors, int Count, int[] HouseAnchors, Sy
 
 public sealed record NetworkView(byte[] Colors, int BridgeCount, int CityCount, int VillageCount, IReadOnlyDictionary<int, string> Labels)
 {
+    public int RuinCount { get; init; }
+    public int MonumentCount { get; init; }
     public int CampCount { get; init; }
     public int DungeonCount { get; init; }
     public int CrossingCount { get; init; }
@@ -66,6 +68,8 @@ public sealed record MapRequest(int Side, ulong Seed, int Continents, int Minimu
     double? MetersPerTile = null, ClimateRequest? Climate = null, BiomeRequest? Biomes = null,
     ConnectionRequest? Connections = null, BridgeRequest? Bridges = null, SettlementRequest? Settlements = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ExplorationFile { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public string? CampFile { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]

@@ -130,11 +130,24 @@ cp profiles/camps.json "$qa/camps.json"
 | QA-42 | Examiner (387,288), puis régler `minimumRoadDistanceTiles` à 3 000 dans la copie et régénérer. | Valgarde est isolé, sans sentier, à au moins 16 pas cardinaux des voies à l’origine. À 3 000, le camp facultatif disparaît. Fleurcrête reste desservi. | — |
 | QA-43 | Garder `connected` à 1 et désactiver **Villes et routes**. Régénérer puis réactiver les villes et relancer. | Le premier essai demande une ville pour desservir le camp et garde la carte précédente. Le second revient à une génération valide. | — |
 
+## Ruines et monuments · graine 77 en 1 024²
+
+```sh
+qa=$(mktemp -d)
+cp profiles/exploration.json "$qa/exploration.json"
+"${GODOT_BIN:-godot}" --path godot/MapGenerator.Editor -- --exploration="$qa/exploration.json"
+```
+
+| Cas | Action | Attendu observable | Verdict et preuve |
+| --- | --- | --- | --- |
+| QA-44 | Dans **Réseau**, inspecter (608,255) puis (452,776). | Fauvevent occupe 7 × 7 tuiles ocre et Fleurcrête 3 × 3 turquoise. Chaque entrée donne au sud sur un passage dégagé. | — |
+| QA-45 | Ajouter `"fixedRuins":[{"x":605,"y":249}]` à la copie du profil puis régénérer. Doubler ensuite cette origine dans la liste et passer `ruins` à 2. | Le premier essai conserve l’entrée en (608,255). Le second signale un chevauchement en (605,249). Revenir à une seule origine pour retrouver la carte. | — |
+
 ## À ouvrir lorsque les tickets seront prêts
 
 Ces essais restent hors du décompte Red / Green de cette version. Voir le [backlog](../BACKLOG.md).
 
 - [MG-054 à MG-056](../tickets/F11.md) — ouvertures, galeries et salles. MG-056 reporté pour détailler les automates cellulaires, les bâtiments anguleux à couloirs et les grottes ouvertes et tortueuses. QA-04 et QA-37 couvrent les réservations.
-- [MG-120 à MG-123 et MG-125](../tickets/F11.md) — ruines, sanctuaires, fermes, routes commerciales et rattachement des objectifs à des lieux accessibles.
+- [MG-121 à MG-123 et MG-125](../tickets/F11.md) — sanctuaires, fermes, routes commerciales et rattachement des objectifs à des lieux accessibles.
 - [MG-126 à MG-128 et exports](../tickets/F13.md), [MG-130](../tickets/F14.md) — validation de la progression, simulation des déblocages et relecture d’un monde complet. QA-32 à QA-34 vérifient les règles affichées. Les images CLI servent d’aperçus.
 - Les lieux marchands et l’hôtel sont inspectables comme bâtiments. Les achats, le repos et les interactions avec les personnages relèvent du jeu.

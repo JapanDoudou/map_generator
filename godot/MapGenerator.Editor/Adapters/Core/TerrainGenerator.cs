@@ -28,6 +28,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
                 : new(request.Side, request.Side),
             Seed = request.Seed,
             Progression = ReadSettings(request.ProgressionFile, "Progression", ProgressionSettings.Read),
+            Exploration = ReadSettings(request.ExplorationFile, "Exploration", ExplorationSettings.Read),
             Camps = ReadSettings(request.CampFile, "Camps", CampSettings.Read),
             Climate = request.Climate is { } climate ? new((ClimateModel)climate.Model,
                 climate.Heat,
@@ -141,7 +142,7 @@ public sealed class TerrainGenerator : ILiveMapGenerator
         var progression = terrain.Progression;
         return new(request, colors, heights, regions)
         {
-            Entities = new TreeSession(entities, colors, request, progression, profile.Camps, worldNames).Open(token),
+            Entities = new TreeSession(entities, colors, request, progression, profile.Camps, profile.Exploration, worldNames).Open(token),
             Network = RenderNetwork(terrain, network, colors, labels, worldNames, token),
             ConnectionSummary = Describe(terrain.Connections, map.Land.Count),
             Downstream = downstream,
@@ -302,6 +303,16 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             Label(camp.Area, camp.Entrance, $"{type} · {camp.Id} « {names.Places[camp.Id]} »");
         }
 
+        int ruins = 0;
+        foreach (var site in network.Landmarks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (site.Kind == LandmarkKind.Ruin)
+                ruins++;
+            string type = site.Kind == LandmarkKind.Ruin ? "Ruine" : "Monument";
+            Label(site.Area, site.Entrance, $"{type} · {site.Id} « {names.Places[site.Id]} »");
+        }
+
         void Label(TileArea area, RoadPoint entrance, string name)
         {
             for (int y = area.Y; y < area.Bottom; y++)
@@ -317,7 +328,13 @@ public sealed class TerrainGenerator : ILiveMapGenerator
             labels[gate.B.Y * grid.Width + gate.B.X] = feature;
         }
         return new(pixels, terrain.Bridges.Count, cities, network.Sites.Count - cities, labels)
-        { CrossingCount = terrain.Frontiers.Crossings.Count, DungeonCount = network.Dungeons.Count, CampCount = network.Camps.Count };
+        {
+            CrossingCount = terrain.Frontiers.Crossings.Count,
+            DungeonCount = network.Dungeons.Count,
+            CampCount = network.Camps.Count,
+            RuinCount = ruins,
+            MonumentCount = network.Landmarks.Count - ruins
+        };
     }
 
     private static string Describe(ConnectionPlan plan, int count)

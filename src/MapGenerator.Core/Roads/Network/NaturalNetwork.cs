@@ -8,6 +8,7 @@ namespace MapGenerator.Core;
 public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDictionary<RoadPoint, RoadKind> Cells,
     IReadOnlySet<RoadPoint> Gates)
 {
+    public IReadOnlyList<LandmarkSite> Landmarks { get; private init; } = [];
     public IReadOnlyList<CampSite> Camps { get; private init; } = [];
     public int CaveCount { get; private init; }
     public IReadOnlyList<DungeonSite> Dungeons { get; private init; } = [];
@@ -21,21 +22,22 @@ public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDi
             throw new ArgumentException("Settlement profile and terrain grids must match.", nameof(profile));
         var cells = new Dictionary<RoadPoint, RoadKind>();
         var gates = new HashSet<RoadPoint>();
-        if (!profile.HasExploration && profile.Camps is not { Isolated: > 0 })
+        if (!profile.HasDungeonRequest && profile.Exploration is not { Active: true } && profile.Camps is not { Isolated: > 0 })
             return new([], cells, gates);
 
         // Allow for masks, road costs, tile records, candidate ordering and one active A* search.
         MemoryBudget.Check(112L * profile.Grid.Count, profile.MemoryBudgetBytes);
         var dry = DryLand.Largest(terrain.Relief.Land, terrain.Rivers.Footprint, token);
-        if (!profile.HasExploration)
-            return new([], cells, gates) { Camps = CampPlanner.Complete(profile, terrain, dry, [], cells.Keys, token) };
         var sites = profile.CitiesPerContinent == 0 ? [] : NaturalSites.Place(profile, terrain, dry, token);
         foreach (var site in sites)
             for (int y = site.Area.Y; y < site.Area.Bottom; y++)
                 for (int x = site.Area.X; x < site.Area.Right; x++)
-                    dry[x, y] = 0;
-        var (caves, dungeons) = DungeonPlanner.Reserve(profile, terrain, dry, token);
+                    dry[x, y] = ExplorationSites.Reserved;
+        var (caves, dungeons) = profile.HasDungeonRequest
+            ? DungeonPlanner.Reserve(profile, terrain, dry, token)
+            : (0, Array.Empty<DungeonSite>());
         var camps = CampPlanner.Reserve(profile, terrain, dry, token);
+        var landmarks = LandmarkPlanner.Reserve(profile, terrain, dry, sites, token);
         var cities = new Dictionary<int, CityLayout>();
         if (sites.Count == 0)
             return Finish();
@@ -99,12 +101,13 @@ public sealed record NaturalNetwork(IReadOnlyList<Settlement> Sites, IReadOnlyDi
             Cities = cities,
             CaveCount = caves,
             Dungeons = dungeons,
+            Landmarks = landmarks,
             Camps = CampPlanner.Complete(profile, terrain, dry, camps, cells.Keys, token)
         };
 
         RoadTile Sample(int x, int y)
         {
-            if (dry[x, y] == 0)
+            if (dry[x, y] <= 0)
                 return new(Reserved: true);
             // Natural terrain always has an ocean border. Normalize local relief before
             // squaring its cost, so a steep dry pass remains available as a last resort.

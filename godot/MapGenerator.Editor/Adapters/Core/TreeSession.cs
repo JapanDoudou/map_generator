@@ -10,13 +10,16 @@ using MapGenerator.Editor.Generation;
 namespace MapGenerator.Editor.Adapters.Core;
 
 internal sealed class TreeSession(EntityStore source, byte[] colors, MapRequest request, ProgressionSettings? progression,
-    CampSettings? camps, WorldNames names)
+    CampSettings? camps, ExplorationSettings? exploration, WorldNames names)
 {
-    // Preserve the existing keys when no camps are requested. File paths alone do not describe the world.
-    private readonly string world = Convert.ToHexString(SHA256.HashData(Identity(request, progression, camps)));
+    // Preserve the existing keys when no extra sites are requested. File paths alone do not describe the world.
+    private readonly string world = Convert.ToHexString(SHA256.HashData(Identity(request, progression, camps, exploration)));
 
-    private static byte[] Identity(MapRequest request, ProgressionSettings? progression, CampSettings? camps)
+    private static byte[] Identity(MapRequest request, ProgressionSettings? progression, CampSettings? camps,
+        ExplorationSettings? exploration)
     {
+        if (exploration is { Active: true })
+            return JsonSerializer.SerializeToUtf8Bytes(new { request, progression, camps, exploration });
         if (camps is { Connected: > 0 } or { Isolated: > 0 })
             return JsonSerializer.SerializeToUtf8Bytes(new { request, progression, camps });
         return progression == null

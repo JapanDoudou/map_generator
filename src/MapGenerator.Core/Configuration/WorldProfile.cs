@@ -32,6 +32,8 @@ public sealed record WorldProfile
     public BridgeSettings Bridges { get; init; } = new();
     public ConnectionSettings Connections { get; init; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExplorationSettings? Exploration { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CampSettings? Camps { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProgressionSettings? Progression { get; init; }
@@ -57,7 +59,7 @@ public sealed record WorldProfile
     }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? UndergroundDungeons { get; init; }
-    internal bool HasExploration => CitiesPerContinent > 0 || RequestedDungeons != null || UndergroundDungeons != null || Caves.Max > 0;
+    internal bool HasDungeonRequest => CitiesPerContinent > 0 || RequestedDungeons != null || UndergroundDungeons != null || Caves.Max > 0;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CityProfile? City { get; init; }
     public int CitiesPerContinent { get; init; }
@@ -115,6 +117,7 @@ public sealed record WorldProfile
             throw new ArgumentException("Donjons souterrains impossibles sans grotte.", nameof(UndergroundDungeons));
         if (CitiesPerContinent is < 0 or > 12)
             throw new ArgumentOutOfRangeException(nameof(CitiesPerContinent));
+        Exploration?.Validate();
         Camps?.Validate(CitiesPerContinent);
         City?.Validate();
         Villages.Validate(nameof(Villages), 0);

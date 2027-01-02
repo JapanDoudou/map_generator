@@ -51,14 +51,24 @@ func _initialize():
             root.get_texture().get_image().save_png(OS.get_environment("EDITOR_CAPTURE"))
             assert(view.texture.get_image().get_data() == image.get_data())
     var isolated := true
-    var camps := OS.get_cmdline_user_args().size() > 0 and OS.get_cmdline_user_args()[0].begins_with("--camps=")
+    var ticket := ""
     if "--check-profile" in OS.get_cmdline_user_args():
-        var path := OS.get_cmdline_user_args()[0].trim_prefix("--camps=" if camps else "--progression=")
-        if path.get_file() != ("temporary-mg053-probe.json" if camps else "temporary-mg124-probe.json"):
+        var option := OS.get_cmdline_user_args()[0].split("=", true, 1)
+        var fixtures := {
+            "--camps": ["053", '{}'],
+            "--progression": ["124", '{"version":1,"startTerritory":54980,"rules":[]}'],
+            "--exploration": ["120", '{"version":1}']
+        }
+        if option.size() != 2 or not option[0] in fixtures:
+            quit(1)
+            return
+        var path := option[1]
+        ticket = fixtures[option[0]][0]
+        if path.get_file() != "temporary-mg" + ticket + "-probe.json":
             quit(1)
             return
         var file := FileAccess.open(path, FileAccess.WRITE)
-        file.store_string('{}' if camps else '{"version":1,"startTerritory":54980,"rules":[]}')
+        file.store_string(fixtures[option[0]][1])
         file.close()
         generate.pressed.emit()
         while generate.disabled:
@@ -75,6 +85,6 @@ func _initialize():
         quit(1)
         return
     if "--check-profile" in OS.get_cmdline_user_args():
-        print("MG-053 saves" if camps else "MG-124 saves")
+        print("MG-" + ticket + " saves")
     print("MG-061 OK")
     quit()

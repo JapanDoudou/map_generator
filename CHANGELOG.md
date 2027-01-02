@@ -19,6 +19,8 @@
 
 ### Ajouts
 
+- MG-120 — Réserver les ruines et monuments avant les routes, imposer des origines et inspecter les entrées dans Atlas.
+
 - MG-053 — Les camps imposés rejoignent une ville par un sentier. Les camps isolés respectent une distance minimale aux voies. Une grille QA accompagne les essais dans Atlas et la CLI.
 
 - MG-052 — Les routes contournent les emprises des donjons. Atlas affiche leurs entrées et la CLI indique leur répartition en surface et en sous-sol.

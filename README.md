@@ -345,3 +345,17 @@ En CLI, ajouter à la racine du profil Monde v1 `"camps":{"connected":1,"isolate
 Avec la graine 77 et les réglages initiaux, survoler le camp isolé Valgarde en (387, 288) et le camp desservi Fleurcrête en (833, 607).
 
 ![Sentier au sud de Fleurcrête](docs/atlas-camps.png)
+
+### Placer des ruines et des monuments
+
+Lancer Atlas avec le [profil d’exploration](profiles/exploration.json).
+
+```sh
+/Applications/Godot_mono.app/Contents/MacOS/Godot --path godot/MapGenerator.Editor -- --exploration="$PWD/profiles/exploration.json"
+```
+
+Dans Monde → Réseau, inspecter la ruine ocre en (608, 255) et le monument turquoise en (452, 776) avec la graine 77 et les paramètres initiaux. Pour imposer cette même ruine, ajouter `"fixedRuins":[{"x":605,"y":249}]` au groupe. Les coordonnées désignent le coin nord-ouest de l’emprise de 7 × 7. Le monument occupe 3 × 3. Chaque entrée est au centre du bord sud.
+
+Pour la CLI, placer le contenu du fichier sous la clé `exploration` du profil Monde v1. Les quotas `ruins` et `monuments` sont exacts, à zéro par défaut. Les ruines imposées comptent dans le quota. Le réglage `minimumCityGapTiles` laisse 12 tuiles par défaut et au moins une entre les emprises et les villes ou villages, sur au moins un axe. Une origine indisponible interrompt la génération. Voir les [règles de réservation](docs/adr/0046-exploration.md).
+
+![Entrée de la ruine de Fauvevent](docs/atlas-ruines.png)

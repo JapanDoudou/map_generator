@@ -5,6 +5,7 @@ namespace MapGenerator.Core;
 
 public static class NetworkPalette
 {
+    internal static int LandmarkEntrance(LandmarkKind kind) => kind == LandmarkKind.Ruin ? 0xffc989 : 0x66f4ff;
     internal const int LinkedCamp = 0xff8d38;
     internal const int IsolatedCamp = 0xb7ed43;
     internal const int DungeonEntrance = 0xff66ef;
@@ -72,6 +73,15 @@ public static class NetworkPalette
                 for (int x = area.X; x < area.Right; x++)
                     Disk(colors, grid, new(x, y), 0, camp.Connected ? 0x913b14 : 0x537525);
             Disk(colors, grid, camp.Entrance, 0, camp.Connected ? LinkedCamp : IsolatedCamp);
+        }
+        foreach (var site in network.Landmarks)
+        {
+            token.ThrowIfCancellationRequested();
+            var area = site.Area;
+            for (int y = area.Y; y < area.Bottom; y++)
+                for (int x = area.X; x < area.Right; x++)
+                    Disk(colors, grid, new(x, y), 0, site.Kind == LandmarkKind.Ruin ? 0xad6944 : 0x238b9d);
+            Disk(colors, grid, site.Entrance, 0, LandmarkEntrance(site.Kind));
         }
         foreach (var gate in terrain.Frontiers.Crossings)
         {

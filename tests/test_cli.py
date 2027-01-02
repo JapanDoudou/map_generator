@@ -17,6 +17,26 @@ class CliTests(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+    def test_MG_120_landmarks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, prefix = Path(folder) / "in", Path(folder) / "map"
+            sites = json.loads(Path("profiles/exploration.json").read_text())
+            profile = dict(version=1, seed=77, grid=dict(width=239, height=211),
+                           citiesPerContinent=2, exploration=sites)
+            source.write_text(json.dumps(profile))
+            result = self.cli("terrain", source, prefix)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("ruins=1 monuments=1", result.stdout)
+            pixels = prefix.with_suffix(".network.ppm").read_bytes()
+            for color in ("66f4ff", "ffc989"):
+                self.assertEqual(pixels.count(bytes.fromhex(color)), 1)
+            sites["fixedRuins"] = [dict(x=0, y=0)]
+            source.write_text(json.dumps(profile))
+            result = self.cli("terrain", source, Path(folder) / "rejected")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("(0,0)", result.stderr)
+            self.assertFalse(list(Path(folder).glob("rejected.*")))
+
     def test_MG_053_camps(self):
         with tempfile.TemporaryDirectory() as folder:
             source, prefix = Path(folder) / "in", Path(folder) / "map"

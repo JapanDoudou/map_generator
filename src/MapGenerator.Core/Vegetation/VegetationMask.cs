@@ -32,6 +32,11 @@ internal static class VegetationMask
             Reserve(dungeon.Area, dungeon.Approach);
         foreach (var camp in network.Camps)
             Reserve(camp.Area, camp.Approach);
+        foreach (var site in network.Landmarks)
+        {
+            Reserve(site.Area, site.Approach);
+            blocked[site.Approach.X, site.Approach.Y + 1] = 1;
+        }
 
         void Reserve(TileArea area, RoadPoint approach)
         {

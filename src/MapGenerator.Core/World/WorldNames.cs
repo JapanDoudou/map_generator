@@ -44,6 +44,8 @@ public sealed class WorldNames
             Name(dungeon.Id, dungeon.Entrance.X, dungeon.Entrance.Y);
         foreach (var camp in network.Camps)
             Name(camp.Id, camp.Entrance.X, camp.Entrance.Y);
+        foreach (var site in network.Landmarks)
+            Name(site.Id, site.Entrance.X, site.Entrance.Y);
         return new(territories, places);
 
         void Name(string key, int x, int y)

@@ -73,6 +73,8 @@ Dans le [réseau du terrain naturel](docs/adr/0025-reseau-naturel.md), `citiesPe
 
 Les [camps](docs/adr/0045-camps.md) demandés par le profil occupent 5 × 5 tuiles réservées après les donjons et avant les routes. Relier leur approche sud par un sentier. Les petits camps isolés de 3 × 3 ne sont posés qu’après les rues, selon la distance de toute leur emprise aux voies et ponts.
 
+Les [ruines et monuments](docs/adr/0046-exploration.md) sont facultatifs dans le profil. Après les camps desservis, réserver les ruines imposées, puis compléter les quotas avant les routes. Garder la distance demandée entre emprises et localités et protéger l’entrée sud et son dégagement. Aucun sentier automatique à cette étape.
+
 ### Grottes et donjons
 
 Une grotte est un volume souterrain. Un donjon est une zone de jeu qui peut occuper une grotte ou une emprise de surface. Compter séparément les deux. Avec zéro grotte, tous les donjons doivent être extérieurs. Refuser une configuration qui impose simultanément une grotte absente et un donjon en grotte.
